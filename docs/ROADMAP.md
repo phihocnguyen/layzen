@@ -34,7 +34,7 @@ CLAUDE.md names the eight phases but no tasks. This breakdown is a proposal; edi
 - [x] 4.3 Per-site Cinema Mode settings
 
 ## Phase 5: Anti-Clickbait & Safe Browsing
-- [ ] 5.1 Deceptive overlay and click-hijack detection
+- [x] 5.1 Deceptive overlay and click-hijack detection
 - [ ] 5.2 Popup and redirect protection
 - [ ] 5.3 Per-site controls and allowlist
 

@@ -6,6 +6,7 @@ import { PROFILE_PREFIX } from '../storage/profiles';
 import { forgetManualPick, startManualPick, stopVideo, videoState } from './video';
 import { autoStartCinema, enterCinema, exitCinema, isCinemaActive } from './cinema';
 import { persistLayout } from './persistLayout';
+import { watchProtection } from './protect';
 
 declare global {
   var layzenDispose: (() => void) | undefined;
@@ -88,7 +89,10 @@ const onStorageChanged = (changes: Record<string, unknown>) => {
 };
 chrome.storage.local.onChanged.addListener(onStorageChanged);
 
+const stopProtection = location.hostname ? watchProtection(location.hostname) : null;
+
 globalThis.layzenDispose = () => {
+  stopProtection?.();
   chrome.storage.local.onChanged.removeListener(onStorageChanged);
   layout?.stop();
   editor.dispose();
