@@ -13,8 +13,8 @@ describe('manifest', () => {
     expect(manifest.version).toBe(pkg.version);
   });
 
-  it('requests only on-demand access to pages', () => {
-    expect(manifest.permissions).toEqual(['activeTab', 'scripting']);
+  it('requests only the permissions it uses', () => {
+    expect(manifest.permissions).toEqual(['activeTab', 'scripting', 'storage']);
     expect(manifest).not.toHaveProperty('host_permissions');
   });
 

@@ -31,6 +31,16 @@ try {
     (target) => target.type() === 'service_worker' && target.url().includes(id),
   );
   assert.equal(worker.url(), `chrome-extension://${id}/background.js`);
+  const schemaVersion = await (await worker.worker()).evaluate(async () => {
+    // The install handler may still be running, so wait for its write.
+    for (let attempt = 0; attempt < 50; attempt += 1) {
+      const stored = await chrome.storage.local.get('schemaVersion');
+      if (stored.schemaVersion) return stored.schemaVersion;
+      await new Promise((done) => setTimeout(done, 100));
+    }
+    return null;
+  });
+  assert.equal(schemaVersion, 1, 'Storage was not prepared on install');
 
   /** Clicks the toolbar icon on a tab and returns the popup's final state. */
   async function openPopup(tab) {
