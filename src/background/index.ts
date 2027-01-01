@@ -5,6 +5,7 @@ import { PROFILE_PREFIX } from '../storage/profiles';
 import { ADBLOCK_KEY } from '../storage/adblock';
 import { setRemoval, syncAdblock } from './adblock';
 import { syncRegistration } from './autoApply';
+import { captionEvent, captionTabClosed, resetCaption, setCaption } from './caption';
 import { handleCommand } from './commands';
 import { connectPage } from './connectPage';
 import { hideAdverts } from './hiding';
@@ -22,6 +23,11 @@ chrome.runtime.onMessage.addListener(createListener('protect/guard', injectGuard
 chrome.runtime.onMessage.addListener(createListener('editor/load', injectEditor));
 chrome.runtime.onMessage.addListener(createListener('adblock/hide', hideAdverts));
 chrome.runtime.onMessage.addListener(createListener('adblock/set', setRemoval));
+chrome.runtime.onMessage.addListener(createListener('caption/set', setCaption));
+chrome.runtime.onMessage.addListener(createListener('caption/event', captionEvent));
+chrome.tabs.onRemoved.addListener((tabId) => void captionTabClosed(tabId));
+chrome.runtime.onStartup.addListener(() => void resetCaption());
+chrome.runtime.onInstalled.addListener(() => void resetCaption());
 chrome.commands.onCommand.addListener((command, tab) => void handleCommand(command, tab));
 // The popup may close while Chrome asks for access, so the grant is handled here.
 chrome.permissions.onAdded.addListener(sync);

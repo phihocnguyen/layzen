@@ -1,3 +1,4 @@
+import { isLanguage, type CaptionStatus, type Language } from '../storage/caption';
 import { isStyleRule } from '../storage/validate';
 import type { StyleRule } from './types';
 
@@ -14,6 +15,12 @@ export interface VideoState {
   /** Whether the user picked it. */
   manual: boolean;
 }
+
+/** What the offscreen document reports while captioning. */
+export type CaptionEvent =
+  | { kind: 'status'; status: CaptionStatus; progress?: number }
+  | { kind: 'text'; text: string; final: boolean }
+  | { kind: 'ended'; message: string };
 
 /** Every message Layzen sends, with the payload it carries and the reply it expects. */
 export interface Protocol {
@@ -48,6 +55,14 @@ export interface Protocol {
     request: { tabId: number; hostname: string; scope: 'all' | 'site' | 'youtube'; on: boolean };
     response: null;
   };
+  /** Popup to background: turn captions on or off for a tab. */
+  'caption/set': { request: { tabId: number; on: boolean; language: Language }; response: null };
+  /** Offscreen document to background: how captioning is going. */
+  'caption/event': { request: CaptionEvent; response: null };
+  /** Background to offscreen document: listen to this captured tab. */
+  'offscreen/start': { request: { streamId: string; language: Language }; response: null };
+  /** Background to offscreen document: stop listening. */
+  'offscreen/stop': { request: null; response: null };
   /** Content script to background: load the visual editor into this page. */
   'editor/load': { request: null; response: null };
   /** Content script to background: load the pop-up guard into this page. */
@@ -73,7 +88,25 @@ const isSwitch = (payload: unknown): payload is { active: boolean } =>
   'active' in payload &&
   typeof payload.active === 'boolean';
 
+const isRecord = (payload: unknown): payload is Record<string, unknown> =>
+  typeof payload === 'object' && payload !== null;
+
 const validators: Validators = {
+  'caption/set': (payload): payload is Payload<'caption/set'> =>
+    isRecord(payload) &&
+    Number.isInteger(payload.tabId) &&
+    typeof payload.on === 'boolean' &&
+    isLanguage(payload.language),
+  'caption/event': (payload): payload is CaptionEvent =>
+    isRecord(payload) &&
+    ((payload.kind === 'status' && typeof payload.status === 'string') ||
+      (payload.kind === 'text' &&
+        typeof payload.text === 'string' &&
+        typeof payload.final === 'boolean') ||
+      (payload.kind === 'ended' && typeof payload.message === 'string')),
+  'offscreen/start': (payload): payload is Payload<'offscreen/start'> =>
+    isRecord(payload) && typeof payload.streamId === 'string' && isLanguage(payload.language),
+  'offscreen/stop': (payload): payload is null => payload === null,
   'adblock/set': (payload): payload is Payload<'adblock/set'> =>
     typeof payload === 'object' &&
     payload !== null &&

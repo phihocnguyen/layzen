@@ -18,7 +18,14 @@ describe('manifest', () => {
   });
 
   it('requests only the permissions it uses', () => {
-    expect(manifest.permissions).toEqual(['activeTab', 'declarativeNetRequest', 'scripting', 'storage']);
+    expect(manifest.permissions).toEqual([
+      'activeTab',
+      'declarativeNetRequest',
+      'offscreen',
+      'scripting',
+      'storage',
+      'tabCapture',
+    ]);
     // Site access is asked for one site at a time.
     expect(manifest).not.toHaveProperty('host_permissions');
     expect(manifest.optional_host_permissions).toEqual(['*://*/*']);

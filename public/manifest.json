@@ -10,7 +10,17 @@
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
-  "permissions": ["activeTab", "declarativeNetRequest", "scripting", "storage"],
+  "permissions": [
+    "activeTab",
+    "declarativeNetRequest",
+    "offscreen",
+    "scripting",
+    "storage",
+    "tabCapture"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
   "optional_host_permissions": ["*://*/*"],
   "action": {
     "default_title": "Layzen",
