@@ -88,12 +88,12 @@ describe('syncRegistration', () => {
 
   it('hides adverts everywhere only with the switch on and access to all sites', async () => {
     const query = vi.fn(() => Promise.resolve([]));
-    const data = setup([], ['*://*/*']);
+    const data = setup([], ['*://*/*', '*://www.youtube.com/*']);
     vi.stubGlobal('chrome', { ...chrome, tabs: { query } });
     await syncRegistration();
     expect(registered).toEqual([]);
 
-    data.set('adblock', { enabled: true });
+    data.set('adblock', { enabled: true, youtube: true });
     await syncRegistration();
     expect(registered).toMatchObject([
       { id: 'layzen-youtube', world: 'MAIN' },

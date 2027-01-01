@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 
 import { sendToBackground } from '../shared/messaging';
 import '../ui/tailwind.css';
-import { allSitesAccess, siteAccess } from './autoApplyAccess';
+import { allSitesAccess, siteAccess, youtubeAccess } from './autoApplyAccess';
 import { connectActiveTab, removeBanners, setCinema, setEditing } from './connectActiveTab';
 import { Popup } from './Popup';
 import { videoControls } from './videoControls';
@@ -22,6 +22,7 @@ createRoot(container).render(
       videoControls={videoControls}
       siteAccess={siteAccess}
       allSites={allSitesAccess}
+      youtubeAccess={youtubeAccess}
       setRemoval={(tabId, hostname, scope, on) =>
         sendToBackground('adblock/set', { tabId, hostname, scope, on })
       }

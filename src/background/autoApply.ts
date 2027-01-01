@@ -1,5 +1,5 @@
 import { originFor } from '../shared/origins';
-import { getAdblock, isExcluded } from '../storage/adblock';
+import { getAdblock, YOUTUBE_ORIGINS } from '../storage/adblock';
 import { listDarkSites } from '../storage/darkMode';
 import { listProtection } from '../storage/protection';
 import { listProfiles } from '../storage/profiles';
@@ -9,12 +9,6 @@ const GUARD_ID = 'layzen-guard';
 const HIDE_ID = 'layzen-hide';
 const ALL_SITES = '*://*/*';
 const YOUTUBE_ID = 'layzen-youtube';
-const YOUTUBE_HOSTS = [
-  'www.youtube.com',
-  'm.youtube.com',
-  'music.youtube.com',
-  'www.youtube-nocookie.com',
-];
 
 async function isAllowed(origin: string): Promise<boolean> {
   try {
@@ -83,8 +77,9 @@ async function register(): Promise<void> {
   await registerOn(GUARD_ID, guard, { js: ['guard.js'], world: 'MAIN' });
   const adblock = await getAdblock();
   const removing = adblock.enabled && (await isAllowed(ALL_SITES));
-  const youtube = removing ? YOUTUBE_HOSTS.filter((host) => !isExcluded(adblock, host)) : [];
-  await registerOn(YOUTUBE_ID, youtube.map(originFor), {
+  const allowed = await Promise.all(YOUTUBE_ORIGINS.map(isAllowed));
+  const youtube = adblock.youtube ? YOUTUBE_ORIGINS.filter((_origin, i) => allowed[i]) : [];
+  await registerOn(YOUTUBE_ID, youtube, {
     js: ['youtube.js'],
     world: 'MAIN',
     allFrames: true,

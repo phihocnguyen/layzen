@@ -51,7 +51,7 @@ export async function setRemoval({
 }: {
   tabId: number;
   hostname: string;
-  scope: 'all' | 'site';
+  scope: 'all' | 'site' | 'youtube';
   on: boolean;
 }): Promise<null> {
   const adblock = await getAdblock();
@@ -60,9 +60,12 @@ export async function setRemoval({
   const others = adblock.excluded.filter(
     (site) => !isExcluded({ ...adblock, excluded: [site] }, host),
   );
-  await saveAdblock(
-    scope === 'all' ? { enabled: on } : { excluded: on ? others : [...others, host] },
-  );
+  const changes = {
+    all: { enabled: on },
+    youtube: { youtube: on },
+    site: { excluded: on ? others : [...others, host] },
+  };
+  await saveAdblock(changes[scope]);
   // The rules and scripts have to be in place before the page asks for anything.
   await Promise.all([syncAdblock(), syncRegistration()]);
   await chrome.tabs.reload(tabId, { bypassCache: true });

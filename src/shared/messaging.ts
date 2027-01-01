@@ -45,7 +45,7 @@ export interface Protocol {
   'adblock/hide': { request: { hidden: boolean }; response: null };
   /** Popup to background: flip a banner removal switch and reload the page. */
   'adblock/set': {
-    request: { tabId: number; hostname: string; scope: 'all' | 'site'; on: boolean };
+    request: { tabId: number; hostname: string; scope: 'all' | 'site' | 'youtube'; on: boolean };
     response: null;
   };
   /** Content script to background: load the visual editor into this page. */
@@ -83,7 +83,7 @@ const validators: Validators = {
     typeof payload.hostname === 'string' &&
     /^[a-z0-9.-]{1,253}$/i.test(payload.hostname) &&
     'scope' in payload &&
-    (payload.scope === 'all' || payload.scope === 'site') &&
+    (payload.scope === 'all' || payload.scope === 'site' || payload.scope === 'youtube') &&
     'on' in payload &&
     typeof payload.on === 'boolean',
   'adblock/hide': (payload): payload is Payload<'adblock/hide'> =>

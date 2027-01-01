@@ -15,7 +15,7 @@ Everything below is kept in your browser's local extension storage
 | The video player you picked for a site | To find it again |
 | Sites with protection turned on, and destinations you allowed | To protect those sites |
 | Sites with dark mode turned on | To darken them again |
-| Whether advert removal is on, and the sites you left out | To remove adverts only where you want |
+| Whether banner removal and YouTube ad blocking are on, and the sites you left out | To remove adverts only where you want |
 | Layout templates, if you created or imported any | To apply them again |
 
 Layzen reads page content only to do what you ask, such as finding a video, the

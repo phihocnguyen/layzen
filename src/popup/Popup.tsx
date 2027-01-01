@@ -20,10 +20,11 @@ interface PopupProps {
   onOpenDashboard: () => void;
   siteAccess: SiteAccess;
   allSites: AllSitesAccess;
+  youtubeAccess: AllSitesAccess;
   setRemoval: (
     tabId: number,
     hostname: string,
-    scope: 'all' | 'site',
+    scope: 'all' | 'site' | 'youtube',
     on: boolean,
   ) => Promise<{ ok: boolean }>;
   videoControls: (tabId: number) => VideoControls;
@@ -112,6 +113,7 @@ export function Popup(props: PopupProps) {
         <RemoveBanners
           hostname={connection.data.hostname}
           access={props.allSites}
+          youtube={props.youtubeAccess}
           apply={(scope, on) =>
             props.setRemoval(connection.data.tabId, connection.data.hostname, scope, on)
           }

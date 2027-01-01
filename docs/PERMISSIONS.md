@@ -6,7 +6,7 @@
 | `declarativeNetRequest` | Blocking requests for adverts with the rules shipped in Layzen, when advert blocking is on |
 | `scripting` | Adding Layzen's scripts to that tab, and to sites you allowed |
 | `storage` | Saving your layouts and settings in the browser |
-| Site access (optional, `*://*/*`) | Asked for one site at a time, so your changes, dark mode and protection apply when that site loads; advert removal asks for all sites at once, and on YouTube removes the advert list from the player’s data |
+| Site access (optional, `*://*/*`) | Asked for one site at a time, so your changes, dark mode and protection apply when that site loads; banner removal asks for all sites at once; YouTube ad blocking asks for YouTube |
 
 Layzen has no required host permissions: installing it gives it access to no
 website. Chrome shows a prompt for each site you allow, and you can take access

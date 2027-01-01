@@ -42,15 +42,15 @@ try {
   const save = (adblock) =>
     test.worker.evaluate((value) => chrome.storage.local.set({ adblock: value }), adblock);
 
-  await save({ enabled: true });
+  await save({ youtube: true });
   await registered(true);
   assert.deepEqual(await keys(), ['videoDetails', 'videoDetails', 'videoDetails']);
 
-  // A site left alone gets its adverts back.
-  await save({ enabled: true, excluded: ['youtube.com'] });
+  // Switched off, the page keeps its data.
+  await save({ youtube: false });
   await registered(false);
   assert.equal((await keys()).length, 6);
-  console.log('YouTube test passed: advert data removed, and kept when the site is left alone.');
+  console.log('YouTube test passed: advert data removed, and kept when switched off.');
 } finally {
   await test.close();
 }

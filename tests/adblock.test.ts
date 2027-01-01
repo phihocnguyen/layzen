@@ -52,7 +52,7 @@ describe('syncAdblock', () => {
     expect(isExcluded(await getAdblock(), 'www.a.test')).toBe(true);
 
     await setRemoval({ tabId: 3, hostname: 'www.a.test', scope: 'site', on: true });
-    await expect(getAdblock()).resolves.toEqual({ enabled: true, excluded: [] });
+    await expect(getAdblock()).resolves.toEqual({ enabled: true, youtube: false, excluded: [] });
   });
 
   it('names the rulesets in the manifest, all off', () => {

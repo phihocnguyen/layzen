@@ -23,6 +23,7 @@ function renderPopup(overrides: Partial<Parameters<typeof Popup>[0]> = {}) {
       pick: () => undefined,
     }),
     setRemoval: vi.fn(() => Promise.resolve({ ok: true })),
+    youtubeAccess: { has: () => Promise.resolve(true), request: vi.fn(() => Promise.resolve(true)) },
     allSites: { has: () => Promise.resolve(true), request: vi.fn(() => Promise.resolve(true)) },
     siteAccess: {
       isAllowed: () => new Promise<boolean>(() => undefined),
@@ -141,6 +142,16 @@ describe('Popup', () => {
     (await screen.findByRole('switch', { name: 'Remove banners' })).click();
 
     expect((await screen.findByRole('alert')).textContent).toContain('Reload Layzen');
+  });
+
+  it('has a switch of its own for YouTube adverts', async () => {
+    const props = renderPopup();
+
+    (await screen.findByRole('switch', { name: 'Block YouTube ads' })).click();
+
+    expect(props.youtubeAccess.request).toHaveBeenCalledOnce();
+    expect(props.allSites.request).not.toHaveBeenCalled();
+    expect(props.setRemoval).toHaveBeenCalledWith(4, 'example.com', 'youtube', true);
   });
 
   it('opens the dashboard', () => {

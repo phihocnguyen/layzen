@@ -1,4 +1,5 @@
 import { originFor } from '../shared/origins';
+import { YOUTUBE_ORIGINS } from '../storage/adblock';
 
 /** Reads and changes whether Layzen may access a site without being clicked. */
 export interface SiteAccess {
@@ -19,6 +20,11 @@ const ALL_SITES = { origins: ['*://*/*'] };
 export const allSitesAccess: AllSitesAccess = {
   has: () => chrome.permissions.contains(ALL_SITES),
   request: () => chrome.permissions.request(ALL_SITES),
+};
+
+export const youtubeAccess: AllSitesAccess = {
+  has: () => chrome.permissions.contains({ origins: YOUTUBE_ORIGINS }),
+  request: () => chrome.permissions.request({ origins: YOUTUBE_ORIGINS }),
 };
 
 export const siteAccess: SiteAccess = {

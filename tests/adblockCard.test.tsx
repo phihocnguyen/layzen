@@ -23,7 +23,7 @@ describe('AdblockCard', () => {
     fireEvent.click(screen.getByRole('switch', { name: 'Remove banners on all websites' }));
 
     await vi.waitFor(async () => {
-      await expect(getAdblock()).resolves.toEqual({ enabled: false, excluded: [] });
+      await expect(getAdblock()).resolves.toEqual({ enabled: false, youtube: false, excluded: [] });
     });
   });
 });

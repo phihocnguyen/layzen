@@ -9,15 +9,17 @@ import type { AllSitesAccess } from './autoApplyAccess';
 interface RemoveBannersProps {
   hostname: string;
   access: AllSitesAccess;
+  youtube: AllSitesAccess;
   /** Saves a switch and reloads the page. */
-  apply: (scope: 'all' | 'site', on: boolean) => Promise<{ ok: boolean }>;
+  apply: (scope: 'all' | 'site' | 'youtube', on: boolean) => Promise<{ ok: boolean }>;
 }
 
 /** Banner removal on every website, with a switch to leave this site alone. */
-export function RemoveBanners({ hostname, access, apply }: RemoveBannersProps) {
+export function RemoveBanners({ hostname, access, youtube, apply }: RemoveBannersProps) {
   const adblock = useStored(getAdblock);
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [failed, setFailed] = useState(false);
+  const [refused, setRefused] = useState(false);
 
   useEffect(() => {
     access.has().then(setAllowed, () => {
@@ -40,14 +42,26 @@ export function RemoveBanners({ hostname, access, apply }: RemoveBannersProps) {
       });
   }
 
-  function toggle(scope: 'all' | 'site', next: boolean): void {
+  function toggle(scope: 'all' | 'site' | 'youtube', next: boolean): void {
     // The popup stays open, so the switch is seen to move and any prompt survives.
     setFailed(false);
     void apply(scope, next).then(({ ok }) => {
       setFailed(!ok);
     });
     // Asked for in the same click, or Chrome will not ask.
-    if (next) void request();
+    if (scope !== 'youtube') {
+      if (next) void request();
+      return;
+    }
+    setRefused(false);
+    if (next) {
+      void youtube
+        .request()
+        .catch(() => false)
+        .then((granted) => {
+          setRefused(!granted);
+        });
+    }
   }
 
   return (
@@ -71,6 +85,20 @@ export function RemoveBanners({ hostname, access, apply }: RemoveBannersProps) {
             }}
           />
         </label>
+      )}
+      <label className={`${SWITCH_ROW} mt-3`}>
+        Block YouTube ads
+        <Switch
+          checked={adblock.youtube}
+          onChange={(event) => {
+            toggle('youtube', event.target.checked);
+          }}
+        />
+      </label>
+      {refused && (
+        <p className="mt-2 text-xs text-amber-400">
+          Without access to YouTube, its adverts cannot be removed.
+        </p>
       )}
       {failed && (
         <p role="alert" className="mt-2 text-xs text-amber-400">

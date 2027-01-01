@@ -1,8 +1,19 @@
 // The switch for removing adverts on every website, and the sites left alone.
 export const ADBLOCK_KEY = 'adblock';
 
+/** Where YouTube's player runs. */
+export const YOUTUBE_ORIGINS = [
+  '*://www.youtube.com/*',
+  '*://m.youtube.com/*',
+  '*://music.youtube.com/*',
+  '*://www.youtube-nocookie.com/*',
+];
+
 export interface Adblock {
+  /** Banner removal. */
   enabled: boolean;
+  /** Removal of YouTube's video adverts, which has its own switch. */
+  youtube: boolean;
   /** Hostnames where nothing is blocked or hidden. */
   excluded: string[];
 }
@@ -15,6 +26,7 @@ export async function getAdblock(): Promise<Adblock> {
   const excluded = Array.isArray(stored.excluded) ? (stored.excluded as unknown[]) : [];
   return {
     enabled: stored.enabled === true,
+    youtube: stored.youtube === true,
     excluded: excluded.filter(
       (item): item is string => typeof item === 'string' && HOSTNAME.test(item),
     ),
