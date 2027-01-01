@@ -12,6 +12,13 @@ import {
   type Look,
 } from '../storage/captionStyle';
 
+const COLORS: [string, CaptionStyle['color']][] = [
+  ['White', [255, 255, 255]],
+  ['Yellow', [253, 224, 71]],
+  ['Green', [134, 239, 172]],
+  ['Blue', [147, 197, 253]],
+  ['Red', [252, 165, 165]],
+];
 const LOOK_NAMES: Record<Look, string> = { background: 'Background', stroke: 'Stroke' };
 const SIZE_NAMES = ['Smallest', 'Small', 'Normal', 'Large', 'Largest'];
 
@@ -27,8 +34,10 @@ export const SETTINGS_STYLE = `
   .settings h3 { margin: 12px 0 6px; font: 600 12px/16px system-ui, sans-serif; color: #94a3b8; }
   .settings button { cursor: pointer; border: 1px solid transparent; border-radius: 10px;
     padding: 5px 10px; background: rgb(255 255 255 / 10%); color: inherit; font: inherit; }
-  .settings button:hover { background: rgb(255 255 255 / 18%); }
+  .settings button:not(.swatch):hover { background: rgb(255 255 255 / 18%); }
   .settings button[aria-pressed="true"] { border-color: #60a5fa; background: rgb(96 165 250 / 22%); }
+  .settings .swatch { width: 28px; height: 28px; padding: 0; border-radius: 999px; }
+  .settings .swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px #0f172a, 0 0 0 4px #60a5fa; }
   .settings input { flex: 1; min-width: 0; width: auto; accent-color: #60a5fa; cursor: pointer; }
   .settings .row output { min-width: 30px; text-align: right; font-variant-numeric: tabular-nums; }
   .settings button:focus-visible, .settings input:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
@@ -92,6 +101,20 @@ export function createCaptionSettings(onClose: () => void): HTMLElement {
     choice.style.fontSize = `${String(Math.round(13 * scale))}px`;
     choice.setAttribute('aria-label', SIZE_NAMES[size] ?? '');
   });
+
+  const colors = group('Text colour');
+  for (const [name, color] of COLORS) {
+    const choice = button(
+      colors,
+      '',
+      () => { apply({ color }); },
+      () => style.color.join() === color.join(),
+    );
+    choice.className = 'swatch';
+    choice.style.background = `rgb(${color.join(' ')})`;
+    choice.setAttribute('aria-label', name);
+    choice.title = name;
+  }
 
   const looks = group('Text style');
   for (const look of LOOKS) {

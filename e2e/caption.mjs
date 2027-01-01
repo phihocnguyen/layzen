@@ -82,6 +82,11 @@ try {
     );
   await waitForLine();
   assert.deepEqual(await textStyle(), ['rgba(0, 0, 0, 0.75)', false]);
+  await (await page.waitForSelector('aria/Yellow')).click();
+  await page.waitForFunction(() => {
+    const host = document.querySelector('layzen-captions');
+    return host?.style.getPropertyValue('--color') === 'rgb(253 224 71)';
+  });
   await (await page.waitForSelector('aria/Stroke')).click();
   await waitForLine();
   assert.deepEqual(await textStyle(), ['rgba(0, 0, 0, 0)', true]);

@@ -16,6 +16,8 @@ export const STROKE = { min: 1, max: 5 };
 export interface CaptionStyle {
   /** An index into SIZES. */
   size: number;
+  /** Red, green and blue, 0 to 255. */
+  color: [number, number, number];
   look: Look;
   /** Used by the background look. */
   opacity: number;
@@ -27,6 +29,7 @@ export interface CaptionStyle {
 
 export const DEFAULT_STYLE: CaptionStyle = {
   size: 2,
+  color: [255, 255, 255],
   look: 'background',
   opacity: 75,
   stroke: 2,
@@ -41,8 +44,11 @@ const within = (value: unknown, min: number, max: number, fallback: number) =>
 /** The stored values end up in CSS, so each is checked. */
 export function readCaptionStyle(value: unknown): CaptionStyle {
   const stored = (typeof value === 'object' && value !== null ? value : {}) as Record<string, unknown>;
+  const color: unknown[] = Array.isArray(stored.color) ? stored.color : [];
+  const channel = (index: 0 | 1 | 2) => within(color[index], 0, 255, DEFAULT_STYLE.color[index]);
   return {
     size: within(stored.size, 0, SIZES.length - 1, DEFAULT_STYLE.size),
+    color: [channel(0), channel(1), channel(2)],
     // The outline, shadow and bold looks of earlier versions had no background.
     look: ['stroke', 'outline', 'shadow', 'bold'].includes(stored.look as string)
       ? 'stroke'

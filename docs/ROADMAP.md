@@ -60,7 +60,7 @@ CLAUDE.md names the eight phases but no tasks. This breakdown is a proposal; edi
 - [x] 10.3 Captions, Cinema Mode and fullscreen
 - [x] 10.4 Popup switch, status, errors and navigation
 - [x] 10.7 One subtitle at a time, hidden at a pause
-- [x] 10.8 Subtitle settings on the Cinema Mode bar: size, style, position
+- [x] 10.8 Subtitle settings on the Cinema Mode bar: size, colour, style, position
 - [x] 10.9 The Cinema Mode bar fades until it is used
 - [x] 10.10 The latest words stand out; earlier ones are fainter
 - [x] 10.11 Subtitle settings from the video outside Cinema Mode

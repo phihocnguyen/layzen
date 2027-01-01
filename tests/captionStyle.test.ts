@@ -18,8 +18,8 @@ describe('readCaptionStyle', () => {
   it('keeps only values that are safe to put into CSS', () => {
     expect(readCaptionStyle(null)).toEqual(DEFAULT_STYLE);
     expect(
-      readCaptionStyle({ size: 99, look: 'url(x)', position: 2 }),
-    ).toEqual({ size: 4, look: 'background', opacity: 75, stroke: 2, position: 15 });
+      readCaptionStyle({ size: 99, color: [-5, 'red;}', 300], look: 'url(x)', position: 2 }),
+    ).toEqual({ size: 4, color: [0, 255, 255], look: 'background', opacity: 75, stroke: 2, position: 15 });
   });
 });
 
@@ -30,7 +30,7 @@ describe('subtitle settings', () => {
     return element;
   }
 
-  it('saves the chosen size, style and position, and can reset', async () => {
+  it('saves the chosen size, colour, style and position, and can reset', async () => {
     stubStorage();
     const panel = createCaptionSettings(() => undefined);
     const position = find(panel, 'input[aria-label="Vertical position"]') as HTMLInputElement;
@@ -46,7 +46,8 @@ describe('subtitle settings', () => {
     expect(find(panel, '[aria-label="Background opacity"]').parentElement?.hidden).toBe(true);
     expect(find(panel, '[aria-label="Stroke width"]').parentElement?.hidden).toBe(false);
     find(panel, '[aria-label="Largest"]').click();
-    await expect(getCaptionStyle()).resolves.toMatchObject({ look: 'stroke', size: 4, position: 40 });
+    find(panel, '[aria-label="Yellow"]').click();
+    await expect(getCaptionStyle()).resolves.toMatchObject({ color: [253, 224, 71], look: 'stroke', size: 4, position: 40 });
 
     [...panel.querySelectorAll('button')].find((b) => b.textContent === 'Reset')?.click();
     await expect(getCaptionStyle()).resolves.toEqual(DEFAULT_STYLE);
