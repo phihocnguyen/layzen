@@ -68,7 +68,7 @@ describe('Toolbar', () => {
   it('has a close button', () => {
     editor = createEditor();
     const onClose = vi.fn();
-    render(<Toolbar selection={null} onClearSelection={vi.fn()} onClose={onClose} />);
+    render(<Toolbar selection={null} selector={null} onClearSelection={vi.fn()} onClose={onClose} />);
 
     screen.getByRole('button', { name: 'Close editor' }).click();
 

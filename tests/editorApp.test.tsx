@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import escape from 'css.escape';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { EditorApp } from '../src/editor/EditorApp';
@@ -12,6 +13,7 @@ let host: HTMLElement;
 let target: HTMLElement;
 
 beforeEach(() => {
+  vi.stubGlobal('CSS', { escape });
   host = document.body.appendChild(document.createElement('div'));
   target = document.body.appendChild(document.createElement('article'));
   target.id = 'story';
@@ -38,6 +40,7 @@ describe('EditorApp', () => {
     select();
 
     expect(status()).toBe('Selected: article#story');
+    expect(screen.getByRole('status').title).toBe('#story');
   });
 
   it('clears the selection on the first Escape and closes on the second', () => {

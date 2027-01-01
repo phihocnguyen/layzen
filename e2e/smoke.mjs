@@ -21,6 +21,9 @@ const HOSTILE_PAGE = `<!doctype html><title>Test page</title>
 </style>
 <a id="link" href="/elsewhere">A link</a>
 <button id="buy" onclick="window.bought = true">Buy</button>
+<ul class="css-9x8y7z"><li>One</li><li id=":r1:">Two <em class="price">5</em></li></ul>
+<ul><li><em class="price">7</em></li></ul>
+<p id="1.odd:name" aria-label='Say "hi"'>Odd names</p>
 <div style="height: 2000px"></div>
 <div id="cover">Covering everything</div>`;
 
@@ -125,6 +128,34 @@ try {
   assert.equal(page.url(), url, 'Selecting a link followed it');
   assert.equal(await page.evaluate(() => window.bought), undefined, 'Selecting ran the button');
   assert.equal(await toolbarStatus(), 'Selected: button#buy');
+  // Each selector must still find the same, single element after a reload.
+  const picked = [];
+  for (const target of ['ul li em', 'ul + ul em', '[aria-label]', '#buy']) {
+    await page.click(target);
+    const selector = await (await page.waitForSelector('aria/[role="status"]')).evaluate(
+      (node) => node.title,
+    );
+    picked.push({ target, selector });
+  }
+  await page.reload();
+  await page.$eval('#cover', (cover) => cover.remove());
+  for (const { target, selector } of picked) {
+    const same = await page.evaluate(
+      (chosen, original) => {
+        const matches = document.querySelectorAll(chosen);
+        return matches.length === 1 && matches[0] === document.querySelector(original);
+      },
+      selector,
+      target,
+    );
+    assert.ok(same, `"${selector}" does not identify "${target}"`);
+  }
+  // The reload closed the editor, so start it again.
+  ({ popup } = await openPopup(page));
+  await leavePopup(popup, 'Start editing');
+  await page.waitForSelector('aria/Close editor');
+  await page.click('#buy');
+
   await page.keyboard.press('Escape');
   assert.equal(await toolbarStatus(), 'Click an element to select it');
   assert.ok(await editorOpen(), 'The first Escape closed the editor');

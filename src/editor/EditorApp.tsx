@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { generateSelector } from '../customization/selector';
 import { describeElement } from './describeElement';
 import { Highlight } from './Highlight';
 import { startPicker } from './startPicker';
@@ -20,6 +21,7 @@ export function EditorApp({ host, onClose }: EditorAppProps) {
   const clearSelected = useCallback(() => {
     setSelected(null);
   }, []);
+  const selector = useMemo(() => selected && generateSelector(selected), [selected]);
 
   useEffect(() => startPicker(host, { onHover: setHovered, onSelect: setSelected }), [host]);
 
@@ -45,6 +47,7 @@ export function EditorApp({ host, onClose }: EditorAppProps) {
       )}
       <Toolbar
         selection={selected && describeElement(selected)}
+        selector={selector}
         onClearSelection={clearSelected}
         onClose={onClose}
       />
