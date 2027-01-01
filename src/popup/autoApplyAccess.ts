@@ -8,6 +8,20 @@ export interface SiteAccess {
   revoke: (hostname: string) => Promise<boolean>;
 }
 
+/** Access to every website, which hiding adverts needs. */
+export interface AllSitesAccess {
+  has: () => Promise<boolean>;
+  /** Must be called directly from a click, or Chrome will not ask. */
+  request: () => Promise<boolean>;
+}
+
+const ALL_SITES = { origins: ['*://*/*'] };
+
+export const allSitesAccess: AllSitesAccess = {
+  has: () => chrome.permissions.contains(ALL_SITES),
+  request: () => chrome.permissions.request(ALL_SITES),
+};
+
 export const siteAccess: SiteAccess = {
   isAllowed: (hostname) => chrome.permissions.contains({ origins: [originFor(hostname)] }),
   allow: (hostname) => chrome.permissions.request({ origins: [originFor(hostname)] }),

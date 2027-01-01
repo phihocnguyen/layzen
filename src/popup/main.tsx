@@ -2,7 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import '../ui/tailwind.css';
-import { siteAccess } from './autoApplyAccess';
+import { allSitesAccess, siteAccess } from './autoApplyAccess';
 import { connectActiveTab, removeBanners, setCinema, setEditing } from './connectActiveTab';
 import { Popup } from './Popup';
 import { videoControls } from './videoControls';
@@ -20,6 +20,7 @@ createRoot(container).render(
       setEditing={setEditing}
       videoControls={videoControls}
       siteAccess={siteAccess}
+      allSites={allSitesAccess}
       removeBanners={removeBanners}
       setCinema={setCinema}
       onPageChanged={() => {

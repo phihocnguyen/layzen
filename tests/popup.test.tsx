@@ -22,6 +22,7 @@ function renderPopup(overrides: Partial<Parameters<typeof Popup>[0]> = {}) {
       forget: () => Promise.resolve(null),
       pick: () => undefined,
     }),
+    allSites: { has: () => Promise.resolve(true), request: vi.fn(() => Promise.resolve(true)) },
     siteAccess: {
       isAllowed: () => new Promise<boolean>(() => undefined),
       allow: () => Promise.resolve(true),
@@ -112,6 +113,16 @@ describe('Popup', () => {
     await vi.waitFor(() => {
       expect(props.onPageChanged).toHaveBeenCalledOnce();
     });
+  });
+
+  it('switches banner removal on and off', async () => {
+    const props = renderPopup();
+
+    (await screen.findByRole('button', { name: 'Remove banners' })).click();
+
+    expect(props.allSites.request).toHaveBeenCalledOnce();
+    (await screen.findByRole('button', { name: 'Stop removing banners' })).click();
+    expect(await screen.findByRole('button', { name: 'Remove banners' })).toBeDefined();
   });
 
   it('opens the dashboard', () => {

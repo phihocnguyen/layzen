@@ -43,8 +43,6 @@ try {
         await new Promise((done) => setTimeout(done, 100));
       }
     }, count);
-  const toggle = (value) =>
-    test.extension.evaluate((on) => chrome.storage.local.set({ adblock: { enabled: on } }), value);
 
   const shown = (count) =>
     until(
@@ -64,7 +62,17 @@ try {
   assert.equal(await loads('/ad-server.js'), true);
   await shown(2);
   // The page is already open when the switch goes on.
-  await toggle(true);
+  // Switched on with the button in the real popup.
+  await test.extension.close();
+  await page.bringToFront();
+  await (await test.browser.extensions()).get(test.id).triggerAction(page);
+  const popup = await (
+    await test.browser.waitForTarget((target) => target.url().endsWith('/popup.html'))
+  ).asPage();
+  await (await popup.waitForSelector('aria/Remove banners')).click();
+  await popup.waitForSelector('aria/Stop removing banners');
+  await popup.close();
+  await page.bringToFront();
   await shown(0);
   // A banner that arrives later is hidden too.
   assert.equal(
@@ -84,7 +92,7 @@ try {
   await enabled(2);
   assert.equal(await loads('/ad-server.js'), false);
   assert.equal(await loads('/app.js'), true);
-  await toggle(false);
+  await test.worker.evaluate(() => chrome.storage.local.set({ adblock: { enabled: false } }));
   await enabled(0);
   await shown(2);
   assert.equal(await loads('/ad-server.js'), true);
