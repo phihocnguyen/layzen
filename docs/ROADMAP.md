@@ -52,3 +52,12 @@ CLAUDE.md names the eight phases but no tasks. This breakdown is a proposal; edi
 - [x] 8.1 Dark engine and per-site switch
 - [ ] 8.2 All websites, with per-site exclusions (skipped: dark mode stays per site)
 - [x] 8.3 Compatibility and polish
+
+## Phase 10: Live Caption
+- [x] 10.0 Spike: streaming recognition in the browser ([results](LIVE_CAPTION_SPIKE.md))
+- [ ] 10.1 Tab capture, offscreen document and audio playback
+- [ ] 10.2 Audio worklet, recognition worker, model download and cache
+- [ ] 10.3 Captions, Cinema Mode and fullscreen
+- [ ] 10.4 Popup switch, status, errors and navigation
+- [ ] 10.5 Vietnamese
+- [ ] 10.6 Measurements, documentation and permissions
