@@ -313,7 +313,13 @@ export function createDarkMode(page: Document = document, framed = false): DarkM
     stop() {
       enabled = false;
       page.removeEventListener('DOMContentLoaded', restart);
-      view?.removeEventListener('load', restart);
+      // A frame's window outlives its document. Once the frame shows another site it
+      // refuses to be touched, and the listener has gone with the old document anyway.
+      try {
+        view?.removeEventListener('load', restart);
+      } catch (error) {
+        if (!(error instanceof DOMException)) throw error;
+      }
       page.removeEventListener('load', onResource, true);
       scheme?.removeEventListener('change', recolor);
       remove();
