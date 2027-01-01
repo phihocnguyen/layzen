@@ -16,7 +16,7 @@ interface PopupProps {
   onEditingChanged: () => void;
   onOpenDashboard: () => void;
   siteAccess: SiteAccess;
-  applyTemplate: (tabId: number, template: Template) => Promise<boolean>;
+  applyTemplate: (tabId: number, template: Template) => Promise<number | null>;
   detectVideo: (tabId: number) => Promise<VideoState | null>;
 }
 

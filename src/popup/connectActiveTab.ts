@@ -11,8 +11,10 @@ export async function connectActiveTab(): Promise<Result<Connection>> {
   return result.ok ? { ok: true, data: { ...result.data, tabId: tab.id } } : result;
 }
 
-export async function applyTemplate(tabId: number, template: Template): Promise<boolean> {
-  return (await sendToTab(tabId, 'template/apply', { rules: template.rules })).ok;
+/** The number of elements affected, or null if the template could not be applied. */
+export async function applyTemplate(tabId: number, template: Template): Promise<number | null> {
+  const result = await sendToTab(tabId, 'template/apply', { rules: template.rules });
+  return result.ok ? result.data.matched : null;
 }
 
 export async function detectVideo(tabId: number): Promise<VideoState | null> {

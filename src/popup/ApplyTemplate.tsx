@@ -5,7 +5,13 @@ import { listTemplates } from '../storage/templates';
 import { useStored } from '../ui/useStored';
 
 interface ApplyTemplateProps {
-  apply: (template: Template) => Promise<boolean>;
+  apply: (template: Template) => Promise<number | null>;
+}
+
+function describe(matched: number | null): string {
+  if (matched === null) return 'The template could not be applied.';
+  if (matched === 0) return 'Nothing on this page matches that template.';
+  return 'Template applied.';
 }
 
 /** Adds a template's changes to the current site. */
@@ -39,8 +45,8 @@ export function ApplyTemplate({ apply }: ApplyTemplateProps) {
           type="button"
           className="cursor-pointer rounded bg-slate-800 px-3 py-2 text-sm font-medium hover:bg-slate-700"
           onClick={() => {
-            void apply(template).then((applied) => {
-              setMessage(applied ? 'Template applied.' : 'The template could not be applied.');
+            void apply(template).then((matched) => {
+              setMessage(describe(matched));
             });
           }}
         >

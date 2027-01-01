@@ -21,7 +21,11 @@ export interface Protocol {
   /** Popup to content script: show or hide the visual editor. */
   'editor/set': { request: { active: boolean }; response: PageState };
   /** Popup to content script: add a template's rules to the page. */
-  'template/apply': { request: { rules: StyleRule[] }; response: PageState };
+  'template/apply': {
+    request: { rules: StyleRule[] };
+    /** `matched` counts the elements on the page that the template affects. */
+    response: PageState & { matched: number };
+  };
   /** Popup to content script: look for the main video player. */
   'video/detect': { request: null; response: VideoState };
 }

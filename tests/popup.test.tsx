@@ -15,7 +15,7 @@ function renderPopup(overrides: Partial<Parameters<typeof Popup>[0]> = {}) {
     setEditing: vi.fn(() => Promise.resolve({ ok: true as const, data: page })),
     onEditingChanged: vi.fn(),
     onOpenDashboard: vi.fn(),
-    applyTemplate: () => Promise.resolve(true),
+    applyTemplate: () => Promise.resolve(1),
     detectVideo: () => Promise.resolve({ found: true, label: 'video#main' }),
     siteAccess: {
       isAllowed: () => new Promise<boolean>(() => undefined),

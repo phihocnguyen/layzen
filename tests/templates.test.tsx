@@ -45,8 +45,16 @@ describe('templates', () => {
     expect(screen.queryAllByRole('button', { name: /^Delete/ })).toHaveLength(0);
   });
 
+  it('says when the page has nothing for the template to change', async () => {
+    render(<ApplyTemplate apply={() => Promise.resolve(0)} />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Apply' }));
+
+    expect(await screen.findByText(/Nothing on this page matches/)).toBeDefined();
+  });
+
   it('applies the chosen template and reports the result', async () => {
-    const apply = vi.fn(() => Promise.resolve(true));
+    const apply = vi.fn(() => Promise.resolve(3));
     render(<ApplyTemplate apply={apply} />);
 
     fireEvent.change(await screen.findByRole('combobox', { name: 'Template' }), {

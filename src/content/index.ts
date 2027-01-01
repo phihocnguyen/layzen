@@ -45,7 +45,11 @@ const listeners = [
   createListener('template/apply', async ({ rules }) => {
     await sync(true);
     session.merge(rules);
-    return pageState();
+    const matched = rules.reduce(
+      (total, rule) => total + document.querySelectorAll(rule.selector).length,
+      0,
+    );
+    return { ...pageState(), matched };
   }),
   createListener('video/detect', videoState),
 ];

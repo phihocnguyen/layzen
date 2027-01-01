@@ -25,8 +25,12 @@ export const BUILT_IN_TEMPLATES: readonly Template[] = [
     name: 'Comfortable reading',
     rules: [
       {
-        selector: 'main p, article p',
-        declarations: { 'line-height': '1.8', 'letter-spacing': '0.01em' },
+        selector: 'p, li, blockquote, dd',
+        declarations: {
+          'font-size': '1.15em',
+          'line-height': '1.9',
+          'letter-spacing': '0.02em',
+        },
       },
     ],
   },
