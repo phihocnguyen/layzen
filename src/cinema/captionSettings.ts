@@ -24,7 +24,6 @@ const LOOK_NAMES: Record<Look, string> = {
   bold: 'Bold',
 };
 const SIZE_NAMES = ['Smallest', 'Small', 'Normal', 'Large', 'Largest'];
-const CHANNELS = ['Red', 'Green', 'Blue'];
 
 export const SETTINGS_STYLE = `
   .settings { position: absolute; right: 0; bottom: calc(100% + 10px); width: 330px;
@@ -42,7 +41,6 @@ export const SETTINGS_STYLE = `
   .settings button[aria-pressed="true"] { border-color: #60a5fa; background: rgb(96 165 250 / 22%); }
   .settings .swatch { width: 28px; height: 28px; padding: 0; border-radius: 999px; }
   .settings input { flex: 1; min-width: 0; width: auto; accent-color: #60a5fa; cursor: pointer; }
-  .settings .row span { width: 40px; color: #94a3b8; }
   .settings .row output { min-width: 30px; text-align: right; font-variant-numeric: tabular-nums; }
   .settings .preview { margin-top: 8px; padding: 10px; border-radius: 10px; background: #475569;
     text-align: center; font-size: 16px; }
@@ -93,31 +91,6 @@ export function createCaptionSettings(onClose: () => void): HTMLElement {
     return row;
   }
 
-  function slider(
-    label: string,
-    name: string,
-    range: { min: number; max: number },
-    read: () => number,
-    write: (value: number) => void,
-  ): void {
-    const row = add(panel, 'div');
-    row.className = 'row';
-    if (label) add(row, 'span', label);
-    const input = add(row, 'input');
-    input.type = 'range';
-    input.min = String(range.min);
-    input.max = String(range.max);
-    input.setAttribute('aria-label', name);
-    const value = add(row, 'output');
-    input.addEventListener('input', () => {
-      write(Number(input.value));
-    });
-    refresh.push(() => {
-      input.value = String(read());
-      value.textContent = String(read());
-    });
-  }
-
   const header = add(panel, 'header', 'Subtitles');
   const actions = add(header, 'div');
   actions.className = 'row';
@@ -146,19 +119,6 @@ export function createCaptionSettings(onClose: () => void): HTMLElement {
     choice.setAttribute('aria-label', name);
     choice.title = name;
   }
-  CHANNELS.forEach((name, index) => {
-    slider(
-      name,
-      name,
-      { min: 0, max: 255 },
-      () => style.color[index] ?? 0,
-      (value) => {
-        const color: CaptionStyle['color'] = [...style.color];
-        color[index] = value;
-        apply({ color });
-      },
-    );
-  });
   const preview = add(panel, 'div', 'Subtitle preview · Phụ đề mẫu');
   preview.className = 'preview';
   refresh.push(() => {
@@ -170,9 +130,19 @@ export function createCaptionSettings(onClose: () => void): HTMLElement {
     button(looks, LOOK_NAMES[look], () => { apply({ look }); }, () => style.look === look);
   }
 
-  add(panel, 'h3', 'Vertical position');
-  slider('', 'Vertical position', POSITION, () => style.position, (position) => {
-    apply({ position });
+  const row = group('Vertical position');
+  const position = add(row, 'input');
+  position.type = 'range';
+  position.min = String(POSITION.min);
+  position.max = String(POSITION.max);
+  position.setAttribute('aria-label', 'Vertical position');
+  const shown = add(row, 'output');
+  position.addEventListener('input', () => {
+    apply({ position: Number(position.value) });
+  });
+  refresh.push(() => {
+    position.value = String(style.position);
+    shown.textContent = String(style.position);
   });
 
   // Read when first built, so that the choices made earlier are shown.

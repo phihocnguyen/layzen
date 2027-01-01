@@ -25,19 +25,20 @@ describe('subtitle settings', () => {
     return element;
   }
 
-  it('saves a colour mixed from red, green and blue, and can reset', async () => {
+  it('saves the chosen colour, size and position, and can reset', async () => {
     stubStorage();
     const panel = createCaptionSettings(() => undefined);
-    const blue = find(panel, 'input[aria-label="Blue"]') as HTMLInputElement;
+    const position = find(panel, 'input[aria-label="Vertical position"]') as HTMLInputElement;
     // The stored choices are shown once they have been read.
     await vi.waitFor(() => {
-      expect(blue.value).toBe('255');
+      expect(position.value).toBe('89');
     });
 
-    blue.value = '40';
-    blue.dispatchEvent(new Event('input'));
+    position.value = '40';
+    position.dispatchEvent(new Event('input'));
+    find(panel, '[aria-label="Yellow"]').click();
     find(panel, '[aria-label="Largest"]').click();
-    await expect(getCaptionStyle()).resolves.toMatchObject({ color: [255, 255, 40], size: 4 });
+    await expect(getCaptionStyle()).resolves.toMatchObject({ color: [253, 224, 71], size: 4, position: 40 });
 
     [...panel.querySelectorAll('button')].find((b) => b.textContent === 'Reset')?.click();
     await expect(getCaptionStyle()).resolves.toEqual(DEFAULT_STYLE);
