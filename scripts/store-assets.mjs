@@ -56,11 +56,10 @@ try {
   await tab.setViewport({ width: 440, height: 280 });
   await tab.goto(`${test.url}/`);
   await tab.setContent(`<body style="margin:0;width:440px;height:280px;display:flex;flex-direction:column;
-    align-items:center;justify-content:center;background:#fdf2f8;color:#500724;font-family:system-ui,sans-serif">
-    <div style="width:72px;height:72px;border-radius:18px;background:#db2777;display:grid;place-items:center">
-      <svg viewBox="0 0 24 24" width="40" height="40" fill="#fff"><path d="M6 4h4v12h8v4H6z"/></svg></div>
+    align-items:center;justify-content:center;background:#0f172a;color:#f1f5f9;font-family:system-ui,sans-serif">
+    <svg viewBox="0 0 32 32" width="84" height="84"><path d="M11 3h9l-4.5 19H6.5z" fill="#4c9aff"/><path d="M6.5 22H27l-3 7H4.8z" fill="#1d6fe8"/></svg>
     <div style="font-size:34px;font-weight:700;margin-top:14px">Layzen</div>
-    <div style="font-size:15px;color:#be185d">Make any website comfortable</div></body>`);
+    <div style="font-size:15px;color:#94a3b8">Make any website comfortable</div></body>`);
   await shot('promo-440x280');
   console.log('Store images written to docs/store.');
 } finally {
