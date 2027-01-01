@@ -39,7 +39,7 @@ export async function start(pages, hosts = ['*://127.0.0.1/*', '*://localhost/*'
 
   const browser = await puppeteer.launch({
     executablePath: await executablePath(),
-    headless: true,
+    headless: !process.env.HEADED,
     pipe: true,
     enableExtensions: true,
     defaultViewport: { width: 1000, height: 700 },

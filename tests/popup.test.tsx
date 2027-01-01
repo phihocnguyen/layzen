@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Connection } from '../src/popup/connectActiveTab';
@@ -23,6 +23,7 @@ function renderPopup(overrides: Partial<Parameters<typeof Popup>[0]> = {}) {
       pick: () => undefined,
     }),
     setRemoval: vi.fn(() => Promise.resolve({ ok: true })),
+    setCaption: vi.fn(() => Promise.resolve({ ok: true })),
     youtubeAccess: { has: () => Promise.resolve(true), request: vi.fn(() => Promise.resolve(true)) },
     allSites: { has: () => Promise.resolve(true), request: vi.fn(() => Promise.resolve(true)) },
     siteAccess: {
@@ -152,6 +153,17 @@ describe('Popup', () => {
     expect(props.youtubeAccess.request).toHaveBeenCalledOnce();
     expect(props.allSites.request).not.toHaveBeenCalled();
     expect(props.setRemoval).toHaveBeenCalledWith(4, 'example.com', 'youtube', true);
+  });
+
+  it('turns Live Caption on in the chosen language', async () => {
+    const props = renderPopup();
+
+    fireEvent.change(await screen.findByRole('combobox'), { target: { value: 'vi' } });
+    screen.getByRole('switch', { name: 'Live Caption' }).click();
+
+    await vi.waitFor(() => {
+      expect(props.setCaption).toHaveBeenCalledWith(4, true, 'vi');
+    });
   });
 
   it('opens the dashboard', () => {

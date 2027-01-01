@@ -58,6 +58,6 @@ CLAUDE.md names the eight phases but no tasks. This breakdown is a proposal; edi
 - [x] 10.1 Tab capture, offscreen document and audio playback
 - [x] 10.2 Audio worklet, recognition worker, model download and cache
 - [x] 10.3 Captions, Cinema Mode and fullscreen
-- [ ] 10.4 Popup switch, status, errors and navigation
-- [ ] 10.5 Vietnamese
+- [x] 10.4 Popup switch, status, errors and navigation
+- [ ] 10.5 Vietnamese: on the switch since 10.4, still to be tried on real streams
 - [ ] 10.6 Measurements, documentation and permissions

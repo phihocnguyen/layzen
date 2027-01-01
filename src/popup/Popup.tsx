@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 
 import type { PageState, Result } from '../shared/messaging';
+import type { Language } from '../storage/caption';
 import { Icon, Logo } from '../ui/Icon';
 import { PRIMARY, SECONDARY } from '../ui/styles';
 import type { AllSitesAccess, SiteAccess } from './autoApplyAccess';
 import type { Connection } from './connectActiveTab';
 import { DarkSite } from './DarkSite';
+import { LiveCaption } from './LiveCaption';
 import { ProtectSite } from './ProtectSite';
 import { RemoveBanners } from './RemoveBanners';
 import { VideoStatus, type VideoControls } from './VideoStatus';
@@ -21,6 +23,7 @@ interface PopupProps {
   siteAccess: SiteAccess;
   allSites: AllSitesAccess;
   youtubeAccess: AllSitesAccess;
+  setCaption: (tabId: number, on: boolean, language: Language) => Promise<{ ok: boolean }>;
   setRemoval: (
     tabId: number,
     hostname: string,
@@ -104,6 +107,12 @@ export function Popup(props: PopupProps) {
         <p role="alert" className="text-sm text-amber-400">
           {problem}
         </p>
+      )}
+      {connection?.ok && (
+        <LiveCaption
+          tabId={connection.data.tabId}
+          set={(on, language) => props.setCaption(connection.data.tabId, on, language)}
+        />
       )}
       {connection?.ok && connection.data.hostname && (
         <DarkSite hostname={connection.data.hostname} access={props.siteAccess} />
