@@ -92,18 +92,6 @@ try {
   await page.reload();
   assert.equal(await display(), 'block');
 
-  // Cinema Mode can be set to start by itself.
-  await worker.evaluate(() =>
-    chrome.storage.local.set({ 'cinema:127.0.0.1': { autoStart: true } }),
-  );
-  assert.ok(await registered(1), 'Auto start did not register the content script');
-  await page.reload();
-  await page.waitForFunction(() => document.querySelector('[data-layzen-cinema]'), {
-    polling: 100,
-  });
-  await worker.evaluate(() => chrome.storage.local.remove('cinema:127.0.0.1'));
-  assert.ok(await registered(0));
-
   assert.deepEqual(errors, []);
   console.log('Auto apply test passed: layout applied on load and survived page changes.');
 } finally {

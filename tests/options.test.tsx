@@ -19,7 +19,7 @@ afterEach(() => {
 describe('sectionFromHash', () => {
   it.each([
     ['#about', 'about'],
-    ['#templates', 'templates'],
+    ['#protection', 'protection'],
     ['', 'sites'],
     ['#unknown', 'sites'],
   ])('maps "%s" to %s', (hash, id) => {

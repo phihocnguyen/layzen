@@ -21,10 +21,10 @@ async function chosenElement(): Promise<Element | null> {
 }
 
 /** The player to act on: the one the user picked, or else the detected one. */
-export async function findPlayer(waitMs = WAIT_MS): Promise<{ element: Element; manual: boolean } | null> {
+export async function findPlayer(): Promise<{ element: Element; manual: boolean } | null> {
   const chosen = await chosenElement();
   if (chosen) return { element: chosen, manual: true };
-  const detected = await waitForPlayer(waitMs);
+  const detected = await waitForPlayer(WAIT_MS);
   return detected && { element: detected.element, manual: false };
 }
 

@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 
 import '../ui/tailwind.css';
 import { siteAccess } from './autoApplyAccess';
-import { applyTemplate, connectActiveTab, setCinema, setEditing } from './connectActiveTab';
+import { connectActiveTab, setCinema, setEditing } from './connectActiveTab';
 import { Popup } from './Popup';
 import { videoControls } from './videoControls';
 
@@ -18,7 +18,6 @@ createRoot(container).render(
       version={chrome.runtime.getManifest().version}
       connect={connectActiveTab}
       setEditing={setEditing}
-      applyTemplate={applyTemplate}
       videoControls={videoControls}
       siteAccess={siteAccess}
       setCinema={setCinema}

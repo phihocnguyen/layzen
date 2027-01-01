@@ -1,11 +1,8 @@
 import { useEffect, useState } from 'react';
 
 import type { PageState, Result } from '../shared/messaging';
-import type { Template } from '../shared/types';
 import { Icon, Logo } from '../ui/Icon';
 import { PRIMARY, SECONDARY } from '../ui/styles';
-import { ApplyTemplate } from './ApplyTemplate';
-import { CinemaAuto } from './CinemaAuto';
 import { AutoApply } from './AutoApply';
 import type { SiteAccess } from './autoApplyAccess';
 import type { Connection } from './connectActiveTab';
@@ -21,7 +18,6 @@ interface PopupProps {
   onPageChanged: () => void;
   onOpenDashboard: () => void;
   siteAccess: SiteAccess;
-  applyTemplate: (tabId: number, template: Template) => Promise<number | null>;
   videoControls: (tabId: number) => VideoControls;
 }
 
@@ -100,14 +96,6 @@ export function Popup(props: PopupProps) {
         </p>
       )}
       {connection?.ok && <VideoStatus controls={props.videoControls(connection.data.tabId)} />}
-      {connection?.ok && connection.data.hostname && (
-        <CinemaAuto hostname={connection.data.hostname} access={props.siteAccess} />
-      )}
-      {connection?.ok && (
-        <ApplyTemplate
-          apply={(template) => props.applyTemplate(connection.data.tabId, template)}
-        />
-      )}
       {connection?.ok && connection.data.hostname && (
         <AutoApply hostname={connection.data.hostname} access={props.siteAccess} />
       )}

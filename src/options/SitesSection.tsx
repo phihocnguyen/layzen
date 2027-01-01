@@ -1,9 +1,8 @@
 import { originFor } from '../shared/origins';
 import type { SiteProfile } from '../shared/types';
 import { deleteProfile, listProfiles, saveProfile } from '../storage/profiles';
-import { saveTemplate } from '../storage/templates';
 import { useStored } from '../ui/useStored';
-import { CARD, DANGER, SECONDARY } from '../ui/styles';
+import { CARD, DANGER } from '../ui/styles';
 
 /** Forgets a site: its saved layout and any access granted for it. */
 async function forget(hostname: string): Promise<void> {
@@ -34,17 +33,6 @@ function SiteRow({ profile }: { profile: SiteProfile }) {
           />
           Enabled
         </label>
-        <button
-          type="button"
-          className={`${SECONDARY} px-3 py-1.5`}
-          aria-label={`Save ${hostname} as template`}
-          onClick={() => {
-            const name = window.prompt('Template name', hostname)?.trim();
-            if (name) void saveTemplate({ id: crypto.randomUUID(), name: name.slice(0, 80), rules });
-          }}
-        >
-          Save as template
-        </button>
         <button
           type="button"
           className={`${DANGER} px-3 py-1.5`}

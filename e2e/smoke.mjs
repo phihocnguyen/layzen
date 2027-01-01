@@ -94,7 +94,7 @@ try {
       // The automatic layouts button appears a moment after the connection.
       return (
         !status.startsWith('Connected') ||
-        (document.body.textContent.includes('automatically') && !!document.querySelector('select'))
+        document.body.textContent.includes('automatically')
       );
     });
     const state = await popup.evaluate(() => ({
@@ -121,7 +121,7 @@ try {
   let { popup, state } = await openPopup(page);
   assert.deepEqual(state, {
     status: 'Connected to 127.0.0.1.',
-    buttons: ['Start editing', 'Cinema Mode', 'Choose video manually', 'Apply', 'Apply automatically on this site', 'Open dashboard'],
+    buttons: ['Start editing', 'Cinema Mode', 'Choose video manually', 'Apply automatically on this site', 'Open dashboard'],
     width: '320px',
   });
   await leavePopup(popup, 'Start editing');
@@ -185,7 +185,6 @@ try {
     'Stop editing',
     'Cinema Mode',
     'Choose video manually',
-    'Apply',
     'Apply automatically on this site',
     'Open dashboard',
   ]);

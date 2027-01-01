@@ -1,6 +1,5 @@
 export const SECTIONS = [
   { id: 'sites', title: 'Sites', body: '' },
-  { id: 'templates', title: 'Templates', body: '' },
   { id: 'protection', title: 'Protection', body: '' },
   { id: 'welcome', title: 'Getting started', body: '' },
   {

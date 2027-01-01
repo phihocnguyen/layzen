@@ -1,5 +1,4 @@
 import { originFor } from '../shared/origins';
-import { listAutoStartSites } from '../storage/cinemaSettings';
 import { listProtection } from '../storage/protection';
 import { listProfiles } from '../storage/profiles';
 
@@ -28,7 +27,7 @@ async function automaticSites(): Promise<{ content: string[]; guard: string[] }>
     .map((profile) => profile.hostname);
   const guarded = (await listProtection()).filter((site) => site.enabled).map((site) => site.hostname);
   return {
-    content: await allowedOrigins([...layouts, ...(await listAutoStartSites()), ...guarded]),
+    content: await allowedOrigins([...layouts, ...guarded]),
     guard: await allowedOrigins(guarded),
   };
 }

@@ -16,7 +16,6 @@ function renderPopup(overrides: Partial<Parameters<typeof Popup>[0]> = {}) {
     onPageChanged: vi.fn(),
     setCinema: vi.fn(() => Promise.resolve({ ok: true as const, data: page })),
     onOpenDashboard: vi.fn(),
-    applyTemplate: () => Promise.resolve(1),
     videoControls: () => ({
       detect: () => Promise.resolve({ found: true, label: 'video#main', manual: false }),
       forget: () => Promise.resolve(null),
