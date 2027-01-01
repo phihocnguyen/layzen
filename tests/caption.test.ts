@@ -26,6 +26,8 @@ function setup(capture: () => Promise<string> = () => Promise.resolve('stream-1'
     ...chrome,
     offscreen,
     tabCapture: { getMediaStreamId: capture },
+    scripting: { executeScript: () => Promise.resolve([]) },
+    tabs: { sendMessage: () => Promise.resolve({ ok: true, data: null }) },
     runtime: {
       getURL: (path: string) => `chrome-extension://id/${path}`,
       getContexts: () => Promise.resolve(open ? [{}] : []),

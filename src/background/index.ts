@@ -5,7 +5,13 @@ import { PROFILE_PREFIX } from '../storage/profiles';
 import { ADBLOCK_KEY } from '../storage/adblock';
 import { setRemoval, syncAdblock } from './adblock';
 import { syncRegistration } from './autoApply';
-import { captionEvent, captionTabClosed, resetCaption, setCaption } from './caption';
+import {
+  captionEvent,
+  captionTabClosed,
+  captionTabLoaded,
+  resetCaption,
+  setCaption,
+} from './caption';
 import { handleCommand } from './commands';
 import { connectPage } from './connectPage';
 import { hideAdverts } from './hiding';
@@ -26,6 +32,9 @@ chrome.runtime.onMessage.addListener(createListener('adblock/set', setRemoval));
 chrome.runtime.onMessage.addListener(createListener('caption/set', setCaption));
 chrome.runtime.onMessage.addListener(createListener('caption/event', captionEvent));
 chrome.tabs.onRemoved.addListener((tabId) => void captionTabClosed(tabId));
+chrome.tabs.onUpdated.addListener((tabId, { status }) => {
+  if (status === 'complete') void captionTabLoaded(tabId);
+});
 chrome.runtime.onStartup.addListener(() => void resetCaption());
 chrome.runtime.onInstalled.addListener(() => void resetCaption());
 chrome.commands.onCommand.addListener((command, tab) => void handleCommand(command, tab));

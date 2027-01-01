@@ -63,6 +63,10 @@ export interface Protocol {
   'offscreen/start': { request: { streamId: string; language: Language }; response: null };
   /** Background to offscreen document: stop listening. */
   'offscreen/stop': { request: null; response: null };
+  /** Background to the captions script: what was heard. */
+  'caption/text': { request: { text: string; final: boolean }; response: null };
+  /** Background to the captions script: take the captions away. */
+  'caption/hide': { request: null; response: null };
   /** Content script to background: load the visual editor into this page. */
   'editor/load': { request: null; response: null };
   /** Content script to background: load the pop-up guard into this page. */
@@ -107,6 +111,9 @@ const validators: Validators = {
   'offscreen/start': (payload): payload is Payload<'offscreen/start'> =>
     isRecord(payload) && typeof payload.streamId === 'string' && isLanguage(payload.language),
   'offscreen/stop': (payload): payload is null => payload === null,
+  'caption/text': (payload): payload is Payload<'caption/text'> =>
+    isRecord(payload) && typeof payload.text === 'string' && typeof payload.final === 'boolean',
+  'caption/hide': (payload): payload is null => payload === null,
   'adblock/set': (payload): payload is Payload<'adblock/set'> =>
     typeof payload === 'object' &&
     payload !== null &&

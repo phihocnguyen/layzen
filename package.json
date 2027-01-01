@@ -5,7 +5,7 @@
   "description": "Visual website customization, per-domain layouts, Cinema Mode and anti-clickbait protection.",
   "type": "module",
   "scripts": {
-    "build": "npm run typecheck && vite build && vite build -c vite.content.config.ts && vite build -c vite.editor.config.ts && vite build -c vite.guard.config.ts && vite build -c vite.hide.config.ts && vite build -c vite.youtube.config.ts && vite build -c vite.worklet.config.ts && vite build -c vite.worker.config.ts && node scripts/asr-runtime.mjs && node scripts/filters.mjs",
+    "build": "npm run typecheck && vite build && vite build -c vite.content.config.ts && vite build -c vite.editor.config.ts && vite build -c vite.guard.config.ts && vite build -c vite.hide.config.ts && vite build -c vite.youtube.config.ts && vite build -c vite.worklet.config.ts && vite build -c vite.worker.config.ts && vite build -c vite.captions.config.ts && node scripts/asr-runtime.mjs && node scripts/filters.mjs",
     "package": "npm run build && node scripts/package.mjs",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
     "lint": "eslint . --max-warnings 0",
