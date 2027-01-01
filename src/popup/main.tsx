@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
+import { connectActiveTab } from './connectActiveTab';
 import { Popup } from './Popup';
 import './popup.css';
 
@@ -11,6 +12,6 @@ if (!container) {
 
 createRoot(container).render(
   <StrictMode>
-    <Popup version={chrome.runtime.getManifest().version} />
+    <Popup version={chrome.runtime.getManifest().version} connect={connectActiveTab} />
   </StrictMode>,
 );
