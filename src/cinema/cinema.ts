@@ -10,6 +10,10 @@ const PATH_ATTRIBUTE = 'data-layzen-cinema-path';
 // The chat, or another panel, shown to the right of the player.
 const SIDE_ATTRIBUTE = 'data-layzen-cinema-side';
 const SIDE_WIDTH = 'min(360px, 32vw)';
+const SIDE_MARGIN = '16px';
+// Space under the player for the controls bar, so the two never overlap.
+const BAR_SPACE = '64px';
+const PLAYER_HEIGHT = '(100vh - 96px)';
 export const DEFAULT_DIM = 0.92;
 
 export interface Cinema {
@@ -42,11 +46,12 @@ const important = (list: string[]) => list.map((item) => `${item} !important;`).
 
 function styles(ratio: number, dim: number, hasSide: boolean): string {
   // The width left for the player.
-  const room = hasSide ? `(100vw - ${SIDE_WIDTH})` : '100vw';
+  const taken = `calc(${SIDE_WIDTH} + ${SIDE_MARGIN} + ${SIDE_MARGIN})`;
+  const room = hasSide ? `(100vw - ${SIDE_WIDTH} - ${SIDE_MARGIN} - ${SIDE_MARGIN})` : '100vw';
   const target = `[${ATTRIBUTE}]:not(#layzen-none)`;
   const fill = [
     'position: fixed',
-    `inset: 0 ${hasSide ? SIDE_WIDTH : '0'} 0 0`,
+    `inset: 0 ${hasSide ? taken : '0'} ${BAR_SPACE} 0`,
     'margin: auto',
     'padding: 0',
     'border: 0',
@@ -59,13 +64,13 @@ function styles(ratio: number, dim: number, hasSide: boolean): string {
     'min-height: 0',
     'max-width: none',
     'max-height: none',
-    `width: min(calc(${room} * 0.96), calc(92vh * ${String(ratio)}))`,
-    `height: min(92vh, calc(${room} * 0.96 / ${String(ratio)}))`,
+    `width: min(calc(${room} * 0.96), calc(${PLAYER_HEIGHT} * ${String(ratio)}))`,
+    `height: min(calc${PLAYER_HEIGHT}, calc(${room} * 0.96 / ${String(ratio)}))`,
   ];
   const side = `[${SIDE_ATTRIBUTE}]:not(#layzen-none)`;
   const panel = [
     'position: fixed',
-    'inset: 4vh 0 4vh auto',
+    `inset: 4vh ${SIDE_MARGIN} 4vh auto`,
     'margin: 0',
     'padding: 0',
     'border: 0',

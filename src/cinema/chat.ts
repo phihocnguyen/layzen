@@ -1,5 +1,5 @@
 // The live chat that belongs beside a stream, on the sites whose markup is known.
-const CHAT_SELECTORS = [
+export const CHAT_SELECTORS = [
   // YouTube live streams and replays.
   'ytd-live-chat-frame',
   'iframe[src*="youtube.com/live_chat"]',

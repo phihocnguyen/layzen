@@ -46,7 +46,12 @@ describe('detectPlayer', () => {
     expect(detected()).toBe('frame');
   });
 
-  it.each(['src="https://ads.test/banner"', 'src="https://notyoutube.com.evil.test/"'])(
+  it.each([
+    'src="https://ads.test/banner"',
+    'src="https://notyoutube.com.evil.test/"',
+    'src="https://www.youtube.com/live_chat?v=x" allowfullscreen',
+    'src="https://www.twitch.tv/embed/name/chat"',
+  ])(
     'ignores a frame with %s',
     (attributes) => {
       frame(attributes);
@@ -54,6 +59,20 @@ describe('detectPlayer', () => {
       expect(detected()).toBeNull();
     },
   );
+
+  it('chooses the wrapper of a common player, which holds its controls', () => {
+    document.body.innerHTML = '<div id="skin" class="html5-video-player"><video></video></div>';
+    sized(document.getElementById('skin') as HTMLElement);
+
+    expect(detected()).toBe('skin');
+  });
+
+  it('ignores a chat frame that only its wrapper gives away', () => {
+    document.body.innerHTML = '<ytd-live-chat-frame><iframe allowfullscreen></iframe></ytd-live-chat-frame>';
+    sized(document.querySelector('iframe') as HTMLIFrameElement);
+
+    expect(detected()).toBeNull();
+  });
 
   it('looks inside open shadow roots', () => {
     const host = document.body.appendChild(document.createElement('div'));

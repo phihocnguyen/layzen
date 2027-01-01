@@ -1,5 +1,11 @@
 // Finds the element that is most likely the page's main video player.
 
+import { CHAT_SELECTORS } from '../cinema/chat';
+
+// Common players draw their controls in a wrapper, which is what should be shown.
+const PLAYER_WRAPPERS =
+  '.html5-video-player, .video-js, .jwplayer, .plyr, .dplayer, .artplayer, .xgplayer';
+
 // Smaller than this is a thumbnail, preview or advert.
 const MIN_WIDTH = 200;
 const MIN_HEIGHT = 112;
@@ -50,13 +56,26 @@ function hasOwnVideo(frame: HTMLIFrameElement): boolean {
   return !!frame.contentDocument?.querySelector('video');
 }
 
+/** Chats come from the same hosts as players and must not be taken for one. */
+function isChatFrame(frame: HTMLIFrameElement): boolean {
+  // Some chats, such as YouTube's, set their address from script, so the wrapper is checked too.
+  return (
+    /\/[a-z_]*chat\b/i.test(frame.getAttribute('src') ?? '') ||
+    !!frame.closest(CHAT_SELECTORS.join(','))
+  );
+}
+
 function isPlayerFrame(frame: HTMLIFrameElement): boolean {
+  if (isChatFrame(frame)) return false;
   return !!playerHost(frame) || frame.allowFullscreen || hasOwnVideo(frame);
 }
 
 function mediaScore(element: Element): number {
   if (element instanceof HTMLVideoElement) return videoScore(element);
-  if (!(element instanceof HTMLIFrameElement)) return 0;
+  if (!(element instanceof HTMLIFrameElement)) {
+    const video = element.querySelector('video');
+    return video ? videoScore(video) : 0;
+  }
   return playerHost(element) || hasOwnVideo(element) ? 20 : 0;
 }
 
@@ -76,7 +95,9 @@ export function scorePlayer(element: Element): number | null {
 export function findCandidates(root: Document | ShadowRoot): Element[] {
   const found: Element[] = [];
   for (const element of root.querySelectorAll('*')) {
-    if (element instanceof HTMLVideoElement) found.push(element);
+    if (element instanceof HTMLVideoElement) {
+      found.push(element.closest(PLAYER_WRAPPERS) ?? element);
+    }
     else if (element instanceof HTMLIFrameElement && isPlayerFrame(element)) found.push(element);
     if (element.shadowRoot) found.push(...findCandidates(element.shadowRoot));
   }
