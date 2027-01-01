@@ -1,4 +1,5 @@
 import { createListener } from '../shared/messaging';
+import { DARK_PREFIX } from '../storage/darkMode';
 import { PROTECT_PREFIX } from '../storage/protection';
 import { PROFILE_PREFIX } from '../storage/profiles';
 import { syncRegistration } from './autoApply';
@@ -20,6 +21,6 @@ chrome.commands.onCommand.addListener((command, tab) => void handleCommand(comma
 chrome.permissions.onAdded.addListener(sync);
 chrome.permissions.onRemoved.addListener(sync);
 chrome.storage.local.onChanged.addListener((changes) => {
-  const relevant = [PROFILE_PREFIX, PROTECT_PREFIX];
+  const relevant = [PROFILE_PREFIX, PROTECT_PREFIX, DARK_PREFIX];
   if (Object.keys(changes).some((key) => relevant.some((prefix) => key.startsWith(prefix)))) sync();
 });

@@ -11,7 +11,7 @@
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
     "test:e2e:setup": "browsers install chrome@stable --path .chrome",
-    "test:e2e": "node e2e/smoke.mjs && node e2e/autoApply.mjs && node e2e/dashboard.mjs && node e2e/video.mjs && node e2e/cinema.mjs && node e2e/protect.mjs && node e2e/zapper.mjs && node e2e/accessibility.mjs && node e2e/size.mjs",
+    "test:e2e": "node e2e/smoke.mjs && node e2e/autoApply.mjs && node e2e/dashboard.mjs && node e2e/video.mjs && node e2e/cinema.mjs && node e2e/protect.mjs && node e2e/zapper.mjs && node e2e/dark.mjs && node e2e/accessibility.mjs && node e2e/size.mjs",
     "validate": "npm run lint && npm test && npm run build && npm run test:e2e"
   },
   "dependencies": {

@@ -6,6 +6,7 @@ import { PRIMARY, SECONDARY } from '../ui/styles';
 import { AutoApply } from './AutoApply';
 import type { SiteAccess } from './autoApplyAccess';
 import type { Connection } from './connectActiveTab';
+import { DarkSite } from './DarkSite';
 import { ProtectSite } from './ProtectSite';
 import { VideoStatus, type VideoControls } from './VideoStatus';
 
@@ -95,6 +96,9 @@ export function Popup(props: PopupProps) {
         <p role="alert" className="text-sm text-amber-400">
           {problem}
         </p>
+      )}
+      {connection?.ok && connection.data.hostname && (
+        <DarkSite hostname={connection.data.hostname} access={props.siteAccess} />
       )}
       {connection?.ok && <VideoStatus controls={props.videoControls(connection.data.tabId)} />}
       {connection?.ok && connection.data.hostname && (

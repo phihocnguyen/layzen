@@ -7,6 +7,7 @@ Everything stays in your browser: there is no account and no server.
 - **Remove a banner:** click it away, even when it lies over a video.
 - **Cinema Mode:** the video large on a black backdrop, with seeking and live
   chat beside it. `Alt+Shift+C` toggles it.
+- **Dark mode:** per site, darkens pages that have no dark theme of their own.
 - **Protection:** per site, blocks invisible click traps, pop-ups and redirects.
 
 Layout templates are built but hidden for now.

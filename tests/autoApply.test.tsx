@@ -69,6 +69,17 @@ describe('syncRegistration', () => {
     ]);
   });
 
+  it('runs the content script on dark mode sites, without the guard', async () => {
+    const data = setup([], ['*://a.test/*', '*://b.test/*']);
+    data.set('dark:a.test', { enabled: true });
+    data.set('dark:b.test', { enabled: false });
+
+    await syncRegistration();
+
+    expect(registered).toMatchObject([{ id: 'layzen-layouts', matches: ['*://a.test/*'] }]);
+    expect(registered).toHaveLength(1);
+  });
+
   it('registers only sites with an enabled layout and permission', async () => {
     setup(
       [profile('a.test'), profile('b.test'), profile('c.test', false)],

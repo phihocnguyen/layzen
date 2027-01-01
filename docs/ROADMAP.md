@@ -47,3 +47,8 @@ CLAUDE.md names the eight phases but no tasks. This breakdown is a proposal; edi
 - [x] 7.1 Permission audit and privacy policy
 - [x] 7.2 Release packaging
 - [x] 7.3 Store listing assets
+
+## Phase 8: Dark Mode
+- [x] 8.1 Dark engine and per-site switch
+- [ ] 8.2 All websites, with per-site exclusions
+- [ ] 8.3 Compatibility and polish

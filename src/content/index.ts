@@ -7,6 +7,7 @@ import { lazyEditor } from './lazyEditor';
 import { enterCinema, exitCinema, isCinemaActive } from './cinema';
 import { persistLayout } from './persistLayout';
 import { watchProtection } from './protect';
+import { watchDarkMode } from './darkMode';
 import { startBannerRemoval, stopBannerRemoval } from './zap';
 
 declare global {
@@ -98,9 +99,11 @@ const onStorageChanged = (changes: Record<string, unknown>) => {
 chrome.storage.local.onChanged.addListener(onStorageChanged);
 
 const stopProtection = location.hostname ? watchProtection(location.hostname) : null;
+const stopDarkMode = location.hostname ? watchDarkMode(location.hostname) : null;
 
 globalThis.layzenDispose = () => {
   stopProtection?.();
+  stopDarkMode?.();
   chrome.storage.local.onChanged.removeListener(onStorageChanged);
   layout?.stop();
   editor.dispose();

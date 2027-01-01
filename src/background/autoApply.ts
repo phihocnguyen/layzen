@@ -1,4 +1,5 @@
 import { originFor } from '../shared/origins';
+import { listDarkSites } from '../storage/darkMode';
 import { listProtection } from '../storage/protection';
 import { listProfiles } from '../storage/profiles';
 
@@ -26,8 +27,9 @@ async function automaticSites(): Promise<{ content: string[]; guard: string[] }>
     .filter((profile) => profile.enabled && profile.rules.length > 0)
     .map((profile) => profile.hostname);
   const guarded = (await listProtection()).filter((site) => site.enabled).map((site) => site.hostname);
+  const dark = (await listDarkSites()).filter((site) => site.enabled).map((site) => site.hostname);
   return {
-    content: await allowedOrigins([...layouts, ...guarded]),
+    content: await allowedOrigins([...layouts, ...guarded, ...dark]),
     guard: await allowedOrigins(guarded),
   };
 }
