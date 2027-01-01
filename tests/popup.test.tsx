@@ -6,14 +6,15 @@ import type { Connection } from '../src/popup/connectActiveTab';
 import { Popup } from '../src/popup/Popup';
 import { stubStorage } from './fakeStorage';
 
-const page: Connection = { tabId: 4, hostname: 'example.com', editing: false };
+const page: Connection = { tabId: 4, hostname: 'example.com', editing: false, cinema: false };
 
 function renderPopup(overrides: Partial<Parameters<typeof Popup>[0]> = {}) {
   const props = {
     version: '9.8.7',
     connect: () => Promise.resolve({ ok: true as const, data: page }),
     setEditing: vi.fn(() => Promise.resolve({ ok: true as const, data: page })),
-    onEditingChanged: vi.fn(),
+    onPageChanged: vi.fn(),
+    setCinema: vi.fn(() => Promise.resolve({ ok: true as const, data: page })),
     onOpenDashboard: vi.fn(),
     applyTemplate: () => Promise.resolve(1),
     videoControls: () => ({
@@ -69,7 +70,7 @@ describe('Popup', () => {
 
     expect(props.setEditing).toHaveBeenCalledWith(4, active);
     await vi.waitFor(() => {
-      expect(props.onEditingChanged).toHaveBeenCalledOnce();
+      expect(props.onPageChanged).toHaveBeenCalledOnce();
     });
     expect(screen.getByText('Connected to example.com.')).toBeDefined();
   });
@@ -82,13 +83,24 @@ describe('Popup', () => {
     (await screen.findByRole('button', { name: 'Start editing' })).click();
 
     expect(await screen.findByText('The page went away.')).toBeDefined();
-    expect(props.onEditingChanged).not.toHaveBeenCalled();
+    expect(props.onPageChanged).not.toHaveBeenCalled();
   });
 
   it('says which video it found', async () => {
     renderPopup();
 
     expect(await screen.findByText('Video found: video#main')).toBeDefined();
+  });
+
+  it('starts Cinema Mode, or says why it cannot', async () => {
+    const props = renderPopup();
+    (await screen.findByRole('button', { name: 'Cinema Mode' })).click();
+    expect(props.setCinema).toHaveBeenCalledWith(4, true);
+    cleanup();
+
+    renderPopup({ setCinema: () => Promise.resolve({ ok: false, error: 'No video.' }) });
+    (await screen.findByRole('button', { name: 'Cinema Mode' })).click();
+    expect(await screen.findByText('No video.')).toBeDefined();
   });
 
   it('opens the dashboard', () => {

@@ -12,8 +12,9 @@ interface PopupProps {
   version: string;
   connect: () => Promise<Result<Connection>>;
   setEditing: (tabId: number, active: boolean) => Promise<Result<PageState>>;
+  setCinema: (tabId: number, active: boolean) => Promise<Result<PageState>>;
   /** Called once the page has changed, so the popup can get out of the way. */
-  onEditingChanged: () => void;
+  onPageChanged: () => void;
   onOpenDashboard: () => void;
   siteAccess: SiteAccess;
   applyTemplate: (tabId: number, template: Template) => Promise<number | null>;
@@ -23,7 +24,7 @@ interface PopupProps {
 const BUTTON = 'mt-3 w-full cursor-pointer rounded px-3 py-2 text-sm font-medium';
 
 export function Popup(props: PopupProps) {
-  const { version, connect, setEditing, onEditingChanged, onOpenDashboard } = props;
+  const { version, connect, setEditing, onPageChanged, onOpenDashboard } = props;
   const [connection, setConnection] = useState<Result<Connection> | null>(null);
 
   useEffect(() => {
@@ -36,10 +37,18 @@ export function Popup(props: PopupProps) {
     };
   }, [connect]);
 
+  const [problem, setProblem] = useState('');
+
   async function toggleEditing({ tabId, editing }: Connection) {
     const result = await setEditing(tabId, !editing);
-    if (result.ok) onEditingChanged();
+    if (result.ok) onPageChanged();
     else setConnection(result);
+  }
+
+  async function toggleCinema({ tabId, cinema }: Connection) {
+    const result = await props.setCinema(tabId, !cinema);
+    if (result.ok) onPageChanged();
+    else setProblem(result.error);
   }
 
   return (
@@ -59,6 +68,20 @@ export function Popup(props: PopupProps) {
         >
           {connection.data.editing ? 'Stop editing' : 'Start editing'}
         </button>
+      )}
+      {connection?.ok && (
+        <button
+          type="button"
+          onClick={() => void toggleCinema(connection.data)}
+          className={`${BUTTON} bg-slate-800 hover:bg-slate-700`}
+        >
+          {connection.data.cinema ? 'Exit Cinema Mode' : 'Cinema Mode'}
+        </button>
+      )}
+      {problem && (
+        <p role="alert" className="mt-2 text-sm text-amber-400">
+          {problem}
+        </p>
       )}
       {connection?.ok && <VideoStatus controls={props.videoControls(connection.data.tabId)} />}
       {connection?.ok && (

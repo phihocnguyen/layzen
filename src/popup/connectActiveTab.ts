@@ -20,3 +20,7 @@ export async function applyTemplate(tabId: number, template: Template): Promise<
 export function setEditing(tabId: number, active: boolean): Promise<Result<PageState>> {
   return sendToTab(tabId, 'editor/set', { active });
 }
+
+export function setCinema(tabId: number, active: boolean): Promise<Result<PageState>> {
+  return sendToTab(tabId, 'cinema/set', { active });
+}

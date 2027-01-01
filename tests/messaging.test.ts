@@ -17,7 +17,7 @@ afterEach(() => {
 describe('createListener', () => {
   const handle = vi.fn(({ tabId }: { tabId: number }) => ({
     hostname: `tab-${String(tabId)}`,
-    editing: false,
+    editing: false, cinema: false,
   }));
   const message = { type: 'page/connect', payload: { tabId: 7 } };
 
@@ -26,7 +26,7 @@ describe('createListener', () => {
 
     expect(createListener('page/connect', handle)(message, sender, reply)).toBe(true);
     await vi.waitFor(() => {
-      expect(reply).toHaveBeenCalledWith({ ok: true, data: { hostname: 'tab-7', editing: false } });
+      expect(reply).toHaveBeenCalledWith({ ok: true, data: { hostname: 'tab-7', editing: false, cinema: false } });
     });
   });
 

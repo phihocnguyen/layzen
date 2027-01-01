@@ -4,6 +4,7 @@ import type { StyleRule } from './types';
 export interface PageState {
   hostname: string;
   editing: boolean;
+  cinema: boolean;
 }
 
 export interface VideoState {
@@ -34,6 +35,8 @@ export interface Protocol {
   'video/pick': { request: null; response: null };
   /** Popup to content script: drop the user's choice for this site. */
   'video/forget': { request: null; response: VideoState };
+  /** Popup to content script: turn Cinema Mode on or off. */
+  'cinema/set': { request: { active: boolean }; response: PageState };
 }
 
 export type MessageType = keyof Protocol;
@@ -49,6 +52,12 @@ export type Result<T> = { ok: true; data: T } | { ok: false; error: string };
 
 type Validators = { [T in MessageType]: (payload: unknown) => payload is Payload<T> };
 
+const isSwitch = (payload: unknown): payload is { active: boolean } =>
+  typeof payload === 'object' &&
+  payload !== null &&
+  'active' in payload &&
+  typeof payload.active === 'boolean';
+
 const validators: Validators = {
   'page/connect': (payload): payload is Payload<'page/connect'> =>
     typeof payload === 'object' &&
@@ -56,11 +65,8 @@ const validators: Validators = {
     'tabId' in payload &&
     Number.isInteger(payload.tabId),
   'content/ping': (payload): payload is null => payload === null,
-  'editor/set': (payload): payload is Payload<'editor/set'> =>
-    typeof payload === 'object' &&
-    payload !== null &&
-    'active' in payload &&
-    typeof payload.active === 'boolean',
+  'editor/set': isSwitch,
+  'cinema/set': isSwitch,
   'template/apply': (payload): payload is Payload<'template/apply'> =>
     typeof payload === 'object' &&
     payload !== null &&

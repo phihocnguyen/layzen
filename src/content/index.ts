@@ -4,6 +4,7 @@ import { createSession } from '../editor/session';
 import { createListener, type PageState } from '../shared/messaging';
 import { PROFILE_PREFIX } from '../storage/profiles';
 import { forgetManualPick, startManualPick, stopVideo, videoState } from './video';
+import { enterCinema, exitCinema, isCinemaActive } from './cinema';
 import { persistLayout } from './persistLayout';
 
 declare global {
@@ -26,7 +27,11 @@ const layout = location.hostname
 const sync = async (forEditing?: boolean): Promise<void> => {
   await layout?.sync(forEditing);
 };
-const pageState = (): PageState => ({ hostname: location.hostname, editing: editor.isOpen() });
+const pageState = (): PageState => ({
+  hostname: location.hostname,
+  editing: editor.isOpen(),
+  cinema: isCinemaActive(),
+});
 
 const listeners = [
   createListener('content/ping', async () => {
@@ -35,6 +40,7 @@ const listeners = [
   }),
   createListener('editor/set', async ({ active }) => {
     if (active) {
+      exitCinema();
       await sync(true);
       editor.open();
     } else {
@@ -52,6 +58,16 @@ const listeners = [
     return { ...pageState(), matched };
   }),
   createListener('video/detect', videoState),
+  createListener('cinema/set', async ({ active }) => {
+    if (active) {
+      editor.close();
+      stopVideo();
+      await enterCinema();
+    } else {
+      exitCinema();
+    }
+    return pageState();
+  }),
   createListener('video/forget', forgetManualPick),
   createListener('video/pick', () => {
     // Two pickers would fight over the same clicks.
@@ -74,6 +90,7 @@ globalThis.layzenDispose = () => {
   layout?.stop();
   editor.dispose();
   stopVideo();
+  exitCinema();
   listeners.forEach((listener) => {
     chrome.runtime.onMessage.removeListener(listener);
   });

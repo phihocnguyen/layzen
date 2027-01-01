@@ -20,7 +20,7 @@ afterEach(() => {
 });
 
 describe('connectPage', () => {
-  const state = { hostname: 'example.com', editing: false };
+  const state = { hostname: 'example.com', editing: false, cinema: false };
 
   it('injects the content script when none answers', async () => {
     sendMessage.mockRejectedValueOnce(new Error('no receiver'));

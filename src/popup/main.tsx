@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 
 import '../ui/tailwind.css';
 import { siteAccess } from './autoApplyAccess';
-import { applyTemplate, connectActiveTab, setEditing } from './connectActiveTab';
+import { applyTemplate, connectActiveTab, setCinema, setEditing } from './connectActiveTab';
 import { Popup } from './Popup';
 import { videoControls } from './videoControls';
 
@@ -21,7 +21,8 @@ createRoot(container).render(
       applyTemplate={applyTemplate}
       videoControls={videoControls}
       siteAccess={siteAccess}
-      onEditingChanged={() => {
+      setCinema={setCinema}
+      onPageChanged={() => {
         window.close();
       }}
       onOpenDashboard={() => {

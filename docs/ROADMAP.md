@@ -29,7 +29,7 @@ CLAUDE.md names the eight phases but no tasks. This breakdown is a proposal; edi
 - [x] 3.3 Manual player selection fallback
 
 ## Phase 4: Cinema Mode
-- [ ] 4.1 Reversible Cinema Mode overlay
+- [x] 4.1 Reversible Cinema Mode overlay
 - [ ] 4.2 Controls and keyboard shortcut
 - [ ] 4.3 Per-site Cinema Mode settings
 

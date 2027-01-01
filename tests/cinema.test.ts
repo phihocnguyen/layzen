@@ -1,0 +1,88 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { createCinema, playerContainer } from '../src/cinema/cinema';
+
+// jsdom has no popovers; these record what the browser would be asked to do.
+const show = vi.fn();
+const hide = vi.fn();
+
+beforeEach(() => {
+  Object.assign(HTMLElement.prototype, { showPopover: show, hidePopover: hide });
+});
+afterEach(() => {
+  document.body.innerHTML = '';
+  document.documentElement.querySelectorAll('style').forEach((style) => {
+    style.remove();
+  });
+  vi.resetAllMocks();
+});
+
+const press = () => {
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+};
+const player = (html = '<video id="v"></video>') => {
+  document.body.innerHTML = html;
+  return document.getElementById('v') as HTMLElement;
+};
+
+describe('createCinema', () => {
+  it('lifts the player and puts everything back on exit', () => {
+    const element = player('<div><video id="v" popover="auto" class="x"></video></div>');
+    const markup = document.documentElement.innerHTML;
+    const onExit = vi.fn();
+    const cinema = createCinema(onExit);
+
+    expect(cinema.enter(element)).toBe(true);
+    expect(show).toHaveBeenCalledOnce();
+    expect(element.getAttribute('popover')).toBe('manual');
+
+    cinema.exit();
+    cinema.exit();
+    expect(document.documentElement.innerHTML).toBe(markup);
+    expect(onExit).toHaveBeenCalledOnce();
+  });
+
+  it('exits on Escape, and when the page removes the player', async () => {
+    const cinema = createCinema();
+    cinema.enter(player());
+    press();
+    expect(cinema.isActive()).toBe(false);
+
+    const element = player();
+    cinema.enter(element);
+    element.remove();
+    await vi.waitFor(() => {
+      expect(cinema.isActive()).toBe(false);
+    });
+  });
+
+  it('leaves no trace if the browser refuses', () => {
+    show.mockImplementation(() => {
+      throw new Error('no');
+    });
+    const element = player();
+
+    expect(createCinema().enter(element)).toBe(false);
+    expect(element.attributes).toHaveLength(1);
+    expect(document.querySelector('style')).toBeNull();
+  });
+});
+
+describe('playerContainer', () => {
+  it('includes the wrappers that are the size of the video', () => {
+    document.body.innerHTML =
+      '<main id="page"><div id="skin"><div id="wrap"><video id="v"></video></div></div></main>';
+    const size = (id: string, width: number, height: number) => {
+      const element = document.getElementById(id) as HTMLElement;
+      element.getBoundingClientRect = () => new DOMRect(0, 0, width, height);
+      return element;
+    };
+    const video = size('v', 640, 360);
+    size('wrap', 640, 360);
+    const skin = size('skin', 660, 400);
+    size('page', 1200, 2000);
+
+    expect(playerContainer(video)).toBe(skin);
+  });
+});
