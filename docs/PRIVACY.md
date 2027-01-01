@@ -2,8 +2,8 @@
 
 Layzen does not collect, send, sell or share any data. It has no account, no
 server, no analytics and no advertising. The one download it makes is the
-speech model, from huggingface.co, the first time you use Live Caption in a
-language. The sound of the tab is turned into text on your computer and is not
+English speech model, from huggingface.co, the first time you use Live
+Caption. The sound of the tab is turned into text on your computer and is not
 sent or stored.
 
 ## What is stored

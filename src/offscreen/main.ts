@@ -1,6 +1,5 @@
 // Holds the captured tab audio while captions are on.
 import { createListener, sendToBackground, type CaptionEvent } from '../shared/messaging';
-import type { Language } from '../storage/caption';
 
 interface Session {
   stream: MediaStream;
@@ -22,13 +21,7 @@ function stop(): null {
   return null;
 }
 
-async function start({
-  streamId,
-  language,
-}: {
-  streamId: string;
-  language: Language;
-}): Promise<null> {
+async function start({ streamId }: { streamId: string }): Promise<null> {
   stop();
   const stream = await navigator.mediaDevices.getUserMedia({
     // Chrome's own constraint names for a captured tab.
@@ -54,7 +47,7 @@ async function start({
   worker.onerror = () => {
     report({ kind: 'ended', message: 'Speech recognition stopped unexpectedly.' });
   };
-  worker.postMessage({ language, port: channel.port2 }, [channel.port2]);
+  worker.postMessage({ port: channel.port2 }, [channel.port2]);
   session = { stream, context, worker };
   stream.getAudioTracks()[0]?.addEventListener('ended', () => {
     report({ kind: 'ended', message: '' });

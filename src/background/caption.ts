@@ -1,7 +1,7 @@
 // Starts and stops captioning. The audio work happens in an offscreen document,
 // because a service worker cannot hold a media stream.
 import { sendToBackground, sendToTab, type CaptionEvent } from '../shared/messaging';
-import { getCaption, saveCaption, type Language } from '../storage/caption';
+import { getCaption, saveCaption } from '../storage/caption';
 
 const PAGE = 'offscreen.html';
 
@@ -33,9 +33,9 @@ async function release(message = ''): Promise<void> {
   await saveCaption({ tabId: null, status: message ? 'error' : 'off', progress: 0, message });
 }
 
-async function start(tabId: number, language: Language): Promise<void> {
+async function start(tabId: number): Promise<void> {
   await release();
-  await saveCaption({ tabId, language, status: 'starting' });
+  await saveCaption({ tabId, status: 'starting' });
   try {
     await showOn(tabId);
     await chrome.offscreen.createDocument({
@@ -45,29 +45,15 @@ async function start(tabId: number, language: Language): Promise<void> {
     });
     const streamId = await chrome.tabCapture.getMediaStreamId({ targetTabId: tabId });
     // Messages from the worker to itself do not arrive, so this reaches only the document.
-    const reply = await sendToBackground('offscreen/start', { streamId, language });
+    const reply = await sendToBackground('offscreen/start', { streamId });
     if (!reply.ok) throw new Error(reply.error);
   } catch (error) {
     await release(error instanceof Error ? error.message : String(error));
   }
 }
 
-export async function setCaption({
-  tabId,
-  on,
-  language,
-}: {
-  tabId: number;
-  on: boolean;
-  language: Language;
-}): Promise<null> {
-  await enqueue(async () => {
-    if (on) await start(tabId, language);
-    else {
-      await release();
-      await saveCaption({ language });
-    }
-  });
+export async function setCaption({ tabId, on }: { tabId: number; on: boolean }): Promise<null> {
+  await enqueue(() => (on ? start(tabId) : release()));
   return null;
 }
 

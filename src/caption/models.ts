@@ -1,8 +1,7 @@
-// The speech models. The English one also learnt from podcasts and videos
-// (GigaSpeech), not only read books, which casual speech needs. They are downloaded when first needed and kept in the
-// browser's cache; each file is pinned to one revision and checked.
-import type { Language } from '../storage/caption';
-
+// The English speech model. It also learnt from podcasts and videos
+// (GigaSpeech), not only read books, which casual speech needs. It is downloaded
+// when first needed and kept in the browser's cache; each file is pinned to one
+// revision and checked.
 export interface ModelFile {
   /** The name the recognizer is given. */
   name: 'encoder.onnx' | 'decoder.onnx' | 'joiner.onnx' | 'tokens.txt';
@@ -11,9 +10,7 @@ export interface ModelFile {
   sha256: string;
 }
 
-const HUB = 'https://huggingface.co';
-const EN = `${HUB}/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-21/resolve/9a65b6ea94c311ca770c2bf895b30f456a22d703`;
-const VI = `${HUB}/doanhlt/cabin-asr-vi-zipformer-streaming-r1/resolve/3ce49550c9c4a90c6823e3d54e73b86f6cb29e47/package-c16`;
+const BASE = `https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-21/resolve/9a65b6ea94c311ca770c2bf895b30f456a22d703`;
 const CHUNK = 'epoch-99-avg-1';
 
 const file = (name: ModelFile['name'], url: string, size: number, sha256: string): ModelFile => ({
@@ -23,20 +20,12 @@ const file = (name: ModelFile['name'], url: string, size: number, sha256: string
   sha256,
 });
 
-export const MODELS: Record<Language, ModelFile[]> = {
-  en: [
-    file('encoder.onnx', `${EN}/encoder-${CHUNK}.int8.onnx`, 187823992, '32c98281c7bd8b63e3e142d007251b37f120572e8fdea9a4f5a79ce22b10ec4f'),
-    file('decoder.onnx', `${EN}/decoder-${CHUNK}.onnx`, 2092566, '9da02b77cb08826756ec6a88635f35a40374e4164e7c6359121a9145958a6ceb'),
-    file('joiner.onnx', `${EN}/joiner-${CHUNK}.int8.onnx`, 259335, '831477d390e59a61f1b6a6f763b9903e6c6366ff6034f1ddba613be82637122f'),
-    file('tokens.txt', `${EN}/tokens.txt`, 5048, '49e3c2646595fd907228b3c6787069658f67b17377c60aeb8619c4551b2316fb'),
-  ],
-  vi: [
-    file('encoder.onnx', `${VI}/encoder.int8.onnx`, 70489381, 'fa468179cc616b7d3b31e4cf411aae65db6dfb1cbd1f06920a710ce15cdaca1c'),
-    file('decoder.onnx', `${VI}/decoder.onnx`, 5165084, '7dbd3221340c5d8a2768463201dd825a670c4976ea03f2dd56a5bfd422cc8a3e'),
-    file('joiner.onnx', `${VI}/joiner.int8.onnx`, 1033417, '650e5a7aab2a7e38977b946561988edac98faa818ec243f7c9187b290e66b75a'),
-    file('tokens.txt', `${VI}/tokens.txt`, 25847, 'f536d03c2e95ebd2930cf0abec88e823bd17d3c1933da7ae6a82db3b80605e15'),
-  ],
-};
+export const MODEL: ModelFile[] = [
+  file('encoder.onnx', `${BASE}/encoder-${CHUNK}.int8.onnx`, 187823992, '32c98281c7bd8b63e3e142d007251b37f120572e8fdea9a4f5a79ce22b10ec4f'),
+  file('decoder.onnx', `${BASE}/decoder-${CHUNK}.onnx`, 2092566, '9da02b77cb08826756ec6a88635f35a40374e4164e7c6359121a9145958a6ceb'),
+  file('joiner.onnx', `${BASE}/joiner-${CHUNK}.int8.onnx`, 259335, '831477d390e59a61f1b6a6f763b9903e6c6366ff6034f1ddba613be82637122f'),
+  file('tokens.txt', `${BASE}/tokens.txt`, 5048, '49e3c2646595fd907228b3c6787069658f67b17377c60aeb8619c4551b2316fb'),
+];
 
 const CACHE = 'layzen-speech-models';
 
@@ -72,16 +61,15 @@ async function download(
 
 /** The model's files, from the cache or downloaded. `progress` is 0 to 100. */
 export async function loadModel(
-  language: Language,
   progress: (percent: number) => void,
 ): Promise<{ name: string; bytes: Uint8Array<ArrayBuffer> }[]> {
   const cache = await caches.open(CACHE);
   // A model that an update replaced would otherwise stay on the disk for good.
-  const wanted = new Set(Object.values(MODELS).flat().map((model) => model.url));
+  const wanted = new Set(MODEL.map((model) => model.url));
   for (const request of await cache.keys()) {
     if (!wanted.has(request.url)) await cache.delete(request);
   }
-  const files = MODELS[language];
+  const files = MODEL;
   const total = files.reduce((sum, model) => sum + model.size, 0);
   let have = 0;
   let shown = -1;

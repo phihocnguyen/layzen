@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Connection } from '../src/popup/connectActiveTab';
@@ -155,14 +155,13 @@ describe('Popup', () => {
     expect(props.setRemoval).toHaveBeenCalledWith(4, 'example.com', 'youtube', true);
   });
 
-  it('turns Live Caption on in the chosen language', async () => {
+  it('turns Live Caption on', async () => {
     const props = renderPopup();
 
-    fireEvent.change(await screen.findByRole('combobox'), { target: { value: 'vi' } });
-    screen.getByRole('switch', { name: 'Live Caption' }).click();
+    (await screen.findByRole('switch', { name: 'Live Caption' })).click();
 
     await vi.waitFor(() => {
-      expect(props.setCaption).toHaveBeenCalledWith(4, true, 'vi');
+      expect(props.setCaption).toHaveBeenCalledWith(4, true);
     });
   });
 

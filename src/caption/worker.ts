@@ -1,6 +1,5 @@
 // Recognizes speech away from the page and the audio thread.
 import type { CaptionEvent } from '../shared/messaging';
-import type { Language } from '../storage/caption';
 import { createAutoGain, toSentence } from './audio';
 import { loadModel } from './models';
 
@@ -31,7 +30,7 @@ declare function createOnlineRecognizer(runtime: Runtime, config: object): Recog
 const scope = self as unknown as {
   Module: object;
   postMessage: (event: CaptionEvent) => void;
-  onmessage: (event: MessageEvent<{ language: Language; port: MessagePort }>) => void;
+  onmessage: (event: MessageEvent<{ port: MessagePort }>) => void;
 };
 
 /** Sound waiting longer than this is dropped, so that captions stay current. */
@@ -50,12 +49,12 @@ async function startRuntime(): Promise<Runtime> {
   return scope.Module as Runtime;
 }
 
-async function run(language: Language, port: MessagePort): Promise<void> {
+async function run(port: MessagePort): Promise<void> {
   const report = (status: 'loading' | 'listening' | 'lagging', progress = 0) => {
     scope.postMessage({ kind: 'status', status, progress });
   };
   report('loading');
-  const files = await loadModel(language, (percent) => {
+  const files = await loadModel((percent) => {
     report('loading', percent);
   });
   const runtime = await startRuntime();
@@ -110,7 +109,7 @@ async function run(language: Language, port: MessagePort): Promise<void> {
 }
 
 scope.onmessage = ({ data }) => {
-  run(data.language, data.port).catch((error: unknown) => {
+  run(data.port).catch((error: unknown) => {
     const message = error instanceof Error ? error.message : String(error);
     scope.postMessage({ kind: 'ended', message });
   });

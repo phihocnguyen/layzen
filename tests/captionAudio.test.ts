@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createAutoGain, toSentence } from '../src/caption/audio';
-import { loadModel, MODELS } from '../src/caption/models';
+import { loadModel, MODEL } from '../src/caption/models';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -26,7 +26,7 @@ describe('toSentence', () => {
 
 describe('loadModel', () => {
   it('pins every file to a revision and a checksum', () => {
-    for (const file of Object.values(MODELS).flat()) {
+    for (const file of MODEL) {
       expect(file.url).toMatch(/\/resolve\/[0-9a-f]{40}\//);
       expect(file.sha256).toMatch(/^[0-9a-f]{64}$/);
     }
@@ -46,7 +46,7 @@ describe('loadModel', () => {
     });
     vi.stubGlobal('fetch', () => Promise.resolve(new Response('not a model')));
 
-    await expect(loadModel('en', () => undefined)).rejects.toThrow('damaged');
+    await expect(loadModel(() => undefined)).rejects.toThrow('damaged');
     expect(put).not.toHaveBeenCalled();
     // A model no longer used is cleared out.
     expect(remove).toHaveBeenCalledWith({ url: 'https://a.test/old-model' });

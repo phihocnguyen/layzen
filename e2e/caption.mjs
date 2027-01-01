@@ -1,12 +1,12 @@
 // Live Caption for real: tab capture, model download and recognition. It needs the
 // network, a recording and a window (headless Chrome captures only silence), so it is
 // not part of test:e2e.
-//   node e2e/caption.mjs <speech.wav> <en|vi> [screenshot.png]
+//   node e2e/caption.mjs <english-speech.wav> [screenshot.png]
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { start } from './harness.mjs';
 
-const [recording, language = 'en', screenshot] = process.argv.slice(2);
+const [recording, screenshot] = process.argv.slice(2);
 assert.ok(recording, 'Give a WAV file with speech in it.');
 const audio = readFileSync(recording);
 
@@ -27,7 +27,6 @@ try {
   const popup = await (
     await test.browser.waitForTarget((target) => target.url().endsWith('/popup.html'))
   ).asPage();
-  await (await popup.waitForSelector('select')).select(language);
   const started = Date.now();
   await (await popup.waitForSelector('aria/Live Caption')).click();
   // The popup may close when it loses focus, so the background is asked instead.

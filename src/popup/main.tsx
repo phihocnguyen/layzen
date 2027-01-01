@@ -23,9 +23,7 @@ createRoot(container).render(
       siteAccess={siteAccess}
       allSites={allSitesAccess}
       youtubeAccess={youtubeAccess}
-      setCaption={(tabId, on, language) =>
-        sendToBackground('caption/set', { tabId, on, language })
-      }
+      setCaption={(tabId, on) => sendToBackground('caption/set', { tabId, on })}
       setRemoval={(tabId, hostname, scope, on) =>
         sendToBackground('adblock/set', { tabId, hostname, scope, on })
       }

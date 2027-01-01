@@ -46,17 +46,17 @@ describe('captions in the background', () => {
   it('hands the captured tab to the offscreen document', async () => {
     const { sent } = setup();
 
-    await setCaption({ tabId: 4, on: true, language: 'vi' });
+    await setCaption({ tabId: 4, on: true });
 
     expect(sent).toEqual([
-      { type: 'offscreen/start', payload: { streamId: 'stream-1', language: 'vi' } },
+      { type: 'offscreen/start', payload: { streamId: 'stream-1' } },
     ]);
     await expect(getCaption()).resolves.toMatchObject({ tabId: 4, status: 'starting' });
   });
 
   it('releases the audio when switched off or when the tab closes', async () => {
     const { offscreen } = setup();
-    await setCaption({ tabId: 4, on: true, language: 'en' });
+    await setCaption({ tabId: 4, on: true });
     await captionTabClosed(9);
     expect(offscreen.closeDocument).not.toHaveBeenCalled();
 
@@ -68,7 +68,7 @@ describe('captions in the background', () => {
   it('says why it could not start', async () => {
     setup(() => Promise.reject(new Error('Not allowed here.')));
 
-    await setCaption({ tabId: 4, on: true, language: 'en' });
+    await setCaption({ tabId: 4, on: true });
 
     await expect(getCaption()).resolves.toMatchObject({
       tabId: null,
@@ -79,7 +79,7 @@ describe('captions in the background', () => {
 
   it('believes only the offscreen document', async () => {
     setup();
-    await setCaption({ tabId: 4, on: true, language: 'en' });
+    await setCaption({ tabId: 4, on: true });
 
     await captionEvent({ kind: 'status', status: 'listening' }, { url: 'https://a.test/' });
     await expect(getCaption()).resolves.toMatchObject({ status: 'starting' });

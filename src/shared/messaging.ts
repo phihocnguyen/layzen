@@ -1,4 +1,4 @@
-import { isLanguage, type CaptionStatus, type Language } from '../storage/caption';
+import type { CaptionStatus } from '../storage/caption';
 import { isStyleRule } from '../storage/validate';
 import type { StyleRule } from './types';
 
@@ -56,11 +56,11 @@ export interface Protocol {
     response: null;
   };
   /** Popup to background: turn captions on or off for a tab. */
-  'caption/set': { request: { tabId: number; on: boolean; language: Language }; response: null };
+  'caption/set': { request: { tabId: number; on: boolean }; response: null };
   /** Offscreen document to background: how captioning is going. */
   'caption/event': { request: CaptionEvent; response: null };
   /** Background to offscreen document: listen to this captured tab. */
-  'offscreen/start': { request: { streamId: string; language: Language }; response: null };
+  'offscreen/start': { request: { streamId: string }; response: null };
   /** Background to offscreen document: stop listening. */
   'offscreen/stop': { request: null; response: null };
   /** Background to the captions script: what was heard. */
@@ -99,8 +99,7 @@ const validators: Validators = {
   'caption/set': (payload): payload is Payload<'caption/set'> =>
     isRecord(payload) &&
     Number.isInteger(payload.tabId) &&
-    typeof payload.on === 'boolean' &&
-    isLanguage(payload.language),
+    typeof payload.on === 'boolean',
   'caption/event': (payload): payload is CaptionEvent =>
     isRecord(payload) &&
     ((payload.kind === 'status' && typeof payload.status === 'string') ||
@@ -109,7 +108,7 @@ const validators: Validators = {
         typeof payload.final === 'boolean') ||
       (payload.kind === 'ended' && typeof payload.message === 'string')),
   'offscreen/start': (payload): payload is Payload<'offscreen/start'> =>
-    isRecord(payload) && typeof payload.streamId === 'string' && isLanguage(payload.language),
+    isRecord(payload) && typeof payload.streamId === 'string',
   'offscreen/stop': (payload): payload is null => payload === null,
   'caption/text': (payload): payload is Payload<'caption/text'> =>
     isRecord(payload) && typeof payload.text === 'string' && typeof payload.final === 'boolean',
