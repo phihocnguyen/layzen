@@ -78,6 +78,10 @@ try {
   );
   if (screenshot) await page.screenshot({ path: screenshot.replace('.png', '-cinema.png') });
 
+  // The bar is faded until pointed at.
+  await page.mouse.move(5, 5);
+  await new Promise((done) => setTimeout(done, 500));
+  if (screenshot) await page.screenshot({ path: screenshot.replace('.png', '-faded.png') });
   // The subtitle settings on the bar change the captions at once.
   await (await page.waitForSelector('aria/Subtitle settings')).click();
   await (await page.waitForSelector('aria/Yellow')).click();

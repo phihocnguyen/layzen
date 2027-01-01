@@ -15,6 +15,9 @@ const STYLE = `
     border: 1px solid rgb(255 255 255 / 16%); background: rgb(15 23 42 / 92%); color: #e2e8f0;
     backdrop-filter: blur(12px); box-shadow: 0 10px 30px rgb(0 0 0 / 50%);
     font: 500 13px/20px system-ui, sans-serif; white-space: nowrap; }
+  /* Faded until it is pointed at or used, so that it does not draw the eye. */
+  .bar { opacity: 0.25; filter: blur(2px); transition: opacity 0.2s, filter 0.2s; }
+  .bar:hover, .bar:has(:focus-visible), .bar:has([aria-expanded="true"]) { opacity: 1; filter: none; }
   .bar button { cursor: pointer; border: 0; border-radius: 999px; padding: 6px 16px; min-width: 68px;
     background: rgb(255 255 255 / 10%); color: inherit; font: inherit; }
   .bar button:hover { background: rgb(255 255 255 / 16%); }
