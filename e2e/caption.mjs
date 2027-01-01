@@ -83,11 +83,10 @@ try {
   if (screenshot) await page.screenshot({ path: screenshot.replace('.png', '-faded.png') });
   // The subtitle settings on the bar change the captions at once.
   await (await page.waitForSelector('aria/Subtitle settings')).click();
-  await (await page.waitForSelector('aria/Yellow')).click();
   await (await page.waitForSelector('aria/Largest')).click();
   await page.waitForFunction(() => {
     const host = document.querySelector('layzen-captions');
-    return host?.style.getPropertyValue('--color') === 'rgb(253 224 71)';
+    return parseFloat(host?.style.getPropertyValue('--size') ?? '0') > 25;
   });
   await page.waitForFunction(
     () => document.querySelector('layzen-captions')?.shadowRoot.querySelector('p'),

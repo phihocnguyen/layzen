@@ -10,13 +10,6 @@ import {
   type Look,
 } from '../storage/captionStyle';
 
-const COLORS: [string, CaptionStyle['color']][] = [
-  ['White', [255, 255, 255]],
-  ['Yellow', [253, 224, 71]],
-  ['Green', [134, 239, 172]],
-  ['Blue', [147, 197, 253]],
-  ['Red', [252, 165, 165]],
-];
 const LOOK_NAMES: Record<Look, string> = {
   box: 'Box',
   outline: 'Outline',
@@ -39,11 +32,8 @@ export const SETTINGS_STYLE = `
     padding: 5px 10px; background: rgb(255 255 255 / 10%); color: inherit; font: inherit; }
   .settings button:hover { background: rgb(255 255 255 / 18%); }
   .settings button[aria-pressed="true"] { border-color: #60a5fa; background: rgb(96 165 250 / 22%); }
-  .settings .swatch { width: 28px; height: 28px; padding: 0; border-radius: 999px; }
   .settings input { flex: 1; min-width: 0; width: auto; accent-color: #60a5fa; cursor: pointer; }
   .settings .row output { min-width: 30px; text-align: right; font-variant-numeric: tabular-nums; }
-  .settings .preview { margin-top: 8px; padding: 10px; border-radius: 10px; background: #475569;
-    text-align: center; font-size: 16px; }
   .settings button:focus-visible, .settings input:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
 `;
 
@@ -104,25 +94,6 @@ export function createCaptionSettings(onClose: () => void): HTMLElement {
     const choice = button(sizes, 'Aa', () => { apply({ size }); }, () => style.size === size);
     choice.style.fontSize = `${String(Math.round(13 * scale))}px`;
     choice.setAttribute('aria-label', SIZE_NAMES[size] ?? '');
-  });
-
-  const colors = group('Text colour');
-  for (const [name, color] of COLORS) {
-    const choice = button(
-      colors,
-      '',
-      () => { apply({ color }); },
-      () => style.color.join() === color.join(),
-    );
-    choice.className = 'swatch';
-    choice.style.background = `rgb(${color.join(' ')})`;
-    choice.setAttribute('aria-label', name);
-    choice.title = name;
-  }
-  const preview = add(panel, 'div', 'Subtitle preview · Phụ đề mẫu');
-  preview.className = 'preview';
-  refresh.push(() => {
-    preview.style.color = `rgb(${style.color.join(' ')})`;
   });
 
   const looks = group('Text style');

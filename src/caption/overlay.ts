@@ -11,7 +11,7 @@ const STALE_MS = 3000;
 
 const STYLE = `
   div { display: flex; justify-content: center;
-    font: 500 var(--size)/1.35 system-ui, sans-serif; color: var(--color); text-align: center; }
+    font: 500 var(--size)/1.35 system-ui, sans-serif; color: #fff; text-align: center; }
   p { margin: 0; padding: 2px 10px; border-radius: 6px; max-width: 100%; overflow-wrap: anywhere; }
   [data-look="box"] p { background: rgb(0 0 0 / 75%); }
   [data-look="outline"] p { font-weight: 700; text-shadow: -2px -2px 0 #000, 0 -2px 0 #000,
@@ -74,7 +74,6 @@ export function createCaptions(findVideo: () => Promise<Element | null>): Captio
       'top: auto',
       `bottom: ${String(window.innerHeight - edge)}px`,
       `--size: ${String(size)}px`,
-      `--color: rgb(${look.color.join(' ')})`,
     ];
     host.style.cssText = rules.map((rule) => `${rule} !important`).join(';');
   }
