@@ -29,15 +29,12 @@ export function Icon({ name, className = 'size-4' }: { name: IconName; className
   );
 }
 
+/** Layzen's mark: a leaning L cut into two blocks of blue. */
 export function Logo({ className = 'size-9' }: { className?: string }) {
   return (
-    <span
-      aria-hidden="true"
-      className={`grid shrink-0 place-items-center rounded-xl bg-pink-600 text-white ${className}`}
-    >
-      <svg viewBox="0 0 24 24" fill="currentColor" className="size-5">
-        <path d="M6 4h4v12h8v4H6z" />
-      </svg>
-    </span>
+    <svg aria-hidden="true" viewBox="0 0 32 32" className={`shrink-0 ${className}`}>
+      <path d="M11 3h9l-4.5 19H6.5z" fill="#4c9aff" />
+      <path d="M6.5 22H27l-3 7H4.8z" fill="#1d6fe8" />
+    </svg>
   );
 }
