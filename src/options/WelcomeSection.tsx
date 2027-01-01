@@ -22,7 +22,7 @@ const STEPS = [
 export function WelcomeSection() {
   return (
     <>
-      <p className="mt-2 text-sm text-slate-300">
+      <p className="mt-2 text-sm text-pink-900">
         Everything stays in your browser. Layzen has no account and no server.
       </p>
       <ol className="mt-4 flex flex-col gap-3">
@@ -30,13 +30,13 @@ export function WelcomeSection() {
           <li key={step.title} className={`${CARD} flex gap-4 p-4`}>
             <span
               aria-hidden="true"
-              className="grid size-8 shrink-0 place-items-center rounded-full bg-indigo-600 text-sm font-semibold"
+              className="grid size-8 shrink-0 place-items-center rounded-full bg-pink-600 text-sm font-semibold"
             >
               {index + 1}
             </span>
             <div>
               <h3 className="font-medium">{step.title}</h3>
-              <p className="mt-1 text-sm text-slate-400">{step.body}</p>
+              <p className="mt-1 text-sm text-pink-700">{step.body}</p>
             </div>
           </li>
         ))}

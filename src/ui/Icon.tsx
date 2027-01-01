@@ -33,7 +33,7 @@ export function Logo({ className = 'size-9' }: { className?: string }) {
   return (
     <span
       aria-hidden="true"
-      className={`grid shrink-0 place-items-center rounded-xl bg-indigo-600 text-white ${className}`}
+      className={`grid shrink-0 place-items-center rounded-xl bg-pink-600 text-white ${className}`}
     >
       <svg viewBox="0 0 24 24" fill="currentColor" className="size-5">
         <path d="M6 4h4v12h8v4H6z" />

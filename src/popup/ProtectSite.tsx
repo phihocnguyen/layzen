@@ -47,10 +47,10 @@ export function ProtectSite({ hostname, access, removeBanners, onPageChanged }: 
       <button type="button" className={`${SECONDARY} mb-3 w-full py-2`} onClick={remove}>
         Remove a banner
       </button>
-      <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-300">
+      <label className="flex cursor-pointer items-center gap-2 text-xs text-pink-900">
         <input
           type="checkbox"
-          className="size-4 accent-indigo-500"
+          className="size-4 accent-pink-500"
           checked={protection.enabled}
           onChange={(event) => {
             change(event.target.checked);
@@ -59,7 +59,7 @@ export function ProtectSite({ hostname, access, removeBanners, onPageChanged }: 
         Block pop-ups and click traps on this site
       </label>
       {protection.enabled && allowed === false && (
-        <p className="mt-2 text-xs text-amber-400">
+        <p className="mt-2 text-xs text-amber-700">
           Without access to this site, protection stops when the page reloads.
         </p>
       )}

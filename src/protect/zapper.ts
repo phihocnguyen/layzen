@@ -10,13 +10,13 @@ const STYLE = `
     border: 3px solid #f43f5e; background: rgb(244 63 94 / 18%); }
   .bar { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); display: flex;
     align-items: center; gap: 10px; padding: 8px 10px 8px 14px; border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 12%); background: #0f172a; color: #e2e8f0;
+    border: 1px solid #f9a8d4; background: #fdf2f8; color: #831843;
     font: 500 13px/20px system-ui, sans-serif; white-space: nowrap;
     box-shadow: 0 10px 30px rgb(0 0 0 / 45%); }
   button { cursor: pointer; border: 0; border-radius: 999px; padding: 5px 14px; color: inherit;
-    font: inherit; background: rgb(255 255 255 / 10%); }
-  button:last-child { background: #4f46e5; color: #fff; }
-  button:focus-visible { outline: 2px solid #818cf8; outline-offset: 2px; }
+    font: inherit; background: #fbcfe8; }
+  button:last-child { background: #db2777; color: #fff; }
+  button:focus-visible { outline: 2px solid #ec4899; outline-offset: 2px; }
 `;
 
 /** The video and whatever holds it must never be removed. */

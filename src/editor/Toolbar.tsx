@@ -15,7 +15,7 @@ interface ToolbarProps {
 }
 
 const BUTTON =
-  'cursor-pointer rounded-md bg-white/10 px-2 py-1 font-medium hover:bg-white/20 disabled:cursor-default disabled:opacity-40';
+  'cursor-pointer rounded-md bg-pink-200 px-2 py-1 font-medium hover:bg-pink-300 disabled:cursor-default disabled:opacity-40';
 
 export function Toolbar(props: ToolbarProps) {
   const { selection, selector, onClearSelection, onClose } = props;
@@ -24,10 +24,10 @@ export function Toolbar(props: ToolbarProps) {
     <div
       role="toolbar"
       aria-label="Layzen editor"
-      className="toolbar flex max-w-[560px] flex-wrap items-center justify-end gap-2 rounded-lg border border-white/10 bg-slate-950 px-3 py-2 font-sans text-sm leading-5 text-slate-100"
+      className="toolbar flex max-w-[560px] flex-wrap items-center justify-end gap-2 rounded-lg border border-pink-200 bg-pink-50 px-3 py-2 font-sans text-sm leading-5 text-pink-950"
     >
-      <strong className="font-semibold text-indigo-300">Layzen</strong>
-      <span role="status" title={selector ?? undefined} className="text-slate-300">
+      <strong className="font-semibold text-pink-700">Layzen</strong>
+      <span role="status" title={selector ?? undefined} className="text-pink-900">
         {selection ? `Selected: ${selection}` : 'Click an element to select it'}
       </span>
       {selection && (

@@ -11,19 +11,19 @@ export interface ControlOptions {
 
 const STYLE = `
   div { display: flex; align-items: center; gap: 14px; padding: 7px 8px; border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 12%); background: rgb(15 23 42 / 88%); color: #e2e8f0;
+    border: 1px solid #f9a8d4; background: rgb(253 242 248 / 95%); color: #831843;
     backdrop-filter: blur(12px); box-shadow: 0 10px 30px rgb(0 0 0 / 50%);
     font: 500 13px/20px system-ui, sans-serif; white-space: nowrap; }
   button { cursor: pointer; border: 0; border-radius: 999px; padding: 6px 16px; min-width: 68px;
-    background: rgb(255 255 255 / 10%); color: inherit; font: inherit; }
-  button:hover { background: rgb(255 255 255 / 20%); }
-  button:last-child { background: #4f46e5; color: #fff; }
-  button:last-child:hover { background: #6366f1; }
-  button:focus-visible, input:focus-visible { outline: 2px solid #818cf8; outline-offset: 2px; }
-  input { accent-color: #818cf8; cursor: pointer; }
+    background: #fbcfe8; color: inherit; font: inherit; }
+  button:hover { background: #f9a8d4; }
+  button:last-child { background: #db2777; color: #fff; }
+  button:last-child:hover { background: #ec4899; }
+  button:focus-visible, input:focus-visible { outline: 2px solid #ec4899; outline-offset: 2px; }
+  input { accent-color: #ec4899; cursor: pointer; }
   input.seek { width: min(360px, 28vw); }
   span { display: flex; align-items: center; gap: 10px; }
-  span button, span button:last-child { min-width: 0; padding: 6px 10px; background: rgb(255 255 255 / 10%); }
+  span button, span button:last-child { min-width: 0; padding: 6px 10px; background: #fbcfe8; }
   output { min-width: 84px; font-variant-numeric: tabular-nums; }
 `;
 

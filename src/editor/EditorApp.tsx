@@ -86,7 +86,7 @@ export function EditorApp({ host, session, onClose }: EditorAppProps) {
           onClose={onClose}
         />
         {selected && (
-          <div className="panel w-80 overflow-auto rounded-lg bg-slate-950 p-3 font-sans text-sm leading-5 text-slate-100">
+          <div className="panel w-80 overflow-auto rounded-lg bg-pink-50 p-3 font-sans text-sm leading-5 text-pink-950">
             {selector ? (
               <Panel
                 key={`${selector} ${String(revision)}`}
@@ -106,7 +106,7 @@ export function EditorApp({ host, session, onClose }: EditorAppProps) {
               <p>This element can’t be customized.</p>
             )}
             {refused && refused === selector && (
-              <p role="alert" className="mt-2 text-amber-400">
+              <p role="alert" className="mt-2 text-amber-700">
                 Layzen can’t make that change to this element.
               </p>
             )}

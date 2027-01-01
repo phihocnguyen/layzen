@@ -4,12 +4,12 @@ const SHOWN_MS = 5000;
 
 const STYLE = `
   div { display: flex; align-items: center; gap: 10px; max-width: 360px; padding: 10px 12px;
-    border-radius: 12px; border: 1px solid rgb(255 255 255 / 12%); background: #0f172a;
-    color: #e2e8f0; font: 13px/18px system-ui, sans-serif; overflow-wrap: anywhere;
+    border-radius: 12px; border: 1px solid #f9a8d4; background: #fdf2f8;
+    color: #831843; font: 13px/18px system-ui, sans-serif; overflow-wrap: anywhere;
     box-shadow: 0 10px 30px rgb(0 0 0 / 45%); }
   button { cursor: pointer; flex: none; border: 0; border-radius: 8px; padding: 5px 10px;
-    background: #4f46e5; color: #fff; font: inherit; }
-  button:focus-visible { outline: 2px solid #818cf8; outline-offset: 2px; }
+    background: #db2777; color: #fff; font: inherit; }
+  button:focus-visible { outline: 2px solid #ec4899; outline-offset: 2px; }
 `;
 
 let timer: ReturnType<typeof setTimeout> | undefined;

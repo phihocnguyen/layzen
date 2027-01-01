@@ -11,7 +11,7 @@ function TemplateRow({ template }: { template: Template }) {
     <li className={`${CARD} flex items-center justify-between gap-4 p-4`}>
       <div className="min-w-0">
         <p className="truncate font-medium">{template.name}</p>
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-pink-700">
           {isBuiltIn(template) ? 'Built in' : 'Yours'} · {template.rules.length}{' '}
           {template.rules.length === 1 ? 'rule' : 'rules'}
         </p>
@@ -62,7 +62,7 @@ export function TemplatesSection() {
 
   return (
     <>
-      <p className="mt-2 text-sm text-slate-300">
+      <p className="mt-2 text-sm text-pink-900">
         Apply a template from the Layzen popup on any site. To make your own, choose Save as template
         next to a site.
       </p>
@@ -77,7 +77,7 @@ export function TemplatesSection() {
         >
           Export my templates
         </button>
-        <label className="text-sm text-slate-300 file:*:mr-3 file:*:cursor-pointer file:*:rounded-xl file:*:border-0 file:*:bg-white/10 file:*:px-3 file:*:py-1.5 file:*:text-sm file:*:font-medium file:*:text-slate-100">
+        <label className="text-sm text-pink-900 file:*:mr-3 file:*:cursor-pointer file:*:rounded-xl file:*:border-0 file:*:bg-pink-200 file:*:px-3 file:*:py-1.5 file:*:text-sm file:*:font-medium file:*:text-pink-950">
           Import{' '}
           <input
             type="file"
@@ -96,7 +96,7 @@ export function TemplatesSection() {
         </label>
       </div>
       {message && (
-        <p role="status" className="mt-2 text-sm text-slate-300">
+        <p role="status" className="mt-2 text-sm text-pink-900">
           {message}
         </p>
       )}

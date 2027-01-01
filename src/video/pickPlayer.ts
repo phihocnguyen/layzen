@@ -17,8 +17,8 @@ export function pickPlayer(onPick: (element: Element) => void): () => void {
   const hint = document.createElement('div');
   hint.setAttribute('role', 'status');
   hint.textContent = 'Layzen: click the video player, or press Escape to cancel.';
-  hint.style.cssText = `${FIXED} top: 16px; left: 50%; transform: translateX(-50%); padding: 8px 12px; border-radius: 8px; background: #020617; color: white; font: 14px/20px sans-serif;`;
-  outline.style.cssText = `${FIXED} display: none; border: 3px solid #6366f1; box-sizing: border-box;`;
+  hint.style.cssText = `${FIXED} top: 16px; left: 50%; transform: translateX(-50%); padding: 8px 12px; border-radius: 8px; background: #db2777; color: white; font: 14px/20px sans-serif;`;
+  outline.style.cssText = `${FIXED} display: none; border: 3px solid #ec4899; box-sizing: border-box;`;
   host.attachShadow({ mode: 'open' }).append(outline, hint);
   document.documentElement.append(host);
 
