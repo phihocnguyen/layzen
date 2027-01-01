@@ -254,6 +254,32 @@ try {
   await page.click('#buy');
   await press('Move right');
   assert.deepEqual(await buy(), { ...changed, translate: '20px 10px' });
+
+  const shortcut = async (...keys) => {
+    for (const key of keys) await page.keyboard.down(key);
+    for (const key of keys.reverse()) await page.keyboard.up(key);
+  };
+  await press('Undo');
+  assert.deepEqual(await buy(), changed);
+  await press('Redo');
+  assert.equal((await buy()).translate, '20px 10px');
+  await shortcut('Control', 'z');
+  assert.deepEqual(await buy(), changed);
+  await shortcut('Control', 'Shift', 'Z');
+  assert.equal((await buy()).translate, '20px 10px');
+  await press('Reset all');
+  assert.deepEqual(await buy(), before);
+  await press('Undo');
+  assert.equal((await buy()).translate, '20px 10px');
+  await press('Reset element');
+  assert.deepEqual(await buy(), before);
+  await shortcut('Control', 'z');
+  assert.equal((await buy()).translate, '20px 10px');
+  // Inside a field, Ctrl+Z belongs to the field.
+  await (await control('Width')).click();
+  await shortcut('Control', 'z');
+  assert.equal((await buy()).translate, '20px 10px', 'Ctrl+Z in a field undid a page change');
+
   await press('Close editor');
   await page.reload();
   await page.$eval('#cover', (cover) => cover.remove());

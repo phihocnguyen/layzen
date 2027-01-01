@@ -9,6 +9,7 @@ interface PanelProps {
   declarations: Readonly<Record<string, string>>;
   onSet: (declarations: Record<string, string>) => void;
   onUnset: (property: string) => void;
+  onReset: () => void;
 }
 
 const STEP = 10;
@@ -23,7 +24,7 @@ const MOVES = [
 ];
 
 /** Controls for the selected element. Give it a `key` so each element starts fresh. */
-export function Panel({ element, declarations, onSet, onUnset }: PanelProps) {
+export function Panel({ element, declarations, onSet, onUnset, onReset }: PanelProps) {
   const [initial] = useState(() => {
     const box = element.getBoundingClientRect();
     const style = getComputedStyle(element);
@@ -166,6 +167,15 @@ export function Panel({ element, declarations, onSet, onUnset }: PanelProps) {
           Set
         </button>
       </form>
+
+      <button
+        type="button"
+        className={`${BUTTON} disabled:cursor-default disabled:opacity-40`}
+        disabled={Object.keys(declarations).length === 0}
+        onClick={onReset}
+      >
+        Reset element
+      </button>
     </section>
   );
 }

@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 
 import { generateSelector } from '../customization/selector';
 import { describeElement } from './describeElement';
 import { Highlight } from './Highlight';
 import { Panel } from './Panel';
 import type { Session } from './session';
+import { historyShortcut } from './shortcuts';
 import { startPicker } from './startPicker';
 import { Toolbar } from './Toolbar';
 
@@ -25,7 +26,11 @@ export function EditorApp({ host, session, onClose }: EditorAppProps) {
     setSelected(null);
   }, []);
   const selector = useMemo(() => selected && generateSelector(selected), [selected]);
-  const rules = useSyncExternalStore(session.subscribe, session.getRules);
+  const { rules, canUndo, canRedo, revision } = useSyncExternalStore(
+    session.subscribe,
+    session.getState,
+  );
+  const ui = useRef<HTMLDivElement>(null);
   // The selector of the element whose last change was refused.
   const [refused, setRefused] = useState<string | null>(null);
 
@@ -37,6 +42,16 @@ export function EditorApp({ host, session, onClose }: EditorAppProps) {
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent): void {
+      const action = historyShortcut(event);
+      if (action) {
+        // Inside one of the editor's fields, the field's own undo applies.
+        const root = ui.current?.getRootNode() as Document | ShadowRoot | undefined;
+        if (root?.activeElement instanceof HTMLInputElement) return;
+        event.preventDefault();
+        event.stopPropagation();
+        session[action]();
+        return;
+      }
       if (event.key !== 'Escape') return;
       event.preventDefault();
       event.stopPropagation();
@@ -47,7 +62,7 @@ export function EditorApp({ host, session, onClose }: EditorAppProps) {
     return () => {
       window.removeEventListener('keydown', onKeyDown, true);
     };
-  }, [selected, clearSelected, onClose]);
+  }, [selected, session, clearSelected, onClose]);
 
   return (
     <>
@@ -55,10 +70,18 @@ export function EditorApp({ host, session, onClose }: EditorAppProps) {
       {hovered && hovered !== selected && (
         <Highlight element={hovered} variant="hover" onRemoved={clearHovered} />
       )}
-      <div className="ui flex flex-col items-end gap-2">
+      <div ref={ui} className="ui flex flex-col items-end gap-2">
         <Toolbar
           selection={selected && describeElement(selected)}
           selector={selector}
+          canUndo={canUndo}
+          canRedo={canRedo}
+          canReset={rules.length > 0}
+          onUndo={session.undo}
+          onRedo={session.redo}
+          onReset={() => {
+            session.reset();
+          }}
           onClearSelection={clearSelected}
           onClose={onClose}
         />
@@ -66,7 +89,7 @@ export function EditorApp({ host, session, onClose }: EditorAppProps) {
           <div className="panel w-80 overflow-auto rounded-lg bg-slate-950 p-3 font-sans text-sm leading-5 text-slate-100">
             {selector ? (
               <Panel
-                key={selector}
+                key={`${selector} ${String(revision)}`}
                 element={selected}
                 declarations={rules.find((rule) => rule.selector === selector)?.declarations ?? {}}
                 onSet={(declarations) => {
@@ -74,6 +97,9 @@ export function EditorApp({ host, session, onClose }: EditorAppProps) {
                 }}
                 onUnset={(property) => {
                   report(session.unset(selector, property));
+                }}
+                onReset={() => {
+                  session.reset(selector);
                 }}
               />
             ) : (

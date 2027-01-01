@@ -76,6 +76,21 @@ describe('EditorApp', () => {
     expect(document.querySelector('style[data-layzen-styles]')).not.toBeNull();
   });
 
+  it('undoes from the toolbar or the keyboard', () => {
+    select();
+    const undo = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Undo' });
+    expect(undo().disabled).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Hide' }));
+
+    fireEvent.click(undo());
+    expect(screen.getByRole('button', { name: 'Hide' })).toBeDefined();
+
+    fireEvent.keyDown(window, { key: 'y', ctrlKey: true });
+    expect(screen.getByRole('button', { name: 'Show' })).toBeDefined();
+    fireEvent.keyDown(window, { key: 'z', ctrlKey: true });
+    expect(screen.getByRole('button', { name: 'Hide' })).toBeDefined();
+  });
+
   it('says when a change is refused', () => {
     fireEvent.click(document.body);
 

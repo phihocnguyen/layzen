@@ -68,7 +68,23 @@ describe('Toolbar', () => {
   it('has a close button', () => {
     editor = createEditor();
     const onClose = vi.fn();
-    render(<Toolbar selection={null} selector={null} onClearSelection={vi.fn()} onClose={onClose} />);
+    const history = {
+      canUndo: false,
+      canRedo: false,
+      canReset: false,
+      onUndo: vi.fn(),
+      onRedo: vi.fn(),
+      onReset: vi.fn(),
+    };
+    render(
+      <Toolbar
+        {...history}
+        selection={null}
+        selector={null}
+        onClearSelection={vi.fn()}
+        onClose={onClose}
+      />,
+    );
 
     screen.getByRole('button', { name: 'Close editor' }).click();
 

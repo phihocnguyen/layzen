@@ -14,7 +14,7 @@ afterEach(() => {
 
 function renderPanel(declarations: Record<string, string> = {}) {
   const element = document.body.appendChild(document.createElement('div'));
-  const handlers = { onSet: vi.fn(), onUnset: vi.fn() };
+  const handlers = { onSet: vi.fn(), onUnset: vi.fn(), onReset: vi.fn() };
   render(<Panel element={element} declarations={declarations} {...handlers} />);
   return handlers;
 }
@@ -102,10 +102,10 @@ describe('createSession', () => {
 
     session.set('p', { color: 'red', display: 'none' });
     session.unset('p', 'display');
-    expect(session.getRules()).toEqual([{ selector: 'p', declarations: { color: 'red' } }]);
+    expect(session.getState().rules).toEqual([{ selector: 'p', declarations: { color: 'red' } }]);
 
     session.discard();
-    expect(session.getRules()).toEqual([]);
+    expect(session.getState().rules).toEqual([]);
     expect(clear).toHaveBeenCalledOnce();
     expect(listener).toHaveBeenCalledTimes(3);
   });

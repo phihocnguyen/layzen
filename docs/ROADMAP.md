@@ -14,7 +14,7 @@ CLAUDE.md names the eight phases but no tasks. This breakdown is a proposal; edi
 - [x] 1.3 Stable selector generation
 - [x] 1.4 Reversible style engine (hide, resize, move, restyle)
 - [x] 1.5 Editor panel
-- [ ] 1.6 Undo, redo and reset
+- [x] 1.6 Undo, redo and reset
 
 ## Phase 2: Website Profiles & Template Engine
 - [ ] 2.1 Persist per-domain profiles
