@@ -115,25 +115,25 @@ describe('Popup', () => {
     });
   });
 
-  it('turns removal on for this site and gets out of the way', async () => {
+  it('turns removal on and gets out of the way', async () => {
     const props = renderPopup();
 
     (await screen.findByRole('switch', { name: 'Remove banners' })).click();
 
     expect(props.allSites.request).toHaveBeenCalledOnce();
-    expect(props.setRemoval).toHaveBeenCalledWith(4, 'example.com', true);
+    expect(props.setRemoval).toHaveBeenCalledWith(4, 'example.com', 'all', true);
     await vi.waitFor(() => {
       expect(props.onPageChanged).toHaveBeenCalledOnce();
     });
   });
 
-  it('turns removal off for this site only', async () => {
+  it('leaves one site alone with its own switch', async () => {
     stubStorage({ adblock: { enabled: true } });
     const props = renderPopup();
 
-    (await screen.findByRole('switch', { name: 'Remove banners', checked: true })).click();
+    (await screen.findByRole('switch', { name: 'On this site', checked: true })).click();
 
-    expect(props.setRemoval).toHaveBeenCalledWith(4, 'example.com', false);
+    expect(props.setRemoval).toHaveBeenCalledWith(4, 'example.com', 'site', false);
     expect(props.allSites.request).not.toHaveBeenCalled();
   });
 

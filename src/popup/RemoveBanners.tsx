@@ -9,15 +9,12 @@ import type { AllSitesAccess } from './autoApplyAccess';
 interface RemoveBannersProps {
   hostname: string;
   access: AllSitesAccess;
-  /** Saves the choice for this site and reloads the page. */
-  apply: (on: boolean) => Promise<unknown>;
+  /** Saves a switch and reloads the page. */
+  apply: (scope: 'all' | 'site', on: boolean) => Promise<unknown>;
   onPageChanged: () => void;
 }
 
-/**
- * One switch for the site being looked at. Turning it on also turns removal on,
- * which covers every website; turning it off leaves only this site alone.
- */
+/** Banner removal on every website, with a switch to leave this site alone. */
 export function RemoveBanners({ hostname, access, apply, onPageChanged }: RemoveBannersProps) {
   const adblock = useStored(getAdblock);
   const [allowed, setAllowed] = useState<boolean | null>(null);
@@ -30,7 +27,8 @@ export function RemoveBanners({ hostname, access, apply, onPageChanged }: Remove
 
   if (!adblock) return null;
 
-  const on = adblock.enabled && !isExcluded(adblock, hostname);
+  const here = !isExcluded(adblock, hostname);
+  const on = adblock.enabled && here;
 
   function request(): Promise<boolean> {
     return access
@@ -42,9 +40,9 @@ export function RemoveBanners({ hostname, access, apply, onPageChanged }: Remove
       });
   }
 
-  function toggle(next: boolean): void {
+  function toggle(scope: 'all' | 'site', next: boolean): void {
     // Both are started in the same click. Closing the popup would dismiss the prompt.
-    const applied = apply(next);
+    const applied = apply(scope, next);
     const granted = next ? request() : Promise.resolve(true);
     void Promise.all([applied, granted]).then(([, allGranted]) => {
       if (allGranted) onPageChanged();
@@ -56,18 +54,27 @@ export function RemoveBanners({ hostname, access, apply, onPageChanged }: Remove
       <label className={SWITCH_ROW}>
         Remove banners
         <Switch
-          checked={on}
+          checked={adblock.enabled}
           onChange={(event) => {
-            toggle(event.target.checked);
+            toggle('all', event.target.checked);
           }}
         />
       </label>
-      {on && allowed !== false && (
-        <p className="mt-2 text-xs text-emerald-300">
-          Banners are removed. Switch off to leave this site alone.
-        </p>
+      {adblock.enabled && (
+        <label className={`${SWITCH_ROW} mt-3`}>
+          On this site
+          <Switch
+            checked={here}
+            onChange={(event) => {
+              toggle('site', event.target.checked);
+            }}
+          />
+        </label>
       )}
-      {adblock.enabled && !on && (
+      {on && allowed !== false && (
+        <p className="mt-2 text-xs text-emerald-300">Banners are removed.</p>
+      )}
+      {adblock.enabled && !here && (
         <p className="mt-2 text-xs text-slate-400">This site is left as it is.</p>
       )}
       {on && allowed === false && (

@@ -3,7 +3,7 @@ import { DARK_PREFIX } from '../storage/darkMode';
 import { PROTECT_PREFIX } from '../storage/protection';
 import { PROFILE_PREFIX } from '../storage/profiles';
 import { ADBLOCK_KEY } from '../storage/adblock';
-import { setSiteRemoval, syncAdblock } from './adblock';
+import { setRemoval, syncAdblock } from './adblock';
 import { syncRegistration } from './autoApply';
 import { handleCommand } from './commands';
 import { connectPage } from './connectPage';
@@ -21,7 +21,7 @@ chrome.runtime.onMessage.addListener(createListener('page/connect', connectPage)
 chrome.runtime.onMessage.addListener(createListener('protect/guard', injectGuard));
 chrome.runtime.onMessage.addListener(createListener('editor/load', injectEditor));
 chrome.runtime.onMessage.addListener(createListener('adblock/hide', hideAdverts));
-chrome.runtime.onMessage.addListener(createListener('adblock/set', setSiteRemoval));
+chrome.runtime.onMessage.addListener(createListener('adblock/set', setRemoval));
 chrome.commands.onCommand.addListener((command, tab) => void handleCommand(command, tab));
 // The popup may close while Chrome asks for access, so the grant is handled here.
 chrome.permissions.onAdded.addListener(sync);

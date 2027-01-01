@@ -39,14 +39,19 @@ export function syncAdblock(): Promise<void> {
   return queue;
 }
 
-/** Turns removal on or off for a site, then reloads its tab so that it shows. */
-export async function setSiteRemoval({
+/**
+ * Flips one of the two switches, for every website or for one site, then reloads
+ * the tab so that it shows.
+ */
+export async function setRemoval({
   tabId,
   hostname,
+  scope,
   on,
 }: {
   tabId: number;
   hostname: string;
+  scope: 'all' | 'site';
   on: boolean;
 }): Promise<null> {
   const adblock = await getAdblock();
@@ -55,7 +60,9 @@ export async function setSiteRemoval({
   const others = adblock.excluded.filter(
     (site) => !isExcluded({ ...adblock, excluded: [site] }, host),
   );
-  await saveAdblock(on ? { enabled: true, excluded: others } : { excluded: [...others, host] });
+  await saveAdblock(
+    scope === 'all' ? { enabled: on } : { excluded: on ? others : [...others, host] },
+  );
   // The rules and scripts have to be in place before the page asks for anything.
   await Promise.all([syncAdblock(), syncRegistration()]);
   await chrome.tabs.reload(tabId, { bypassCache: true });

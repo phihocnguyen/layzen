@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { RULESETS, setSiteRemoval, syncAdblock } from '../src/background/adblock';
+import { RULESETS, setRemoval, syncAdblock } from '../src/background/adblock';
 import manifest from '../public/manifest.json';
 import { getAdblock, isExcluded, saveAdblock } from '../src/storage/adblock';
 import { stubStorage } from './fakeStorage';
@@ -46,12 +46,12 @@ describe('syncAdblock', () => {
       declarativeNetRequest: { updateDynamicRules, updateEnabledRulesets: () => Promise.resolve() },
     });
 
-    await setSiteRemoval({ tabId: 3, hostname: 'a.test', on: false });
+    await setRemoval({ tabId: 3, hostname: 'a.test', scope: 'site', on: false });
     expect(calls).toEqual(['rules', 'reload']);
     expect(reload).toHaveBeenCalledWith(3, { bypassCache: true });
     expect(isExcluded(await getAdblock(), 'www.a.test')).toBe(true);
 
-    await setSiteRemoval({ tabId: 3, hostname: 'www.a.test', on: true });
+    await setRemoval({ tabId: 3, hostname: 'www.a.test', scope: 'site', on: true });
     await expect(getAdblock()).resolves.toEqual({ enabled: true, excluded: [] });
   });
 

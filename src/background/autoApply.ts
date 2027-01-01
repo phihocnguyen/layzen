@@ -76,7 +76,8 @@ async function register(): Promise<void> {
   await registerOn(GUARD_ID, guard, { js: ['guard.js'], world: 'MAIN' });
   const hide = (await getAdblock()).enabled && (await isAllowed(ALL_SITES)) ? [ALL_SITES] : [];
   const added = await registerOn(HIDE_ID, hide, { js: ['hide.js'], allFrames: true });
-  if (added) await hideInOpenTabs();
+  // Not waited for: one tab that never answers would hold up everything after this.
+  if (added) void hideInOpenTabs().catch(() => undefined);
 }
 
 let queue = Promise.resolve();

@@ -62,9 +62,9 @@ try {
   assert.equal(await loads('/ad-server.js'), true);
   await shown(2);
   // The page is already open when the switch goes on.
-  // The switch in the real popup reloads the page and closes the popup.
+  // Each switch in the real popup reloads the page and closes the popup.
   await test.extension.close();
-  const flip = async () => {
+  const flip = async (name) => {
     await page.bringToFront();
     await (await test.browser.extensions()).get(test.id).triggerAction(page);
     const opened = await (
@@ -72,10 +72,10 @@ try {
     ).asPage();
     const reloaded = page.waitForNavigation();
     const closed = new Promise((done) => opened.once('close', done));
-    await (await opened.waitForSelector('aria/Remove banners')).click();
+    await (await opened.waitForSelector(`aria/${name}`)).click();
     await Promise.all([reloaded, closed]);
   };
-  await flip();
+  await flip('Remove banners');
   await shown(0);
   // A banner that arrives later is hidden too.
   assert.equal(
@@ -97,11 +97,11 @@ try {
   assert.equal(await loads('/app.js'), true);
 
   // Off for this site only: removal itself stays on.
-  await flip();
+  await flip('On this site');
   await shown(2);
   assert.equal(await loads('/ad-server.js'), true);
   await enabled(2);
-  await flip();
+  await flip('On this site');
   await shown(0);
   assert.equal(await loads('/ad-server.js'), false);
   await test.worker.evaluate(() => chrome.storage.local.set({ adblock: { enabled: false } }));

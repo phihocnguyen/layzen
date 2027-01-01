@@ -22,8 +22,8 @@ createRoot(container).render(
       videoControls={videoControls}
       siteAccess={siteAccess}
       allSites={allSitesAccess}
-      setRemoval={(tabId, hostname, on) =>
-        sendToBackground('adblock/set', { tabId, hostname, on })
+      setRemoval={(tabId, hostname, scope, on) =>
+        sendToBackground('adblock/set', { tabId, hostname, scope, on })
       }
       removeBanners={removeBanners}
       setCinema={setCinema}
