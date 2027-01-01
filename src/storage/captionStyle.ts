@@ -1,4 +1,4 @@
-// How captions look. Chosen on the Cinema Mode bar and used wherever captions show.
+// How captions look. Used wherever captions show.
 export const CAPTION_STYLE_KEY = 'captionStyle';
 
 export const LOOKS = ['box', 'outline', 'shadow', 'bold'] as const;

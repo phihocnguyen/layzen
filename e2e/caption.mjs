@@ -61,6 +61,16 @@ try {
   });
   assert.ok(playing, 'The video stopped playing.');
 
+  // Outside Cinema Mode the settings open from the video.
+  await (await page.waitForSelector('aria/Subtitle settings')).click();
+  await (await page.waitForSelector('aria/Largest')).click();
+  await page.waitForFunction(() => {
+    const host = document.querySelector('layzen-captions');
+    return parseFloat(host?.style.getPropertyValue('--size') ?? '0') > 25;
+  });
+  if (screenshot) await page.screenshot({ path: screenshot.replace('.png', '-normal.png') });
+  await (await page.waitForSelector('aria/Close subtitle settings')).click();
+
   // Cinema Mode lifts the player above the page; the captions have to stay above it.
   await test.worker.evaluate(async () => {
     const [tab] = await chrome.tabs.query({ active: true });

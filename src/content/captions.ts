@@ -1,5 +1,6 @@
 // Injected into the captioned tab: shows what the background sends.
 import { createCaptions, type Captions } from '../caption/overlay';
+import { showSettingsButton } from '../caption/settingsButton';
 import { createListener } from '../shared/messaging';
 import {
   CAPTION_STYLE_KEY,
@@ -23,7 +24,7 @@ try {
 let captions: Captions | null = null;
 const video = async () => (await findPlayer())?.element ?? null;
 
-// The look chosen on the Cinema Mode bar, followed while it changes.
+// The look chosen in the subtitle settings, followed while it changes.
 let style = DEFAULT_STYLE;
 function restyle(next: typeof style): void {
   style = next;
@@ -36,7 +37,12 @@ const onStored = (changes: Record<string, chrome.storage.StorageChange>, area: s
 };
 chrome.storage.onChanged.addListener(onStored);
 
+// This script is put into the page when captions start there.
+let removeButton: (() => void) | null = showSettingsButton(video);
+
 function remove(): null {
+  removeButton?.();
+  removeButton = null;
   captions?.dispose();
   captions = null;
   return null;

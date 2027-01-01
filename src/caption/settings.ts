@@ -1,4 +1,4 @@
-// The subtitle settings opened from the Cinema Mode bar.
+// The subtitle settings, opened from the Cinema Mode bar or from the video.
 import {
   DEFAULT_STYLE,
   getCaptionStyle,

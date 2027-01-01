@@ -1,4 +1,4 @@
-import { createCaptionSettings, SETTINGS_STYLE } from './captionSettings';
+import { createCaptionSettings, SETTINGS_STYLE } from '../caption/settings';
 import { createSeek } from './seek';
 
 // The bar shown during Cinema Mode. Plain DOM, so it adds little to the content script.

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { createCaptionSettings } from '../src/cinema/captionSettings';
+import { createCaptionSettings } from '../src/caption/settings';
 import { DEFAULT_STYLE, getCaptionStyle, readCaptionStyle } from '../src/storage/captionStyle';
 import { stubStorage } from './fakeStorage';
 
