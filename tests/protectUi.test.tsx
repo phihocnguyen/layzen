@@ -20,7 +20,12 @@ describe('ProtectSite', () => {
       allow: vi.fn(() => Promise.resolve(false)),
       revoke: () => Promise.resolve(true),
     };
-    render(<ProtectSite hostname="a.test" access={access} />);
+    render(<ProtectSite
+        hostname="a.test"
+        access={access}
+        removeBanners={() => Promise.resolve()}
+        onPageChanged={() => undefined}
+      />);
 
     fireEvent.click(await screen.findByRole('checkbox'));
 

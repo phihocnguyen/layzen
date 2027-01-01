@@ -7,6 +7,7 @@ import { forgetManualPick, startManualPick, stopVideo, videoState } from './vide
 import { enterCinema, exitCinema, isCinemaActive } from './cinema';
 import { persistLayout } from './persistLayout';
 import { watchProtection } from './protect';
+import { startBannerRemoval, stopBannerRemoval } from './zap';
 
 declare global {
   var layzenDispose: (() => void) | undefined;
@@ -46,6 +47,13 @@ async function setCinema(active: boolean): Promise<PageState> {
 }
 
 const listeners = [
+  createListener('zap/start', async () => {
+    editor.close();
+    stopVideo();
+    await sync(true);
+    startBannerRemoval(session);
+    return null;
+  }),
   createListener('content/ping', async () => {
     await sync();
     return pageState();
@@ -97,6 +105,7 @@ globalThis.layzenDispose = () => {
   layout?.stop();
   editor.dispose();
   stopVideo();
+  stopBannerRemoval();
   exitCinema();
   listeners.forEach((listener) => {
     chrome.runtime.onMessage.removeListener(listener);

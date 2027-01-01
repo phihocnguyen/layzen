@@ -24,3 +24,7 @@ export function setEditing(tabId: number, active: boolean): Promise<Result<PageS
 export function setCinema(tabId: number, active: boolean): Promise<Result<PageState>> {
   return sendToTab(tabId, 'cinema/set', { active });
 }
+
+export function removeBanners(tabId: number): Promise<Result<null>> {
+  return sendToTab(tabId, 'zap/start', null);
+}

@@ -1,12 +1,19 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { getProtection, saveProtection } from '../storage/protection';
-import { CARD } from '../ui/styles';
+import { CARD, SECONDARY } from '../ui/styles';
 import { useStored } from '../ui/useStored';
 import type { SiteAccess } from './autoApplyAccess';
 
-/** Turns pop-up and click-trap protection on for this site. */
-export function ProtectSite({ hostname, access }: { hostname: string; access: SiteAccess }) {
+interface ProtectSiteProps {
+  hostname: string;
+  access: SiteAccess;
+  removeBanners: () => Promise<unknown>;
+  onPageChanged: () => void;
+}
+
+/** Banner removal, and pop-up and click-trap protection, for this site. */
+export function ProtectSite({ hostname, access, removeBanners, onPageChanged }: ProtectSiteProps) {
   const protection = useStored(useCallback(() => getProtection(hostname), [hostname]));
   const [allowed, setAllowed] = useState<boolean | null>(null);
 
@@ -28,8 +35,18 @@ export function ProtectSite({ hostname, access }: { hostname: string; access: Si
     }
   }
 
+  function remove(): void {
+    // Started first, and access asked for in the same click, so the removal can be kept.
+    const started = removeBanners();
+    const granted = access.allow(hostname).catch(() => false);
+    void Promise.all([started, granted]).then(onPageChanged);
+  }
+
   return (
     <div className={CARD}>
+      <button type="button" className={`${SECONDARY} mb-3 w-full py-2`} onClick={remove}>
+        Remove a banner
+      </button>
       <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-300">
         <input
           type="checkbox"

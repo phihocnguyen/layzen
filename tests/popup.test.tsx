@@ -16,6 +16,7 @@ function renderPopup(overrides: Partial<Parameters<typeof Popup>[0]> = {}) {
     onPageChanged: vi.fn(),
     setCinema: vi.fn(() => Promise.resolve({ ok: true as const, data: page })),
     onOpenDashboard: vi.fn(),
+    removeBanners: vi.fn(() => Promise.resolve(null)),
     videoControls: () => ({
       detect: () => Promise.resolve({ found: true, label: 'video#main', manual: false }),
       forget: () => Promise.resolve(null),
@@ -100,6 +101,17 @@ describe('Popup', () => {
     renderPopup({ setCinema: () => Promise.resolve({ ok: false, error: 'No video.' }) });
     (await screen.findByRole('button', { name: 'Cinema Mode' })).click();
     expect(await screen.findByText('No video.')).toBeDefined();
+  });
+
+  it('starts removing banners and gets out of the way', async () => {
+    const props = renderPopup();
+
+    (await screen.findByRole('button', { name: 'Remove a banner' })).click();
+
+    expect(props.removeBanners).toHaveBeenCalledWith(4);
+    await vi.waitFor(() => {
+      expect(props.onPageChanged).toHaveBeenCalledOnce();
+    });
   });
 
   it('opens the dashboard', () => {

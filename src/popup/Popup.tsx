@@ -19,6 +19,7 @@ interface PopupProps {
   onOpenDashboard: () => void;
   siteAccess: SiteAccess;
   videoControls: (tabId: number) => VideoControls;
+  removeBanners: (tabId: number) => Promise<unknown>;
 }
 
 // The two main actions sit side by side.
@@ -100,7 +101,12 @@ export function Popup(props: PopupProps) {
         <AutoApply hostname={connection.data.hostname} access={props.siteAccess} />
       )}
       {connection?.ok && connection.data.hostname && (
-        <ProtectSite hostname={connection.data.hostname} access={props.siteAccess} />
+        <ProtectSite
+          hostname={connection.data.hostname}
+          access={props.siteAccess}
+          removeBanners={() => props.removeBanners(connection.data.tabId)}
+          onPageChanged={onPageChanged}
+        />
       )}
       <button type="button" onClick={onOpenDashboard} className={`${SECONDARY} py-2`}>
         Open dashboard

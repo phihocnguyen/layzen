@@ -39,6 +39,8 @@ export interface Protocol {
   'cinema/set': { request: { active: boolean }; response: PageState };
   /** Background to content script: the keyboard shortcut was used. */
   'cinema/toggle': { request: null; response: PageState };
+  /** Popup to content script: let the user click banners away. */
+  'zap/start': { request: null; response: null };
   /** Content script to background: load the pop-up guard into this page. */
   'protect/guard': { request: null; response: null };
 }
@@ -82,6 +84,7 @@ const validators: Validators = {
   'video/pick': (payload): payload is null => payload === null,
   'video/forget': (payload): payload is null => payload === null,
   'protect/guard': (payload): payload is null => payload === null,
+  'zap/start': (payload): payload is null => payload === null,
 };
 
 function isMessage<T extends MessageType>(value: unknown, type: T): value is Message<T> {
