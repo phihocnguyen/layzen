@@ -6,7 +6,11 @@ import { start, until } from './harness.mjs';
 const pages = {
   '/': `<!doctype html><title>Ads</title>
     <div class="adsbygoogle-wrapper" style="height:90px">advert</div><p id="text">article</p>
-    <iframe src="/frame" title="frame"></iframe>`,
+    <iframe src="/frame" title="frame"></iframe>
+    <div id="floating" class="any-name" style="position:fixed;left:0;bottom:0">
+      <a href="https://bet.example/"><img alt="" width="300" height="60"
+        src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=="></a>
+    </div>`,
   '/frame': '<!doctype html><div class="adsbygoogle-wrapper">advert</div>',
   '/ad-server.js': '',
   '/app.js': '',
@@ -79,8 +83,15 @@ try {
     await opened.close();
     await page.bringToFront();
   };
+  const floating = (display) =>
+    until(
+      page,
+      (wanted) => getComputedStyle(document.getElementById('floating')).display === wanted,
+      display,
+    );
   await flip('Remove banners');
   await shown(0);
+  await floating('none');
   // A banner that arrives later is hidden too.
   assert.equal(
     await page.evaluate(() => {
@@ -103,6 +114,7 @@ try {
   // Off for this site only: removal itself stays on.
   await flip('On this site');
   await shown(2);
+  await floating('block');
   assert.equal(await loads('/ad-server.js'), true);
   await enabled(2);
   await flip('On this site');
