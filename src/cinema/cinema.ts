@@ -69,14 +69,14 @@ function styles(ratio: number, hasSide: boolean): string {
   const side = `[${SIDE_ATTRIBUTE}]:not(#layzen-none)`;
   const panel = [
     'position: fixed',
-    `inset: 4vh ${SIDE_MARGIN} 4vh auto`,
+    `inset: 4vh ${SIDE_MARGIN} ${BAR_SPACE} auto`,
     'margin: 0',
     'padding: 0',
     'border: 0',
     'display: flex',
     'flex-direction: column',
     `width: ${SIDE_WIDTH}`,
-    'height: 92vh',
+    `height: calc(96vh - ${BAR_SPACE})`,
     'min-height: 0',
     'max-width: none',
     'max-height: none',

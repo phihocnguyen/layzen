@@ -74,6 +74,9 @@ try {
   const [video, chat] = await boxes();
   assert.ok(video.width > 500 && video.right <= chat.left, JSON.stringify({ video, chat }));
   assert.equal(chat.right, 1000 - 16);
+  const chatBottom = await page.$eval('ytd-live-chat-frame', (node) => node.getBoundingClientRect().bottom);
+  const exit = await (await page.waitForSelector('aria/Exit Cinema Mode')).boundingBox();
+  assert.ok(chatBottom <= exit.y, 'The controls bar covers the chat');
   const bar = await (await page.waitForSelector('aria/Exit Cinema Mode')).boundingBox();
   const bottom = await page.$eval('#main', (element) => element.getBoundingClientRect().bottom);
   assert.ok(bar.y - bottom > 12, `Controls are ${bar.y - bottom}px below the player`);
