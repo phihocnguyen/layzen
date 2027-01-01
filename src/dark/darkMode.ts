@@ -28,6 +28,7 @@ export function createDarkMode(page: Document = document, framed = false): DarkM
   let enabled = false;
   let sheet: HTMLStyleElement | null = null;
   let observer: MutationObserver | null = null;
+  let waiting: MutationObserver | null = null;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let painter: OffscreenCanvasRenderingContext2D | null = null;
   const rules = new Map<string, number>();
@@ -199,6 +200,12 @@ export function createDarkMode(page: Document = document, framed = false): DarkM
       elements.add(element);
       if (deep) element.querySelectorAll('*').forEach((child) => elements.add(child));
     }
+    // What the body paints decides whether the canvas behind it needs painting.
+    if (elements.has(page.body)) {
+      const ordered = [page.documentElement, ...elements];
+      elements.clear();
+      ordered.forEach((element) => elements.add(element));
+    }
     changed.clear();
     [...frames.keys()].filter((frame) => !frame.isConnected).forEach(release);
     if (elements.size > 0) repaint([...elements]);
@@ -229,6 +236,8 @@ export function createDarkMode(page: Document = document, framed = false): DarkM
     [...frames.keys()].forEach(release);
     observer?.disconnect();
     observer = null;
+    waiting?.disconnect();
+    waiting = null;
     clearTimeout(timer);
     timer = undefined;
     changed.clear();
@@ -243,10 +252,26 @@ export function createDarkMode(page: Document = document, framed = false): DarkM
     });
   }
 
+  /** Keeps a loading page dark until there is something to color. */
+  function veil(): void {
+    const style = page.createElement('style');
+    style.setAttribute(SHEET, '');
+    style.textContent = 'html { background-color: #141414 !important; }';
+    page.documentElement.append(style);
+    waiting = new MutationObserver(() => {
+      if (page.body as HTMLElement | null) restart();
+    });
+    waiting.observe(page.documentElement, { childList: true });
+  }
+
   function restart(): void {
     remove();
+    if (!enabled) return;
     // Before the body exists there is nothing to judge.
-    if (!enabled || !(page.body as HTMLElement | null)) return;
+    if (!(page.body as HTMLElement | null)) {
+      if (!framed && page.readyState === 'loading') veil();
+      return;
+    }
     sheet = page.createElement('style');
     sheet.setAttribute(SHEET, '');
     page.documentElement.append(sheet);
@@ -259,6 +284,21 @@ export function createDarkMode(page: Document = document, framed = false): DarkM
       attributeFilter: ['class', 'style', 'dark', 'data-theme', 'data-color-mode'],
     });
   }
+
+  /** A stylesheet or the system theme can change colors without touching any element. */
+  function recolor(): void {
+    if (!sheet) return;
+    changed.set(page.documentElement, true);
+    timer ??= setTimeout(flush, DELAY);
+  }
+
+  const onResource = (event: Event) => {
+    if ((event.target as Element | null)?.localName === 'link') recolor();
+  };
+  const scheme = view && 'matchMedia' in view ? view.matchMedia('(prefers-color-scheme: dark)') : null;
+  // Load events do not bubble, so they are caught on the way down.
+  page.addEventListener('load', onResource, true);
+  scheme?.addEventListener('change', recolor);
 
   // Stylesheets may still be arriving when the page is first colored.
   page.addEventListener('DOMContentLoaded', restart);
@@ -274,6 +314,8 @@ export function createDarkMode(page: Document = document, framed = false): DarkM
       enabled = false;
       page.removeEventListener('DOMContentLoaded', restart);
       view?.removeEventListener('load', restart);
+      page.removeEventListener('load', onResource, true);
+      scheme?.removeEventListener('change', recolor);
       remove();
     },
   };

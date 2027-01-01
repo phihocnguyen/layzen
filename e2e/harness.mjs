@@ -29,6 +29,8 @@ export async function start(pages) {
   const server = createServer((request, response) => {
     response.setHeader('content-type', 'text/html; charset=utf-8');
     const body = pages[new URL(request.url, 'http://x').pathname];
+    // A page given as a function answers for itself, for example slowly.
+    if (typeof body === 'function') return body(response);
     response.statusCode = body === undefined ? 404 : 200;
     response.end(body ?? '');
   });

@@ -37,6 +37,8 @@ npm run package          # build release/layzen-<version>.zip for the store
 - Chrome does not let extensions run on its own pages or the Web Store.
 - Videos and banners inside another site's frame cannot be reached; only the
   whole frame can.
+- Dark mode leaves gradients, background pictures, shadow DOM content and
+  frames from other sites as they are.
 - Pop-up protection deters ordinary scripts; it is not a security boundary.
 
 See [docs/ROADMAP.md](docs/ROADMAP.md), [docs/PRIVACY.md](docs/PRIVACY.md) and

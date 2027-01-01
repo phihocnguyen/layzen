@@ -14,13 +14,15 @@ Everything below is kept in your browser's local extension storage
 | Hostnames of sites you changed, and your changes (CSS selectors and styles) | To apply your layout again |
 | The video player you picked for a site | To find it again |
 | Sites with protection turned on, and destinations you allowed | To protect those sites |
+| Sites with dark mode turned on | To darken them again |
 | Layout templates, if you created or imported any | To apply them again |
 
-Layzen reads page content only to do what you ask, such as finding a video or
-the banner you clicked. It does not record the pages you visit, and it does not
+Layzen reads page content only to do what you ask, such as finding a video, the
+banner you clicked, or the colors to change for dark mode. It does not record the pages you visit, and it does not
 store page content.
 
 ## Removing your data
 
-Delete single sites in the Layzen dashboard, or remove the extension from
+Delete single sites in the Layzen dashboard, turn dark mode off for a site in
+the popup, or remove the extension from
 Chrome, which erases everything it stored.

@@ -13,6 +13,7 @@ Make websites comfortable to use.
 
 • Edit any page: click an element to hide, move, resize or recolor it. Your layout is saved for that site.
 • Remove a banner: click it and it is gone, even when it covers a video.
+• Dark mode: darkens light pages on the sites you choose, leaving pictures, video and dark areas as they are.
 • Cinema Mode: the video fills the window on a black backdrop, with seeking and live chat beside it. Alt+Shift+C.
 • Protection: block invisible click traps, pop-ups and redirects on the sites you choose.
 

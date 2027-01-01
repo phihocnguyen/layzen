@@ -17,6 +17,24 @@ const content = `<style>.card{background:#fff;color:#000;transition:background-c
   <iframe src="/chat" style="position:absolute;left:0;top:150px;width:200px;height:100px;border:0"></iframe>
   <div id="card" class="card" style="position:absolute;left:600px;top:0;width:100px;height:100px">text</div>`;
 const test = await start({
+  '/slow': '<!doctype html><title>Slow</title><script src="/wait.js"></script><body style="margin:0;background:#fff">text',
+  '/wait.js': (response) => {
+    setTimeout(() => {
+      response.setHeader('content-type', 'text/javascript');
+      response.end('');
+    }, 2000);
+  },
+  '/theme': `<!doctype html><title>Theme</title><link id="sheet" rel="stylesheet" href="/light.css">
+    <style>html[data-theme="night"] #panel { background: #000 }</style><body><div id="panel">text</div>
+    <video style="display:block;width:400px;height:225px;background:rgb(200,30,30)"></video>`,
+  '/light.css': (response) => {
+    response.setHeader('content-type', 'text/css');
+    response.end('#panel { background: #fff; width: 100px; height: 100px }');
+  },
+  '/black.css': (response) => {
+    response.setHeader('content-type', 'text/css');
+    response.end('#panel { background: #000; width: 100px; height: 100px }');
+  },
   '/chat': '<!doctype html><body style="margin:0;background:#fff"><p style="color:#000">chat</p>',
   '/plain': `<!doctype html><title>Plain</title><body>${content}`,
   '/dark': `<!doctype html><title>Dark</title><body style="margin:0;background:#111;color:#eee">text`,
@@ -112,6 +130,36 @@ try {
   });
   await page.reload();
   await toned();
+
+  // Dark while the page is still loading, before it has a body.
+  const loading = page.goto(`${test.url}/slow`);
+  await until(page, () => document.title === 'Slow');
+  await until(page, () => getComputedStyle(document.documentElement).backgroundColor === 'rgb(20, 20, 20)');
+  assert.equal(await page.evaluate(() => document.body), null);
+  await loading;
+  await toned();
+
+  // The page's own theme switch, then a replaced stylesheet.
+  await page.goto(`${test.url}/theme`);
+  const panel = (expected) =>
+    until(page, (value) => getComputedStyle(document.getElementById('panel')).backgroundColor === value, expected);
+  await panel('rgb(20, 20, 20)');
+  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'night'));
+  await panel('rgb(0, 0, 0)');
+  await page.evaluate(() => document.documentElement.removeAttribute('data-theme'));
+  await panel('rgb(20, 20, 20)');
+  await page.evaluate(() => (document.getElementById('sheet').href = '/black.css'));
+  await panel('rgb(0, 0, 0)');
+
+  // Layzen's own interface and the video keep their colors.
+  await test.send(page, 'editor/set', { active: true });
+  await until(page, () => document.querySelector('layzen-root'));
+  assert.equal(await page.$eval('layzen-root', (node) => node.hasAttribute('data-layzen-tone')), false);
+  await test.send(page, 'editor/set', { active: false });
+  await test.send(page, 'cinema/set', { active: true });
+  await until(page, () => document.querySelector('layzen-cinema-controls'));
+  assert.equal(await page.$eval('video', (node) => node.hasAttribute('data-layzen-tone')), false);
+  await test.send(page, 'cinema/set', { active: false });
 
   await page.goto(`${test.url}/dark`);
   await until(page, () => document.querySelector('style[data-layzen-dark]'));

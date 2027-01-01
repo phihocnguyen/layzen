@@ -50,5 +50,5 @@ CLAUDE.md names the eight phases but no tasks. This breakdown is a proposal; edi
 
 ## Phase 8: Dark Mode
 - [x] 8.1 Dark engine and per-site switch
-- [ ] 8.2 All websites, with per-site exclusions
-- [ ] 8.3 Compatibility and polish
+- [ ] 8.2 All websites, with per-site exclusions (skipped: dark mode stays per site)
+- [x] 8.3 Compatibility and polish
