@@ -10,14 +10,14 @@ interface RemoveBannersProps {
   hostname: string;
   access: AllSitesAccess;
   /** Saves a switch and reloads the page. */
-  apply: (scope: 'all' | 'site', on: boolean) => Promise<unknown>;
-  onPageChanged: () => void;
+  apply: (scope: 'all' | 'site', on: boolean) => Promise<{ ok: boolean }>;
 }
 
 /** Banner removal on every website, with a switch to leave this site alone. */
-export function RemoveBanners({ hostname, access, apply, onPageChanged }: RemoveBannersProps) {
+export function RemoveBanners({ hostname, access, apply }: RemoveBannersProps) {
   const adblock = useStored(getAdblock);
   const [allowed, setAllowed] = useState<boolean | null>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     access.has().then(setAllowed, () => {
@@ -41,12 +41,13 @@ export function RemoveBanners({ hostname, access, apply, onPageChanged }: Remove
   }
 
   function toggle(scope: 'all' | 'site', next: boolean): void {
-    // Both are started in the same click. Closing the popup would dismiss the prompt.
-    const applied = apply(scope, next);
-    const granted = next ? request() : Promise.resolve(true);
-    void Promise.all([applied, granted]).then(([, allGranted]) => {
-      if (allGranted) onPageChanged();
+    // The popup stays open, so the switch is seen to move and any prompt survives.
+    setFailed(false);
+    void apply(scope, next).then(({ ok }) => {
+      setFailed(!ok);
     });
+    // Asked for in the same click, or Chrome will not ask.
+    if (next) void request();
   }
 
   return (
@@ -70,6 +71,11 @@ export function RemoveBanners({ hostname, access, apply, onPageChanged }: Remove
             }}
           />
         </label>
+      )}
+      {failed && (
+        <p role="alert" className="mt-2 text-xs text-amber-400">
+          That did not work. Reload Layzen on the chrome://extensions page, then try again.
+        </p>
       )}
       {on && allowed !== false && (
         <p className="mt-2 text-xs text-emerald-300">Banners are removed.</p>

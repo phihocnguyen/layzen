@@ -62,7 +62,7 @@ try {
   assert.equal(await loads('/ad-server.js'), true);
   await shown(2);
   // The page is already open when the switch goes on.
-  // Each switch in the real popup reloads the page and closes the popup.
+  // Each switch in the real popup moves, and reloads the page behind it.
   await test.extension.close();
   const flip = async (name) => {
     await page.bringToFront();
@@ -71,9 +71,13 @@ try {
       await test.browser.waitForTarget((target) => target.url().endsWith('/popup.html'))
     ).asPage();
     const reloaded = page.waitForNavigation();
-    const closed = new Promise((done) => opened.once('close', done));
-    await (await opened.waitForSelector(`aria/${name}`)).click();
-    await Promise.all([reloaded, closed]);
+    const control = await opened.waitForSelector(`aria/${name}`);
+    const before = await control.evaluate((input) => input.checked);
+    await control.click();
+    await reloaded;
+    await until(opened, (input, was) => input.checked !== was, control, before);
+    await opened.close();
+    await page.bringToFront();
   };
   await flip('Remove banners');
   await shown(0);

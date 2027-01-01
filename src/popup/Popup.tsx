@@ -25,7 +25,7 @@ interface PopupProps {
     hostname: string,
     scope: 'all' | 'site',
     on: boolean,
-  ) => Promise<unknown>;
+  ) => Promise<{ ok: boolean }>;
   videoControls: (tabId: number) => VideoControls;
   removeBanners: (tabId: number) => Promise<unknown>;
 }
@@ -115,7 +115,6 @@ export function Popup(props: PopupProps) {
           apply={(scope, on) =>
             props.setRemoval(connection.data.tabId, connection.data.hostname, scope, on)
           }
-          onPageChanged={onPageChanged}
         />
       )}
       {connection?.ok && connection.data.hostname && (

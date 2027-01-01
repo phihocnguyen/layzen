@@ -22,7 +22,7 @@ function renderPopup(overrides: Partial<Parameters<typeof Popup>[0]> = {}) {
       forget: () => Promise.resolve(null),
       pick: () => undefined,
     }),
-    setRemoval: vi.fn(() => Promise.resolve(null)),
+    setRemoval: vi.fn(() => Promise.resolve({ ok: true })),
     allSites: { has: () => Promise.resolve(true), request: vi.fn(() => Promise.resolve(true)) },
     siteAccess: {
       isAllowed: () => new Promise<boolean>(() => undefined),
@@ -115,16 +115,14 @@ describe('Popup', () => {
     });
   });
 
-  it('turns removal on and gets out of the way', async () => {
+  it('turns removal on and stays open', async () => {
     const props = renderPopup();
 
     (await screen.findByRole('switch', { name: 'Remove banners' })).click();
 
     expect(props.allSites.request).toHaveBeenCalledOnce();
     expect(props.setRemoval).toHaveBeenCalledWith(4, 'example.com', 'all', true);
-    await vi.waitFor(() => {
-      expect(props.onPageChanged).toHaveBeenCalledOnce();
-    });
+    expect(props.onPageChanged).not.toHaveBeenCalled();
   });
 
   it('leaves one site alone with its own switch', async () => {
@@ -135,6 +133,14 @@ describe('Popup', () => {
 
     expect(props.setRemoval).toHaveBeenCalledWith(4, 'example.com', 'site', false);
     expect(props.allSites.request).not.toHaveBeenCalled();
+  });
+
+  it('says when a switch could not be saved', async () => {
+    renderPopup({ setRemoval: () => Promise.resolve({ ok: false }) });
+
+    (await screen.findByRole('switch', { name: 'Remove banners' })).click();
+
+    expect((await screen.findByRole('alert')).textContent).toContain('Reload Layzen');
   });
 
   it('opens the dashboard', () => {
