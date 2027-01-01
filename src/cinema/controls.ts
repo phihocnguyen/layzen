@@ -19,8 +19,8 @@ const STYLE = `
   button { cursor: pointer; border: 0; border-radius: 999px; padding: 6px 16px; min-width: 68px;
     background: rgb(255 255 255 / 10%); color: inherit; font: inherit; }
   button:hover { background: rgb(255 255 255 / 20%); }
-  button:last-child { background: linear-gradient(135deg, #6366f1, #7c3aed); color: #fff; }
-  button:last-child:hover { filter: brightness(1.12); }
+  button:last-child { background: #4f46e5; color: #fff; }
+  button:last-child:hover { background: #6366f1; }
   button:focus-visible, input:focus-visible { outline: 2px solid #818cf8; outline-offset: 2px; }
   label { display: flex; align-items: center; gap: 10px; padding: 0 4px; }
   input { width: 100px; accent-color: #818cf8; cursor: pointer; }
