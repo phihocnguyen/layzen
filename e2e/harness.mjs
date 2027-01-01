@@ -90,4 +90,6 @@ export async function start(pages) {
 }
 
 /** Waits until the function returns a truthy value in the page. */
-export const until = (page, fn, ...args) => page.waitForFunction(fn, { timeout: 5000 }, ...args);
+export const until = (page, fn, ...args) => 
+  // Timed polling, because animation frames stop in background tabs.
+  page.waitForFunction(fn, { timeout: 5000, polling: 100 }, ...args);

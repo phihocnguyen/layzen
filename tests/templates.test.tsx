@@ -42,7 +42,7 @@ describe('templates', () => {
     await vi.waitFor(() => {
       expect(screen.queryByText('My layout')).toBeNull();
     });
-    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    expect(screen.queryAllByRole('button', { name: /^Delete/ })).toHaveLength(0);
   });
 
   it('applies the chosen template and reports the result', async () => {

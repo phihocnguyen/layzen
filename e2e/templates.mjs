@@ -1,4 +1,7 @@
 // A template applied from the popup's message changes the page and can be saved from a site.
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { start, until } from './harness.mjs';
 
 const test = await start({
@@ -27,6 +30,26 @@ try {
     rules: [{ selector: 'p, li', declarations: { 'font-size': '20px' } }],
   });
   await until(other, () => getComputedStyle(document.getElementById('text')).fontSize === '20px');
+  // A file exported from these templates can be imported again; a hostile one cannot.
+  const directory = mkdtempSync(join(tmpdir(), 'layzen-import-'));
+  const write = (name, value) => {
+    const path = join(directory, name);
+    writeFileSync(path, JSON.stringify(value));
+    return path;
+  };
+  const rule = { selector: 'p', declarations: { color: 'red' } };
+  const good = { format: 'layzen-templates', version: 1, templates: [{ name: 'Imported', rules: [rule] }] };
+  const bad = structuredClone(good);
+  bad.templates[0].rules[0].declarations.color = 'url(https://evil.test/x)';
+  await dashboard.bringToFront();
+  const input = await dashboard.waitForSelector('input[type=file]');
+  await input.uploadFile(write('bad.json', bad));
+  await until(dashboard, () => document.body.textContent.includes('Nothing was imported'));
+  await input.uploadFile(write('good.json', good));
+  await until(dashboard, () => document.body.textContent.includes('Imported 1 template.'));
+  await (await dashboard.waitForSelector('aria/Delete Imported')).dispose();
+  rmSync(directory, { recursive: true, force: true });
+
   console.log('Templates test passed: applied, saved from a site and listed.');
 } finally {
   await test.close();

@@ -1,5 +1,8 @@
+import { useState } from 'react';
+
+import { createTemplateFile, MAX_FILE_BYTES, readTemplateFile } from '../storage/templateFile';
 import type { Template } from '../shared/types';
-import { deleteTemplate, isBuiltIn, listTemplates } from '../storage/templates';
+import { deleteTemplate, isBuiltIn, listTemplates, saveTemplate } from '../storage/templates';
 import { useStored } from '../ui/useStored';
 import { BUTTON } from './styles';
 
@@ -31,8 +34,31 @@ function TemplateRow({ template }: { template: Template }) {
   );
 }
 
+function download(name: string, content: string): void {
+  const url = URL.createObjectURL(new Blob([content], { type: 'application/json' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+/** Saves every template in the file, or none of them. Returns what to tell the user. */
+async function importFile(file: File): Promise<string> {
+  try {
+    if (file.size > MAX_FILE_BYTES) throw new Error('The file is too large.');
+    const templates = readTemplateFile(await file.text());
+    await Promise.all(templates.map(saveTemplate));
+    return `Imported ${String(templates.length)} ${templates.length === 1 ? 'template' : 'templates'}.`;
+  } catch (error) {
+    return `Nothing was imported. ${error instanceof Error ? error.message : ''}`;
+  }
+}
+
 export function TemplatesSection() {
   const templates = useStored(listTemplates);
+  const [message, setMessage] = useState('');
+  const own = templates?.filter((template) => !isBuiltIn(template)) ?? [];
 
   return (
     <>
@@ -40,6 +66,40 @@ export function TemplatesSection() {
         Apply a template from the Layzen popup on any site. To make your own, choose Save as template
         next to a site.
       </p>
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          className={`${BUTTON} disabled:cursor-default disabled:opacity-40`}
+          disabled={own.length === 0}
+          onClick={() => {
+            download('layzen-templates.json', createTemplateFile(own));
+          }}
+        >
+          Export my templates
+        </button>
+        <label className="text-sm">
+          Import{' '}
+          <input
+            type="file"
+            accept=".json,application/json"
+            onChange={(event) => {
+              const input = event.target;
+              const file = input.files?.[0];
+              if (!file) return;
+              void importFile(file).then((result) => {
+                setMessage(result);
+                // Lets the same file be chosen again.
+                input.value = '';
+              });
+            }}
+          />
+        </label>
+      </div>
+      {message && (
+        <p role="status" className="mt-2 text-sm text-slate-300">
+          {message}
+        </p>
+      )}
       <ul className="mt-4 flex flex-col gap-2">
         {templates?.map((template) => <TemplateRow key={template.id} template={template} />)}
       </ul>

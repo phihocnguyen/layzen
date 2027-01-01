@@ -21,7 +21,7 @@ CLAUDE.md names the eight phases but no tasks. This breakdown is a proposal; edi
 - [x] 2.2 Apply profiles automatically, including dynamic pages (MutationObserver)
 - [x] 2.3 Profile management in the dashboard
 - [x] 2.4 Universal templates
-- [ ] 2.5 Validated template import and export
+- [x] 2.5 Validated template import and export
 
 ## Phase 3: Video Zone Detection
 - [ ] 3.1 Primary player detection
