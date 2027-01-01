@@ -33,8 +33,8 @@
 }
 
 .highlight.selected {
-  border: 2px solid #f59e0b;
-  background: rgb(245 158 11 / 12%);
+  border: 2px solid #be185d;
+  background: rgb(190 24 93 / 14%);
 }
 
 /* The toolbar and panel stay above the outlines. */
