@@ -39,7 +39,7 @@ export function AutoApply({ hostname, access }: AutoApplyProps) {
   }
 
   if (failed) {
-    return <p className="text-sm text-amber-700">Automatic layouts can’t be changed here.</p>;
+    return <p className="text-sm text-amber-400">Automatic layouts can’t be changed here.</p>;
   }
   if (allowed === null) return null;
 
@@ -47,7 +47,7 @@ export function AutoApply({ hostname, access }: AutoApplyProps) {
     <div className={CARD}>
       <h2 className={`${LABEL} mb-2`}>Automatic layout</h2>
       {allowed && (
-        <p className="mb-2 text-xs text-emerald-700">Saved layouts apply automatically here.</p>
+        <p className="mb-2 text-xs text-emerald-300">Saved layouts apply automatically here.</p>
       )}
       <button type="button" onClick={toggle} className={`${SECONDARY} w-full py-2`}>
         {allowed ? 'Stop applying automatically' : 'Apply automatically on this site'}

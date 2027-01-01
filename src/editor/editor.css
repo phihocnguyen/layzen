@@ -12,13 +12,13 @@
 /* Plain CSS: Tailwind's shadow utilities rely on @property, which shadow roots ignore. */
 .toolbar,
 .panel {
-  box-shadow: 0 12px 32px rgb(0 0 0 / 45%), 0 0 0 1px rgb(236 72 153 / 25%);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 45%), 0 0 0 1px rgb(59 130 246 / 25%);
 }
 
 /* Lets the panel scroll on short windows, and gives native inputs dark colors. */
 .panel {
   max-height: calc(100vh - 100px);
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 .highlight {
@@ -28,13 +28,13 @@
 }
 
 .highlight.hover {
-  border: 2px dashed #ec4899;
-  background: rgb(236 72 153 / 12%);
+  border: 2px dashed #60a5fa;
+  background: rgb(59 130 246 / 12%);
 }
 
 .highlight.selected {
-  border: 2px solid #be185d;
-  background: rgb(190 24 93 / 14%);
+  border: 2px solid #f59e0b;
+  background: rgb(245 158 11 / 12%);
 }
 
 /* The toolbar and panel stay above the outlines. */

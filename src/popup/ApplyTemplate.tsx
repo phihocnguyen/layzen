@@ -35,7 +35,7 @@ export function ApplyTemplate({ apply }: ApplyTemplateProps) {
             setChosen(event.target.value);
             setMessage('');
           }}
-          className="min-w-0 flex-1 cursor-pointer rounded-xl bg-pink-100 px-2 py-2 text-sm ring-1 ring-pink-200 ring-inset"
+          className="min-w-0 flex-1 cursor-pointer rounded-xl bg-slate-800 px-2 py-2 text-sm ring-1 ring-slate-700 ring-inset"
         >
           {templates.map((item) => (
             <option key={item.id} value={item.id}>
@@ -55,7 +55,7 @@ export function ApplyTemplate({ apply }: ApplyTemplateProps) {
           Apply
         </button>
       </div>
-      {message && <p className="mt-2 text-xs text-pink-900">{message}</p>}
+      {message && <p className="mt-2 text-xs text-slate-300">{message}</p>}
     </div>
   );
 }

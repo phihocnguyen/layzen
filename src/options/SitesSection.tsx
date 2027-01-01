@@ -16,7 +16,7 @@ function SiteRow({ profile }: { profile: SiteProfile }) {
     <li className={`${CARD} flex items-center justify-between gap-4 p-4`}>
       <div className="min-w-0">
         <p className="truncate font-medium">{hostname}</p>
-        <p className="text-xs text-pink-700">
+        <p className="text-xs text-slate-400">
           {rules.length} changed {rules.length === 1 ? 'element' : 'elements'} · updated{' '}
           {new Date(updatedAt).toLocaleDateString()}
         </p>
@@ -25,7 +25,7 @@ function SiteRow({ profile }: { profile: SiteProfile }) {
         <label className="flex items-center gap-2 text-sm">
           <input
             type="checkbox"
-            className="relative h-5 w-9 cursor-pointer appearance-none rounded-full bg-pink-300 transition before:absolute before:top-0.5 before:left-0.5 before:size-4 before:rounded-full before:bg-white before:transition checked:bg-pink-500 checked:before:translate-x-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-500"
+            className="relative h-5 w-9 cursor-pointer appearance-none rounded-full bg-slate-600 transition before:absolute before:top-0.5 before:left-0.5 before:size-4 before:rounded-full before:bg-white before:transition checked:bg-blue-500 checked:before:translate-x-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
             checked={enabled}
             onChange={(event) => {
               void saveProfile({ ...profile, enabled: event.target.checked });
@@ -51,10 +51,10 @@ function SiteRow({ profile }: { profile: SiteProfile }) {
 export function SitesSection() {
   const profiles = useStored(listProfiles);
 
-  if (!profiles) return <p className="mt-2 text-sm text-pink-900">Loading…</p>;
+  if (!profiles) return <p className="mt-2 text-sm text-slate-300">Loading…</p>;
   if (profiles.length === 0) {
     return (
-      <p className={`${CARD} mt-4 p-8 text-center text-sm text-pink-900`}>
+      <p className={`${CARD} mt-4 p-8 text-center text-sm text-slate-300`}>
         No saved sites yet. Open a website, click the Layzen icon and choose Start editing.
       </p>
     );

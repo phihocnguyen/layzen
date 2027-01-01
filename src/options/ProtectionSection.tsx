@@ -5,10 +5,10 @@ import { useStored } from '../ui/useStored';
 export function ProtectionSection() {
   const sites = useStored(listProtection);
 
-  if (!sites) return <p className="mt-2 text-sm text-pink-900">Loading…</p>;
+  if (!sites) return <p className="mt-2 text-sm text-slate-300">Loading…</p>;
   if (sites.length === 0) {
     return (
-      <p className={`${CARD} mt-4 p-8 text-center text-sm text-pink-900`}>
+      <p className={`${CARD} mt-4 p-8 text-center text-sm text-slate-300`}>
         No protected sites yet. Open a website, click the Layzen icon and tick Block pop-ups and
         click traps.
       </p>
@@ -22,7 +22,7 @@ export function ProtectionSection() {
             <label className="flex min-w-0 items-center gap-3 font-medium">
               <input
                 type="checkbox"
-                className="size-4 accent-pink-500"
+                className="size-4 accent-blue-500"
                 checked={enabled}
                 onChange={(event) => {
                   void saveProtection(hostname, { enabled: event.target.checked });
@@ -42,7 +42,7 @@ export function ProtectionSection() {
             </button>
           </div>
           {allowed.length > 0 && (
-            <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-pink-700">
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-400">
               Allowed to open:
               {allowed.map((host) => (
                 <button

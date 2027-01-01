@@ -2,7 +2,7 @@
 
 /* Keyboard users can see where they are, including on links and checkboxes. */
 :focus-visible {
-  outline: 2px solid #ec4899;
+  outline: 2px solid #60a5fa;
   outline-offset: 2px;
 }
 

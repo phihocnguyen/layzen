@@ -36,7 +36,7 @@ export function VideoStatus({ controls }: { controls: VideoControls }) {
   return (
     <div className={CARD}>
       <h2 className={LABEL}>Video</h2>
-      {video && <p className="mt-1 text-xs break-words text-pink-900">{describe(video)}</p>}
+      {video && <p className="mt-1 text-xs break-words text-slate-300">{describe(video)}</p>}
       {video?.manual ? (
         <button
           type="button"

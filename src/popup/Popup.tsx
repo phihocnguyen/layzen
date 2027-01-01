@@ -54,18 +54,18 @@ export function Popup(props: PopupProps) {
   }
 
   return (
-    <main className="flex w-80 flex-col gap-3 bg-pink-50 p-4 text-pink-950">
+    <main className="flex w-80 flex-col gap-3 bg-slate-950 p-4 text-slate-100">
       <header className="flex items-center gap-3">
         <Logo />
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline justify-between gap-2">
             <h1 className="text-base font-semibold tracking-tight">Layzen</h1>
-            <span className="text-[11px] text-pink-700">v{version}</span>
+            <span className="text-[11px] text-slate-400">v{version}</span>
           </div>
-          <p role="status" className="flex items-center gap-1.5 text-xs break-all text-pink-700">
+          <p role="status" className="flex items-center gap-1.5 text-xs break-all text-slate-400">
             <span
               aria-hidden="true"
-              className={`size-1.5 shrink-0 rounded-full ${connection?.ok ? 'bg-emerald-500' : 'bg-amber-700'}`}
+              className={`size-1.5 shrink-0 rounded-full ${connection?.ok ? 'bg-emerald-500' : 'bg-amber-400'}`}
             />
             {describe(connection)}
           </p>
@@ -92,7 +92,7 @@ export function Popup(props: PopupProps) {
         </div>
       )}
       {problem && (
-        <p role="alert" className="text-sm text-amber-700">
+        <p role="alert" className="text-sm text-amber-400">
           {problem}
         </p>
       )}

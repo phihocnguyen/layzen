@@ -14,8 +14,8 @@ interface PanelProps {
 
 const STEP = 10;
 const BUTTON =
-  'cursor-pointer rounded-md bg-pink-200 px-2 py-1 font-medium hover:bg-pink-500';
-const NUMBER = 'w-16 rounded-md border border-pink-200 bg-white px-2 py-1';
+  'cursor-pointer rounded-md bg-slate-700 px-2 py-1 font-medium hover:bg-blue-500';
+const NUMBER = 'w-16 rounded-md border border-slate-700 bg-slate-900 px-2 py-1';
 const ROW = 'flex items-center justify-between gap-2';
 const MOVES = [
   { label: 'Move left', symbol: '←', x: -STEP, y: 0 },
@@ -68,7 +68,7 @@ export function Panel({ element, declarations, onSet, onUnset, onReset }: PanelP
       </button>
 
       {initial.inline && (
-        <p className="text-pink-700">
+        <p className="text-slate-400">
           This element flows with text, so size and position changes may have no effect.
         </p>
       )}
