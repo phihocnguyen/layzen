@@ -20,19 +20,23 @@ afterEach(() => {
 });
 
 describe('syncRegistration', () => {
-  let registered: { matches: string[] }[];
+  type Script = { id: string; matches: string[] };
+  let registered: Script[];
+  const put = (scripts: Script[]) => {
+    registered = [
+      ...registered.filter((old) => !scripts.some((script) => script.id === old.id)),
+      ...scripts,
+    ];
+    return Promise.resolve();
+  };
   const scripting = {
-    getRegisteredContentScripts: vi.fn(() => Promise.resolve(registered)),
-    registerContentScripts: vi.fn((scripts: { matches: string[] }[]) => {
-      registered = scripts;
-      return Promise.resolve();
-    }),
-    updateContentScripts: vi.fn((scripts: { matches: string[] }[]) => {
-      registered = scripts;
-      return Promise.resolve();
-    }),
-    unregisterContentScripts: vi.fn(() => {
-      registered = [];
+    getRegisteredContentScripts: vi.fn(({ ids }: { ids: string[] }) =>
+      Promise.resolve(registered.filter((script) => ids.includes(script.id))),
+    ),
+    registerContentScripts: vi.fn(put),
+    updateContentScripts: vi.fn(put),
+    unregisterContentScripts: vi.fn(({ ids }: { ids: string[] }) => {
+      registered = registered.filter((script) => !ids.includes(script.id));
       return Promise.resolve();
     }),
   };
@@ -51,6 +55,18 @@ describe('syncRegistration', () => {
 
   beforeEach(() => {
     registered = [];
+  });
+
+  it('adds the guard for protected sites only', async () => {
+    const data = setup([profile('a.test')], ['*://a.test/*', '*://b.test/*']);
+    data.set('protect:b.test', { enabled: true });
+
+    await syncRegistration();
+
+    expect(registered).toMatchObject([
+      { id: 'layzen-layouts', matches: ['*://a.test/*', '*://b.test/*'] },
+      { id: 'layzen-guard', matches: ['*://b.test/*'], world: 'MAIN' },
+    ]);
   });
 
   it('registers only sites with an enabled layout and permission', async () => {

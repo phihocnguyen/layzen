@@ -35,7 +35,7 @@ CLAUDE.md names the eight phases but no tasks. This breakdown is a proposal; edi
 
 ## Phase 5: Anti-Clickbait & Safe Browsing
 - [x] 5.1 Deceptive overlay and click-hijack detection
-- [ ] 5.2 Popup and redirect protection
+- [x] 5.2 Popup and redirect protection
 - [ ] 5.3 Per-site controls and allowlist
 
 ## Phase 6: Polish & User Experience

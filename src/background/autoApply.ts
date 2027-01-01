@@ -4,6 +4,7 @@ import { listProtection } from '../storage/protection';
 import { listProfiles } from '../storage/profiles';
 
 const SCRIPT_ID = 'layzen-layouts';
+const GUARD_ID = 'layzen-guard';
 
 async function isAllowed(origin: string): Promise<boolean> {
   try {
@@ -14,33 +15,47 @@ async function isAllowed(origin: string): Promise<boolean> {
   }
 }
 
-/** Sites with something to do on load, and that the user has allowed Layzen to access. */
-async function automaticOrigins(): Promise<string[]> {
-  const layouts = (await listProfiles())
-    .filter((profile) => profile.enabled && profile.rules.length > 0)
-    .map((profile) => profile.hostname);
-  const guarded = (await listProtection()).filter((site) => site.enabled).map((site) => site.hostname);
-  const hostnames = new Set([...layouts, ...(await listAutoStartSites()), ...guarded]);
-  const origins = [...hostnames].map(originFor);
+async function allowedOrigins(hostnames: Iterable<string>): Promise<string[]> {
+  const origins = [...new Set(hostnames)].map(originFor);
   const allowed = await Promise.all(origins.map(isAllowed));
   return origins.filter((_origin, index) => allowed[index]);
 }
 
-async function register(): Promise<void> {
-  const matches = await automaticOrigins();
-  const existing = await chrome.scripting.getRegisteredContentScripts({ ids: [SCRIPT_ID] });
+/** Sites with something to do on load, and that the user has allowed Layzen to access. */
+async function automaticSites(): Promise<{ content: string[]; guard: string[] }> {
+  const layouts = (await listProfiles())
+    .filter((profile) => profile.enabled && profile.rules.length > 0)
+    .map((profile) => profile.hostname);
+  const guarded = (await listProtection()).filter((site) => site.enabled).map((site) => site.hostname);
+  return {
+    content: await allowedOrigins([...layouts, ...(await listAutoStartSites()), ...guarded]),
+    guard: await allowedOrigins(guarded),
+  };
+}
+
+/** Registers, updates or removes one script so that it runs on exactly `matches`. */
+async function registerOn(
+  id: string,
+  matches: string[],
+  script: { js: string[]; world?: 'MAIN' },
+): Promise<void> {
+  const existing = await chrome.scripting.getRegisteredContentScripts({ ids: [id] });
 
   if (matches.length === 0) {
-    if (existing.length > 0) {
-      await chrome.scripting.unregisterContentScripts({ ids: [SCRIPT_ID] });
-    }
+    if (existing.length > 0) await chrome.scripting.unregisterContentScripts({ ids: [id] });
     return;
   }
 
   // Runs before the page is drawn, so the original layout does not flash up first.
-  const script = { id: SCRIPT_ID, matches, js: ['content.js'], runAt: 'document_start' as const };
-  if (existing.length > 0) await chrome.scripting.updateContentScripts([script]);
-  else await chrome.scripting.registerContentScripts([script]);
+  const full = { id, matches, runAt: 'document_start' as const, ...script };
+  if (existing.length > 0) await chrome.scripting.updateContentScripts([full]);
+  else await chrome.scripting.registerContentScripts([full]);
+}
+
+async function register(): Promise<void> {
+  const { content, guard } = await automaticSites();
+  await registerOn(SCRIPT_ID, content, { js: ['content.js'] });
+  await registerOn(GUARD_ID, guard, { js: ['guard.js'], world: 'MAIN' });
 }
 
 let queue = Promise.resolve();

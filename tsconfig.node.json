@@ -4,5 +4,5 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["chrome", "node", "vite/client"]
   },
-  "include": ["e2e/styleEngine.entry.ts", "tests", "vite.config.ts", "vite.content.config.ts", "vitest.config.ts"]
+  "include": ["e2e/styleEngine.entry.ts", "tests", "vite.config.ts", "vite.content.config.ts", "vite.guard.config.ts", "vitest.config.ts"]
 }

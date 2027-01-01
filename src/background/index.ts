@@ -5,6 +5,7 @@ import { PROFILE_PREFIX } from '../storage/profiles';
 import { syncRegistration } from './autoApply';
 import { handleCommand } from './commands';
 import { connectPage } from './connectPage';
+import { injectGuard } from './injectGuard';
 import { handleInstalled } from './lifecycle';
 
 const sync = () => void syncRegistration();
@@ -13,6 +14,7 @@ const sync = () => void syncRegistration();
 chrome.runtime.onInstalled.addListener(handleInstalled);
 chrome.runtime.onStartup.addListener(sync);
 chrome.runtime.onMessage.addListener(createListener('page/connect', connectPage));
+chrome.runtime.onMessage.addListener(createListener('protect/guard', injectGuard));
 chrome.commands.onCommand.addListener((command, tab) => void handleCommand(command, tab));
 // The popup may close while Chrome asks for access, so the grant is handled here.
 chrome.permissions.onAdded.addListener(sync);

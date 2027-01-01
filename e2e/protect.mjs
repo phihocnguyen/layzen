@@ -3,6 +3,15 @@ import assert from 'node:assert/strict';
 import { start, until } from './harness.mjs';
 
 const test = await start({
+  '/pop': `<!doctype html><title>Pop</title><div id="log"></div>
+    <button id="popup">popup</button><button id="redirect">redirect</button>
+    <a id="link" href="/next">next page</a>
+    <script>
+      const other = 'http://localhost:' + location.port + '/next';
+      popup.onclick = () => { log.textContent = String(window.open(other)); };
+      redirect.onclick = () => { setTimeout(() => { location.href = other; }, 50); };
+    </script>`,
+  '/next': '<!doctype html><title>Next</title>',
   '/': `<!doctype html><title>Protect</title>
     <video style="width:600px;height:338px;background:#333"></video>
     <button id="real" onclick="this.textContent='pressed'">Real button</button>
@@ -35,6 +44,37 @@ try {
   await protect(false);
   await until(page, () => !document.querySelector('[data-layzen-blocked]'));
   assert.equal(await top(), 'trap');
+  // Pop-ups and redirects to other sites are stopped; the site's own links work.
+  await protect(true);
+  // Registration happens in the background, shortly after the setting is saved.
+  await test.worker.evaluate(async () => {
+    while ((await chrome.scripting.getRegisteredContentScripts()).length < 2) {
+      await new Promise((done) => setTimeout(done, 100));
+    }
+  });
+  await page.goto(`${test.url}/pop`);
+  await until(page, () => window.layzenGuard === true);
+  const tabs = async () => (await test.browser.pages()).length;
+  const open = await tabs();
+  await page.click('#popup');
+  await until(page, () => document.getElementById('log').textContent === 'null');
+  await until(page, () => document.querySelector('layzen-notice'));
+  await page.click('#redirect');
+  await new Promise((done) => setTimeout(done, 700));
+  assert.equal(page.url(), `${test.url}/pop`);
+  assert.equal(await tabs(), open);
+  await Promise.all([page.waitForNavigation(), page.click('#link')]);
+  assert.equal(page.url(), `${test.url}/next`);
+
+  // Registered for pages loaded later, and stands aside once turned off.
+  await page.goto(`${test.url}/pop`);
+  await until(page, () => window.layzenGuard === true);
+  await protect(false);
+  await until(page, () => document.documentElement.getAttribute('data-layzen-guard') === 'off');
+  await page.click('#popup');
+  await until(page, () => document.getElementById('log').textContent !== '');
+  assert.equal(await page.$eval('#log', (node) => node.textContent), '[object Window]');
+
   console.log('Protect test passed: click trap blocked and restored.');
 } finally {
   await test.close();
