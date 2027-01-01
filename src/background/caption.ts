@@ -91,5 +91,9 @@ export function captionTabClosed(tabId: number): Promise<void> {
 
 /** Capture does not survive the browser or the extension restarting. */
 export function resetCaption(): Promise<void> {
-  return enqueue(() => release());
+  return enqueue(async () => {
+    // A fresh install has nothing to reset, and should store nothing.
+    const { tabId, status } = await getCaption();
+    if (tabId !== null || status !== 'off') await release();
+  });
 }
