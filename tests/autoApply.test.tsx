@@ -95,7 +95,10 @@ describe('syncRegistration', () => {
 
     data.set('adblock', { enabled: true });
     await syncRegistration();
-    expect(registered).toMatchObject([{ id: 'layzen-hide', matches: ['*://*/*'], allFrames: true }]);
+    expect(registered).toMatchObject([
+      { id: 'layzen-youtube', world: 'MAIN' },
+      { id: 'layzen-hide', matches: ['*://*/*'], allFrames: true },
+    ]);
     expect(query).toHaveBeenCalledTimes(1);
   });
 

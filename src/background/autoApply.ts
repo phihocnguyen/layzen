@@ -1,5 +1,5 @@
 import { originFor } from '../shared/origins';
-import { getAdblock } from '../storage/adblock';
+import { getAdblock, isExcluded } from '../storage/adblock';
 import { listDarkSites } from '../storage/darkMode';
 import { listProtection } from '../storage/protection';
 import { listProfiles } from '../storage/profiles';
@@ -8,6 +8,13 @@ const SCRIPT_ID = 'layzen-layouts';
 const GUARD_ID = 'layzen-guard';
 const HIDE_ID = 'layzen-hide';
 const ALL_SITES = '*://*/*';
+const YOUTUBE_ID = 'layzen-youtube';
+const YOUTUBE_HOSTS = [
+  'www.youtube.com',
+  'm.youtube.com',
+  'music.youtube.com',
+  'www.youtube-nocookie.com',
+];
 
 async function isAllowed(origin: string): Promise<boolean> {
   try {
@@ -74,7 +81,15 @@ async function register(): Promise<void> {
   const { content, guard } = await automaticSites();
   await registerOn(SCRIPT_ID, content, { js: ['content.js'] });
   await registerOn(GUARD_ID, guard, { js: ['guard.js'], world: 'MAIN' });
-  const hide = (await getAdblock()).enabled && (await isAllowed(ALL_SITES)) ? [ALL_SITES] : [];
+  const adblock = await getAdblock();
+  const removing = adblock.enabled && (await isAllowed(ALL_SITES));
+  const youtube = removing ? YOUTUBE_HOSTS.filter((host) => !isExcluded(adblock, host)) : [];
+  await registerOn(YOUTUBE_ID, youtube.map(originFor), {
+    js: ['youtube.js'],
+    world: 'MAIN',
+    allFrames: true,
+  });
+  const hide = removing ? [ALL_SITES] : [];
   const added = await registerOn(HIDE_ID, hide, { js: ['hide.js'], allFrames: true });
   // Not waited for: one tab that never answers would hold up everything after this.
   if (added) void hideInOpenTabs().catch(() => undefined);
