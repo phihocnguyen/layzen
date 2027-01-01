@@ -2,7 +2,7 @@
 
 Layzen's blocking rules are made from these lists, downloaded on 2027-01-01.
 `scripts/convert-filters.mjs` converts them at build time; the converted rules are
-a modified version: element hiding and rules Chrome cannot express are left out,
+a modified version: rules Chrome or CSS cannot express are left out,
 and rules for whole domains are merged. The unmodified lists are in this folder of
 the source code.
 

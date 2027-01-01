@@ -108,3 +108,65 @@ export function convertList(text) {
   }
   return rules;
 }
+
+// Element hiding. Extended syntax that plain CSS cannot express is left out.
+const EXTENDED = /[{}]|\/\*|:-abp-|:has-text\(|:contains\(|:style\(|:remove\(|:matches-|:upward\(|:xpath\(|^\+js\(/;
+const NO_GENERIC = /^@@(.*)\$(?:.*,)?(?:generichide|elemhide)(?:,|$)/;
+
+/**
+ * Reads the hiding rules of several lists: selectors for every site, selectors for
+ * some sites, the sites each selector must not be used on, and the sites that get
+ * no general selectors at all.
+ */
+export function convertHiding(texts) {
+  const generic = new Set();
+  const specific = new Map();
+  const exceptions = new Map();
+  const noGeneric = new Set();
+  const add = (map, host, selector) => {
+    if (!map.has(host)) map.set(host, new Set());
+    map.get(host).add(selector);
+  };
+
+  for (const line of texts.flatMap((text) => text.split('\n')).map((item) => item.trim())) {
+    if (line.startsWith('!')) continue;
+    const exempt = NO_GENERIC.exec(line);
+    if (exempt) {
+      const host = /^\|\|([a-z0-9.-]+)/.exec(exempt[1])?.[1];
+      const listed = /[$,]domain=([^,]+)/.exec(line)?.[1].split('|') ?? [];
+      for (const item of host ? [host] : listed) if (DOMAIN.test(item)) noGeneric.add(item);
+      continue;
+    }
+    const rule = /^([^#]*)(##|#@#)(.+)$/.exec(line);
+    if (!rule || line.startsWith('@@')) continue;
+    const [, sites, marker, selector] = rule;
+    if (EXTENDED.test(selector)) continue;
+
+    const included = [];
+    const excluded = [];
+    let unwritable = false;
+    for (const item of sites ? sites.toLowerCase().split(',') : []) {
+      const host = item.replace(/^~/, '');
+      if (DOMAIN.test(host)) (item.startsWith('~') ? excluded : included).push(host);
+      else if (item.startsWith('~')) unwritable = true;
+    }
+    if (marker === '#@#') {
+      for (const host of included) add(exceptions, host, selector);
+      continue;
+    }
+    // Using it anyway would hide things on a site the list means to spare.
+    if (unwritable) continue;
+    if (included.length > 0) for (const host of included) add(specific, host, selector);
+    else if (!sites || excluded.length > 0) generic.add(selector);
+    else continue;
+    for (const host of excluded) add(exceptions, host, selector);
+  }
+
+  const plain = (map) => Object.fromEntries([...map].map(([host, set]) => [host, [...set]]));
+  return {
+    generic: [...generic],
+    specific: plain(specific),
+    exceptions: plain(exceptions),
+    noGeneric: [...noGeneric],
+  };
+}

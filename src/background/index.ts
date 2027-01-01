@@ -7,6 +7,7 @@ import { syncAdblock } from './adblock';
 import { syncRegistration } from './autoApply';
 import { handleCommand } from './commands';
 import { connectPage } from './connectPage';
+import { hideAdverts } from './hiding';
 import { injectEditor, injectGuard } from './inject';
 import { handleInstalled } from './lifecycle';
 
@@ -19,12 +20,16 @@ chrome.runtime.onStartup.addListener(() => void syncAdblock());
 chrome.runtime.onMessage.addListener(createListener('page/connect', connectPage));
 chrome.runtime.onMessage.addListener(createListener('protect/guard', injectGuard));
 chrome.runtime.onMessage.addListener(createListener('editor/load', injectEditor));
+chrome.runtime.onMessage.addListener(createListener('adblock/hide', hideAdverts));
 chrome.commands.onCommand.addListener((command, tab) => void handleCommand(command, tab));
 // The popup may close while Chrome asks for access, so the grant is handled here.
 chrome.permissions.onAdded.addListener(sync);
 chrome.permissions.onRemoved.addListener(sync);
 chrome.storage.local.onChanged.addListener((changes) => {
-  if (ADBLOCK_KEY in changes) void syncAdblock();
+  if (ADBLOCK_KEY in changes) {
+    void syncAdblock();
+    sync();
+  }
   const relevant = [PROFILE_PREFIX, PROTECT_PREFIX, DARK_PREFIX];
   if (Object.keys(changes).some((key) => relevant.some((prefix) => key.startsWith(prefix)))) sync();
 });

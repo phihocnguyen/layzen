@@ -3,11 +3,15 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { start, until } from './harness.mjs';
 
-const test = await start({
-  '/': '<!doctype html><title>Ads</title>',
+const pages = {
+  '/': `<!doctype html><title>Ads</title>
+    <div class="adsbygoogle-wrapper" style="height:90px">advert</div><p id="text">article</p>
+    <iframe src="/frame" title="frame"></iframe>`,
+  '/frame': '<!doctype html><div class="adsbygoogle-wrapper">advert</div>',
   '/ad-server.js': '',
   '/app.js': '',
-});
+};
+const test = await start(pages, ['*://*/*']);
 try {
   // Chrome silently skips a bad rule in a ruleset, but refuses it as a session rule.
   for (const name of ['easylist', 'abpvn']) {
@@ -42,16 +46,48 @@ try {
   const toggle = (value) =>
     test.extension.evaluate((on) => chrome.storage.local.set({ adblock: { enabled: on } }), value);
 
+  const shown = (count) =>
+    until(
+      page,
+      (expected) => {
+        const documents = [document, document.querySelector('iframe').contentDocument];
+        const visible = documents.filter((item) => {
+          const advert = item?.querySelector('.adsbygoogle-wrapper');
+          return advert && item.defaultView.getComputedStyle(advert).display !== 'none';
+        });
+        return visible.length === expected;
+      },
+      count,
+    );
+
   await enabled(0);
   assert.equal(await loads('/ad-server.js'), true);
+  await shown(2);
+  // The page is already open when the switch goes on.
   await toggle(true);
+  await shown(0);
+  // A banner that arrives later is hidden too.
+  assert.equal(
+    await page.evaluate(() => {
+      const late = document.createElement('div');
+      late.className = 'adsbygoogle-wrapper';
+      document.body.append(late);
+      const { display } = getComputedStyle(late);
+      late.remove();
+      return display;
+    }),
+    'none',
+  );
+  assert.equal(await page.$eval('#text', (node) => getComputedStyle(node).display), 'block');
+  await page.reload();
+  await shown(0);
   await enabled(2);
   assert.equal(await loads('/ad-server.js'), false);
   assert.equal(await loads('/app.js'), true);
   await toggle(false);
   await enabled(0);
+  await shown(2);
   assert.equal(await loads('/ad-server.js'), true);
-  await until(page, () => document.title === 'Ads');
   console.log('Advert blocking works.');
 } finally {
   await test.close();

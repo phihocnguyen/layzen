@@ -91,6 +91,19 @@ describe('syncRegistration', () => {
     expect(registered).toMatchObject([{ matches: ['*://a.test/*'] }]);
   });
 
+  it('hides adverts everywhere only with the switch on and access to all sites', async () => {
+    const query = vi.fn(() => Promise.resolve([]));
+    const data = setup([], ['*://*/*']);
+    vi.stubGlobal('chrome', { ...chrome, tabs: { query } });
+    await syncRegistration();
+    expect(registered).toEqual([]);
+
+    data.set('adblock', { enabled: true });
+    await syncRegistration();
+    expect(registered).toMatchObject([{ id: 'layzen-hide', matches: ['*://*/*'], allFrames: true }]);
+    expect(query).toHaveBeenCalledTimes(1);
+  });
+
   it('updates the registration and removes it when no site qualifies', async () => {
     const data = setup([profile('a.test')], ['*://a.test/*', '*://b.test/*']);
     await syncRegistration();

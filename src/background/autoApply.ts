@@ -1,10 +1,13 @@
 import { originFor } from '../shared/origins';
+import { getAdblock } from '../storage/adblock';
 import { listDarkSites } from '../storage/darkMode';
 import { listProtection } from '../storage/protection';
 import { listProfiles } from '../storage/profiles';
 
 const SCRIPT_ID = 'layzen-layouts';
 const GUARD_ID = 'layzen-guard';
+const HIDE_ID = 'layzen-hide';
+const ALL_SITES = '*://*/*';
 
 async function isAllowed(origin: string): Promise<boolean> {
   try {
@@ -38,25 +41,42 @@ async function automaticSites(): Promise<{ content: string[]; guard: string[] }>
 async function registerOn(
   id: string,
   matches: string[],
-  script: { js: string[]; world?: 'MAIN' },
-): Promise<void> {
+  script: { js: string[]; world?: 'MAIN'; allFrames?: boolean },
+): Promise<boolean> {
   const existing = await chrome.scripting.getRegisteredContentScripts({ ids: [id] });
 
   if (matches.length === 0) {
     if (existing.length > 0) await chrome.scripting.unregisterContentScripts({ ids: [id] });
-    return;
+    return false;
   }
 
   // Runs before the page is drawn, so the original layout does not flash up first.
   const full = { id, matches, runAt: 'document_start' as const, ...script };
   if (existing.length > 0) await chrome.scripting.updateContentScripts([full]);
   else await chrome.scripting.registerContentScripts([full]);
+  return existing.length === 0;
+}
+
+/** Registration only reaches pages loaded from now on, so open tabs are done here. */
+async function hideInOpenTabs(): Promise<void> {
+  const tabs = await chrome.tabs.query({ url: ALL_SITES });
+  await Promise.all(
+    tabs.map(async ({ id }) => {
+      if (id === undefined) return;
+      const target = { tabId: id, allFrames: true };
+      // Some pages, such as the Web Store, refuse scripts.
+      await chrome.scripting.executeScript({ target, files: ['hide.js'] }).catch(() => undefined);
+    }),
+  );
 }
 
 async function register(): Promise<void> {
   const { content, guard } = await automaticSites();
   await registerOn(SCRIPT_ID, content, { js: ['content.js'] });
   await registerOn(GUARD_ID, guard, { js: ['guard.js'], world: 'MAIN' });
+  const hide = (await getAdblock()).enabled && (await isAllowed(ALL_SITES)) ? [ALL_SITES] : [];
+  const added = await registerOn(HIDE_ID, hide, { js: ['hide.js'], allFrames: true });
+  if (added) await hideInOpenTabs();
 }
 
 let queue = Promise.resolve();

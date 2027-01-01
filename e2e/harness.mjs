@@ -18,12 +18,12 @@ export async function executablePath() {
  * Starts a server and a browser with a copy of the build that already has access to
  * the server, because a script cannot answer Chrome's permission prompt.
  */
-export async function start(pages) {
+export async function start(pages, hosts = ['*://127.0.0.1/*', '*://localhost/*']) {
   const directory = mkdtempSync(join(tmpdir(), 'layzen-e2e-'));
   cpSync(resolve('dist'), directory, { recursive: true });
   const manifestPath = join(directory, 'manifest.json');
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
-  manifest.host_permissions = ['*://127.0.0.1/*', '*://localhost/*'];
+  manifest.host_permissions = hosts;
   writeFileSync(manifestPath, JSON.stringify(manifest));
 
   const server = createServer((request, response) => {

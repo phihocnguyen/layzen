@@ -41,6 +41,8 @@ export interface Protocol {
   'cinema/toggle': { request: null; response: PageState };
   /** Popup to content script: let the user click banners away. */
   'zap/start': { request: null; response: null };
+  /** Content script to background: hide or show the advert elements of its frame. */
+  'adblock/hide': { request: { hidden: boolean }; response: null };
   /** Content script to background: load the visual editor into this page. */
   'editor/load': { request: null; response: null };
   /** Content script to background: load the pop-up guard into this page. */
@@ -67,6 +69,11 @@ const isSwitch = (payload: unknown): payload is { active: boolean } =>
   typeof payload.active === 'boolean';
 
 const validators: Validators = {
+  'adblock/hide': (payload): payload is Payload<'adblock/hide'> =>
+    typeof payload === 'object' &&
+    payload !== null &&
+    'hidden' in payload &&
+    typeof payload.hidden === 'boolean',
   'page/connect': (payload): payload is Payload<'page/connect'> =>
     typeof payload === 'object' &&
     payload !== null &&
