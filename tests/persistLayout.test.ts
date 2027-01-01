@@ -69,6 +69,13 @@ describe('persistLayout', () => {
     expect(session.getState().canUndo).toBe(true);
   });
 
+  it('keeps the history although storage reorders keys', async () => {
+    session.set('p', { width: '1px', height: '1px' });
+    await settled();
+
+    expect(session.getState().canUndo).toBe(true);
+  });
+
   it('picks up a change made elsewhere', async () => {
     session.set('p', { display: 'none' });
     await settled();
@@ -87,6 +94,18 @@ describe('persistLayout', () => {
     await settled();
 
     expect(saved()).toEqual([rule]);
+  });
+
+  it('shows a disabled layout only while it is being edited', async () => {
+    start({ 'profile:a.test': { ...profile, enabled: false } });
+
+    await layout.sync();
+    expect(session.getState().rules).toEqual([]);
+
+    await layout.sync(true);
+    session.set('a', { opacity: '0.5' });
+    await settled();
+    expect(data.get('profile:a.test')).toMatchObject({ enabled: true, rules: [rule, {}] });
   });
 
   it('keeps unsaved changes and saves them later when storage fails', async () => {

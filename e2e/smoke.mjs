@@ -88,7 +88,9 @@ try {
     const popup = await target.asPage();
     await popup.waitForFunction(() => {
       const status = document.querySelector('[role=status]')?.textContent;
-      return status && !status.startsWith('Connecting');
+      if (!status || status.startsWith('Connecting')) return false;
+      // The automatic layouts button appears a moment after the connection.
+      return !status.startsWith('Connected') || document.body.textContent.includes('automatically');
     });
     const state = await popup.evaluate(() => ({
       status: document.querySelector('[role=status]').textContent,

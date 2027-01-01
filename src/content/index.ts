@@ -2,6 +2,7 @@ import { createStyleEngine } from '../customization/styleEngine';
 import { createEditor } from '../editor/createEditor';
 import { createSession } from '../editor/session';
 import { createListener, type PageState } from '../shared/messaging';
+import { PROFILE_PREFIX } from '../storage/profiles';
 import { persistLayout } from './persistLayout';
 
 declare global {
@@ -18,9 +19,11 @@ try {
 const session = createSession(createStyleEngine());
 const editor = createEditor(session);
 // Pages without a hostname, such as local files, have nothing to save the layout under.
-const layout = location.hostname ? persistLayout(session, location.hostname) : null;
-const sync = async (): Promise<void> => {
-  await layout?.sync();
+const layout = location.hostname
+  ? persistLayout(session, location.hostname, editor.isOpen)
+  : null;
+const sync = async (forEditing?: boolean): Promise<void> => {
+  await layout?.sync(forEditing);
 };
 const pageState = (): PageState => ({ hostname: location.hostname, editing: editor.isOpen() });
 
@@ -31,7 +34,7 @@ const listeners = [
   }),
   createListener('editor/set', async ({ active }) => {
     if (active) {
-      await sync();
+      await sync(true);
       editor.open();
     } else {
       editor.close();
@@ -43,7 +46,14 @@ listeners.forEach((listener) => {
   chrome.runtime.onMessage.addListener(listener);
 });
 
+// Follows changes made in the dashboard or in another tab.
+const onStorageChanged = (changes: Record<string, unknown>) => {
+  if (Object.keys(changes).some((key) => key.startsWith(PROFILE_PREFIX))) void sync();
+};
+chrome.storage.local.onChanged.addListener(onStorageChanged);
+
 globalThis.layzenDispose = () => {
+  chrome.storage.local.onChanged.removeListener(onStorageChanged);
   layout?.stop();
   editor.dispose();
   listeners.forEach((listener) => {

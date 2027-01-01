@@ -1,11 +1,17 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Options } from '../src/options/Options';
 import { sectionFromHash } from '../src/options/sections';
+import { stubStorage } from './fakeStorage';
+
+beforeEach(() => {
+  stubStorage();
+});
 
 afterEach(() => {
+  vi.unstubAllGlobals();
   cleanup();
   window.location.hash = '';
 });

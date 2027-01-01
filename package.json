@@ -10,7 +10,7 @@
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
     "test:e2e:setup": "browsers install chrome@stable --path .chrome",
-    "test:e2e": "node e2e/smoke.mjs && node e2e/autoApply.mjs",
+    "test:e2e": "node e2e/smoke.mjs && node e2e/autoApply.mjs && node e2e/dashboard.mjs",
     "validate": "npm run lint && npm test && npm run build && npm run test:e2e"
   },
   "dependencies": {

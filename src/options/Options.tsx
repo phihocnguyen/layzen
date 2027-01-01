@@ -1,5 +1,11 @@
-import { SECTIONS } from './sections';
+import { SECTIONS, type Section } from './sections';
+import { SitesSection } from './SitesSection';
 import { useHashSection } from './useHashSection';
+
+function SectionContent({ section }: { section: Section }) {
+  if (section.id === 'sites') return <SitesSection />;
+  return <p className="mt-2 text-sm text-slate-300">{section.body}</p>;
+}
 
 export function Options({ version }: { version: string }) {
   const current = useHashSection();
@@ -24,7 +30,7 @@ export function Options({ version }: { version: string }) {
       </aside>
       <main className="flex-1">
         <h2 className="text-lg font-semibold">{current.title}</h2>
-        <p className="mt-2 text-sm text-slate-300">{current.body}</p>
+        <SectionContent section={current} />
       </main>
     </div>
   );

@@ -1,5 +1,5 @@
 export const SECTIONS = [
-  { id: 'sites', title: 'Sites', body: 'Saved site layouts are not available yet.' },
+  { id: 'sites', title: 'Sites', body: '' },
   { id: 'templates', title: 'Templates', body: 'Layout templates are not available yet.' },
   { id: 'settings', title: 'Settings', body: 'There are no settings to change yet.' },
   {
