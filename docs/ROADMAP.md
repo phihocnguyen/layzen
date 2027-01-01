@@ -6,7 +6,7 @@ CLAUDE.md names the eight phases but no tasks. This breakdown is a proposal; edi
 - [x] 0.1 Initialize the MV3 extension (tooling, manifest, popup, service worker)
 - [x] 0.2 Content script build pipeline and typed messaging
 - [x] 0.3 Shared types and versioned `chrome.storage.local` layer
-- [ ] 0.4 Options dashboard shell and popup navigation
+- [x] 0.4 Options dashboard shell and popup navigation
 
 ## Phase 1: Visual Website Editor
 - [ ] 1.1 Editor activation and isolated (Shadow DOM) overlay

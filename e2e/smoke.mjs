@@ -70,7 +70,31 @@ try {
   await page.goto('chrome://version');
   assert.equal((await openPopup(page)).status, "Layzen can't run on this page.");
 
-  console.log('Smoke test passed: popup connects to a web page and refuses a browser page.');
+  await page.bringToFront();
+  await extension.triggerAction(page);
+  const popup = await (
+    await browser.waitForTarget((target) => target.url().endsWith('/popup.html'))
+  ).asPage();
+  await (await popup.waitForSelector('button')).click();
+  const dashboard = await (
+    await browser.waitForTarget((target) => target.url().includes('/options.html'))
+  ).page();
+  const errors = [];
+  dashboard.on('pageerror', (error) => errors.push(error.message));
+  dashboard.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  const heading = () => dashboard.$eval('h2', (node) => node.textContent);
+  await dashboard.waitForSelector('h2');
+  assert.equal(await heading(), 'Sites');
+  await dashboard.click('a[href="#about"]');
+  await dashboard.waitForFunction(() => document.querySelector('h2')?.textContent === 'About');
+  await dashboard.reload();
+  await dashboard.waitForSelector('h2');
+  assert.equal(await heading(), 'About');
+  assert.deepEqual(errors, []);
+
+  console.log('Smoke test passed: popup connects, refuses browser pages and opens the dashboard.');
 } finally {
   await browser.close();
   server.close();

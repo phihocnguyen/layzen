@@ -12,6 +12,7 @@ export default defineConfig({
     rolldownOptions: {
       input: {
         popup: 'popup.html',
+        options: 'options.html',
         background: 'src/background/index.ts',
       },
       output: {

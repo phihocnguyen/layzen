@@ -5,9 +5,10 @@ import type { Reply, Result } from '../shared/messaging';
 interface PopupProps {
   version: string;
   connect: () => Promise<Result<Reply<'page/connect'>>>;
+  onOpenDashboard: () => void;
 }
 
-export function Popup({ version, connect }: PopupProps) {
+export function Popup({ version, connect, onOpenDashboard }: PopupProps) {
   const [connection, setConnection] = useState<Result<Reply<'page/connect'>> | null>(null);
 
   useEffect(() => {
@@ -29,6 +30,13 @@ export function Popup({ version, connect }: PopupProps) {
       <p role="status" className="mt-2 text-sm break-words text-slate-300">
         {describe(connection)}
       </p>
+      <button
+        type="button"
+        onClick={onOpenDashboard}
+        className="mt-4 w-full cursor-pointer rounded bg-indigo-600 px-3 py-2 text-sm font-medium hover:bg-indigo-500"
+      >
+        Open dashboard
+      </button>
     </main>
   );
 }

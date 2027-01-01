@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 
 import { connectActiveTab } from './connectActiveTab';
 import { Popup } from './Popup';
-import './popup.css';
+import '../ui/tailwind.css';
 
 const container = document.getElementById('root');
 if (!container) {
@@ -12,6 +12,12 @@ if (!container) {
 
 createRoot(container).render(
   <StrictMode>
-    <Popup version={chrome.runtime.getManifest().version} connect={connectActiveTab} />
+    <Popup
+      version={chrome.runtime.getManifest().version}
+      connect={connectActiveTab}
+      onOpenDashboard={() => {
+        void chrome.runtime.openOptionsPage();
+      }}
+    />
   </StrictMode>,
 );
