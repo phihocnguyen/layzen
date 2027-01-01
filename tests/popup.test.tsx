@@ -22,6 +22,7 @@ function renderPopup(overrides: Partial<Parameters<typeof Popup>[0]> = {}) {
       forget: () => Promise.resolve(null),
       pick: () => undefined,
     }),
+    setRemoval: vi.fn(() => Promise.resolve(null)),
     allSites: { has: () => Promise.resolve(true), request: vi.fn(() => Promise.resolve(true)) },
     siteAccess: {
       isAllowed: () => new Promise<boolean>(() => undefined),
@@ -114,15 +115,26 @@ describe('Popup', () => {
     });
   });
 
-  it('switches banner removal on and off', async () => {
+  it('turns removal on for this site and gets out of the way', async () => {
     const props = renderPopup();
 
     (await screen.findByRole('switch', { name: 'Remove banners' })).click();
 
     expect(props.allSites.request).toHaveBeenCalledOnce();
-    await screen.findByRole('switch', { name: 'Remove banners', checked: true });
-    screen.getByRole('switch', { name: 'Remove banners' }).click();
-    expect(await screen.findByRole('switch', { name: 'Remove banners', checked: false })).toBeDefined();
+    expect(props.setRemoval).toHaveBeenCalledWith(4, 'example.com', true);
+    await vi.waitFor(() => {
+      expect(props.onPageChanged).toHaveBeenCalledOnce();
+    });
+  });
+
+  it('turns removal off for this site only', async () => {
+    stubStorage({ adblock: { enabled: true } });
+    const props = renderPopup();
+
+    (await screen.findByRole('switch', { name: 'Remove banners', checked: true })).click();
+
+    expect(props.setRemoval).toHaveBeenCalledWith(4, 'example.com', false);
+    expect(props.allSites.request).not.toHaveBeenCalled();
   });
 
   it('opens the dashboard', () => {

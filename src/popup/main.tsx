@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
+import { sendToBackground } from '../shared/messaging';
 import '../ui/tailwind.css';
 import { allSitesAccess, siteAccess } from './autoApplyAccess';
 import { connectActiveTab, removeBanners, setCinema, setEditing } from './connectActiveTab';
@@ -21,6 +22,9 @@ createRoot(container).render(
       videoControls={videoControls}
       siteAccess={siteAccess}
       allSites={allSitesAccess}
+      setRemoval={(tabId, hostname, on) =>
+        sendToBackground('adblock/set', { tabId, hostname, on })
+      }
       removeBanners={removeBanners}
       setCinema={setCinema}
       onPageChanged={() => {

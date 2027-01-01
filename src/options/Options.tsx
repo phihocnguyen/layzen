@@ -1,4 +1,5 @@
 import { Icon, Logo } from '../ui/Icon';
+import { AdblockCard } from './AdblockCard';
 import { ProtectionSection } from './ProtectionSection';
 import { SECTIONS, type Section } from './sections';
 import { SitesSection } from './SitesSection';
@@ -8,7 +9,14 @@ import { useHashSection } from './useHashSection';
 
 function SectionContent({ section }: { section: Section }) {
   if (section.id === 'sites') return <SitesSection />;
-  if (section.id === 'protection') return <ProtectionSection />;
+  if (section.id === 'protection') {
+    return (
+      <>
+        <AdblockCard />
+        <ProtectionSection />
+      </>
+    );
+  }
   if (section.id === 'welcome') return <WelcomeSection />;
   return <p className={`${CARD} mt-4 p-5 text-sm text-slate-300`}>{section.body}</p>;
 }

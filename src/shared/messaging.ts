@@ -43,6 +43,11 @@ export interface Protocol {
   'zap/start': { request: null; response: null };
   /** Content script to background: hide or show the advert elements of its frame. */
   'adblock/hide': { request: { hidden: boolean }; response: null };
+  /** Popup to background: remove a site's adverts, or not, and reload it. */
+  'adblock/set': {
+    request: { tabId: number; hostname: string; on: boolean };
+    response: null;
+  };
   /** Content script to background: load the visual editor into this page. */
   'editor/load': { request: null; response: null };
   /** Content script to background: load the pop-up guard into this page. */
@@ -69,6 +74,16 @@ const isSwitch = (payload: unknown): payload is { active: boolean } =>
   typeof payload.active === 'boolean';
 
 const validators: Validators = {
+  'adblock/set': (payload): payload is Payload<'adblock/set'> =>
+    typeof payload === 'object' &&
+    payload !== null &&
+    'tabId' in payload &&
+    Number.isInteger(payload.tabId) &&
+    'hostname' in payload &&
+    typeof payload.hostname === 'string' &&
+    /^[a-z0-9.-]{1,253}$/i.test(payload.hostname) &&
+    'on' in payload &&
+    typeof payload.on === 'boolean',
   'adblock/hide': (payload): payload is Payload<'adblock/hide'> =>
     typeof payload === 'object' &&
     payload !== null &&

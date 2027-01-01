@@ -20,6 +20,7 @@ interface PopupProps {
   onOpenDashboard: () => void;
   siteAccess: SiteAccess;
   allSites: AllSitesAccess;
+  setRemoval: (tabId: number, hostname: string, on: boolean) => Promise<unknown>;
   videoControls: (tabId: number) => VideoControls;
   removeBanners: (tabId: number) => Promise<unknown>;
 }
@@ -102,7 +103,16 @@ export function Popup(props: PopupProps) {
         <DarkSite hostname={connection.data.hostname} access={props.siteAccess} />
       )}
       {connection?.ok && <VideoStatus controls={props.videoControls(connection.data.tabId)} />}
-      {connection?.ok && connection.data.hostname && <RemoveBanners access={props.allSites} />}
+      {connection?.ok && connection.data.hostname && (
+        <RemoveBanners
+          hostname={connection.data.hostname}
+          access={props.allSites}
+          apply={(on) =>
+            props.setRemoval(connection.data.tabId, connection.data.hostname, on)
+          }
+          onPageChanged={onPageChanged}
+        />
+      )}
       {connection?.ok && connection.data.hostname && (
         <ProtectSite
           hostname={connection.data.hostname}

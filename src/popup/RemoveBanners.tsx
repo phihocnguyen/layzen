@@ -1,13 +1,24 @@
 import { useEffect, useState } from 'react';
 
-import { getAdblock, saveAdblock } from '../storage/adblock';
+import { getAdblock, isExcluded } from '../storage/adblock';
 import { CARD, SECONDARY } from '../ui/styles';
 import { Switch, SWITCH_ROW } from '../ui/Switch';
 import { useStored } from '../ui/useStored';
 import type { AllSitesAccess } from './autoApplyAccess';
 
-/** The switch that blocks and hides adverts on every website. */
-export function RemoveBanners({ access }: { access: AllSitesAccess }) {
+interface RemoveBannersProps {
+  hostname: string;
+  access: AllSitesAccess;
+  /** Saves the choice for this site and reloads the page. */
+  apply: (on: boolean) => Promise<unknown>;
+  onPageChanged: () => void;
+}
+
+/**
+ * One switch for the site being looked at. Turning it on also turns removal on,
+ * which covers every website; turning it off leaves only this site alone.
+ */
+export function RemoveBanners({ hostname, access, apply, onPageChanged }: RemoveBannersProps) {
   const adblock = useStored(getAdblock);
   const [allowed, setAllowed] = useState<boolean | null>(null);
 
@@ -19,16 +30,25 @@ export function RemoveBanners({ access }: { access: AllSitesAccess }) {
 
   if (!adblock) return null;
 
-  function request(): void {
-    access.request().then(setAllowed, () => {
-      setAllowed(false);
-    });
+  const on = adblock.enabled && !isExcluded(adblock, hostname);
+
+  function request(): Promise<boolean> {
+    return access
+      .request()
+      .catch(() => false)
+      .then((granted) => {
+        setAllowed(granted);
+        return granted;
+      });
   }
 
-  function toggle(enabled: boolean): void {
-    // Saved first, and access asked for in the same click: the popup may close meanwhile.
-    void saveAdblock({ enabled });
-    if (enabled) request();
+  function toggle(next: boolean): void {
+    // Both are started in the same click. Closing the popup would dismiss the prompt.
+    const applied = apply(next);
+    const granted = next ? request() : Promise.resolve(true);
+    void Promise.all([applied, granted]).then(([, allGranted]) => {
+      if (allGranted) onPageChanged();
+    });
   }
 
   return (
@@ -36,21 +56,30 @@ export function RemoveBanners({ access }: { access: AllSitesAccess }) {
       <label className={SWITCH_ROW}>
         Remove banners
         <Switch
-          checked={adblock.enabled}
+          checked={on}
           onChange={(event) => {
             toggle(event.target.checked);
           }}
         />
       </label>
-      {adblock.enabled && allowed !== false && (
-        <p className="mt-2 text-xs text-emerald-300">Adverts are removed on every website.</p>
+      {on && allowed !== false && (
+        <p className="mt-2 text-xs text-emerald-300">
+          Banners are removed. Switch off to leave this site alone.
+        </p>
       )}
-      {adblock.enabled && allowed === false && (
+      {adblock.enabled && !on && (
+        <p className="mt-2 text-xs text-slate-400">This site is left as it is.</p>
+      )}
+      {on && allowed === false && (
         <>
           <p className="my-2 text-xs text-amber-400">
-            Advert requests are blocked. To hide the empty boxes too, allow access to all websites.
+            Banner requests are blocked. To hide the empty boxes too, allow access to all websites.
           </p>
-          <button type="button" className={`${SECONDARY} w-full py-2`} onClick={request}>
+          <button
+            type="button"
+            className={`${SECONDARY} w-full py-2`}
+            onClick={() => void request()}
+          >
             Allow on all websites
           </button>
         </>

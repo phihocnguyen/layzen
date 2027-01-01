@@ -62,17 +62,20 @@ try {
   assert.equal(await loads('/ad-server.js'), true);
   await shown(2);
   // The page is already open when the switch goes on.
-  // Switched on with the button in the real popup.
+  // The switch in the real popup reloads the page and closes the popup.
   await test.extension.close();
-  await page.bringToFront();
-  await (await test.browser.extensions()).get(test.id).triggerAction(page);
-  const popup = await (
-    await test.browser.waitForTarget((target) => target.url().endsWith('/popup.html'))
-  ).asPage();
-  await (await popup.waitForSelector('aria/Remove banners')).click();
-  await popup.waitForSelector('[role=switch]:checked');
-  await popup.close();
-  await page.bringToFront();
+  const flip = async () => {
+    await page.bringToFront();
+    await (await test.browser.extensions()).get(test.id).triggerAction(page);
+    const opened = await (
+      await test.browser.waitForTarget((target) => target.url().endsWith('/popup.html'))
+    ).asPage();
+    const reloaded = page.waitForNavigation();
+    const closed = new Promise((done) => opened.once('close', done));
+    await (await opened.waitForSelector('aria/Remove banners')).click();
+    await Promise.all([reloaded, closed]);
+  };
+  await flip();
   await shown(0);
   // A banner that arrives later is hidden too.
   assert.equal(
@@ -92,6 +95,15 @@ try {
   await enabled(2);
   assert.equal(await loads('/ad-server.js'), false);
   assert.equal(await loads('/app.js'), true);
+
+  // Off for this site only: removal itself stays on.
+  await flip();
+  await shown(2);
+  assert.equal(await loads('/ad-server.js'), true);
+  await enabled(2);
+  await flip();
+  await shown(0);
+  assert.equal(await loads('/ad-server.js'), false);
   await test.worker.evaluate(() => chrome.storage.local.set({ adblock: { enabled: false } }));
   await enabled(0);
   await shown(2);
