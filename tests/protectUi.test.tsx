@@ -18,7 +18,6 @@ describe('ProtectSite', () => {
     const access = {
       isAllowed: () => Promise.resolve(false),
       allow: vi.fn(() => Promise.resolve(false)),
-      revoke: () => Promise.resolve(true),
     };
     render(<ProtectSite
         hostname="a.test"

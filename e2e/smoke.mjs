@@ -94,7 +94,7 @@ try {
       // The automatic layouts button appears a moment after the connection.
       return (
         !status.startsWith('Connected') ||
-        document.body.textContent.includes('automatically')
+        document.body.textContent.includes('Remove a banner')
       );
     });
     const state = await popup.evaluate(() => ({

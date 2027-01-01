@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import type { PageState, Result } from '../shared/messaging';
 import { Icon, Logo } from '../ui/Icon';
 import { PRIMARY, SECONDARY } from '../ui/styles';
-import { AutoApply } from './AutoApply';
 import type { AllSitesAccess, SiteAccess } from './autoApplyAccess';
 import type { Connection } from './connectActiveTab';
 import { DarkSite } from './DarkSite';
@@ -103,13 +102,6 @@ export function Popup(props: PopupProps) {
         <DarkSite hostname={connection.data.hostname} access={props.siteAccess} />
       )}
       {connection?.ok && <VideoStatus controls={props.videoControls(connection.data.tabId)} />}
-      {connection?.ok && connection.data.hostname && (
-        <AutoApply
-          hostname={connection.data.hostname}
-          access={props.siteAccess}
-          allSites={props.allSites}
-        />
-      )}
       {connection?.ok && connection.data.hostname && <RemoveBanners access={props.allSites} />}
       {connection?.ok && connection.data.hostname && (
         <ProtectSite

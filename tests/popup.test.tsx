@@ -26,7 +26,6 @@ function renderPopup(overrides: Partial<Parameters<typeof Popup>[0]> = {}) {
     siteAccess: {
       isAllowed: () => new Promise<boolean>(() => undefined),
       allow: () => Promise.resolve(true),
-      revoke: () => Promise.resolve(true),
     },
     ...overrides,
   };

@@ -1,11 +1,6 @@
-// @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { syncRegistration } from '../src/background/autoApply';
-import { AutoApply } from '../src/popup/AutoApply';
-import type { SiteAccess } from '../src/popup/autoApplyAccess';
-import { getProfile } from '../src/storage/profiles';
 import { stubStorage } from './fakeStorage';
 
 const profile = (hostname: string, enabled = true) => ({
@@ -16,7 +11,6 @@ const profile = (hostname: string, enabled = true) => ({
 });
 
 afterEach(() => {
-  cleanup();
   vi.unstubAllGlobals();
 });
 
@@ -116,65 +110,5 @@ describe('syncRegistration', () => {
     data.clear();
     await syncRegistration();
     expect(registered).toEqual([]);
-  });
-});
-
-describe('AutoApply', () => {
-  const access = (allowed: boolean): SiteAccess => ({
-    isAllowed: vi.fn(() => Promise.resolve(allowed)),
-    allow: vi.fn(() => Promise.resolve(true)),
-    revoke: vi.fn(() => Promise.resolve(true)),
-  });
-  const NAME = 'Apply layout automatically';
-  const ON = { name: NAME, checked: false };
-  const OFF = { name: NAME, checked: true };
-
-  beforeEach(() => {
-    stubStorage();
-  });
-
-  it('switches one site off and on again when access covers every website', async () => {
-    stubStorage({ 'profile:a.test': profile('a.test') });
-    const site = access(true);
-    const allSites = { has: () => Promise.resolve(true), request: () => Promise.resolve(true) };
-    render(<AutoApply hostname="a.test" access={site} allSites={allSites} />);
-
-    fireEvent.click(await screen.findByRole('switch', OFF));
-    await screen.findByRole('switch', ON);
-    await expect(getProfile('a.test')).resolves.toMatchObject({ enabled: false });
-    expect(site.revoke).not.toHaveBeenCalled();
-
-    fireEvent.click(screen.getByRole('switch', ON));
-    await screen.findByRole('switch', OFF);
-    await expect(getProfile('a.test')).resolves.toMatchObject({ enabled: true });
-  });
-
-  it('asks for access to the current site', async () => {
-    const site = access(false);
-    render(<AutoApply hostname="a.test" access={site} />);
-
-    fireEvent.click(await screen.findByRole('switch', ON));
-
-    expect(site.allow).toHaveBeenCalledWith('a.test');
-    expect(await screen.findByRole('switch', OFF)).toBeDefined();
-  });
-
-  it('gives access back', async () => {
-    const site = access(true);
-    render(<AutoApply hostname="a.test" access={site} />);
-
-    fireEvent.click(await screen.findByRole('switch', OFF));
-
-    expect(await screen.findByRole('switch', ON)).toBeDefined();
-    expect(site.revoke).toHaveBeenCalledWith('a.test');
-  });
-
-  it('says when access cannot be changed', async () => {
-    const site = { ...access(false), allow: () => Promise.reject(new Error('invalid')) };
-    render(<AutoApply hostname="a.test" access={site} />);
-
-    fireEvent.click(await screen.findByRole('switch', ON));
-
-    expect(await screen.findByText(/can’t be changed here/)).toBeDefined();
   });
 });
