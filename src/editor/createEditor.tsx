@@ -1,7 +1,9 @@
 import { createRoot, type Root } from 'react-dom/client';
 
+import { createStyleEngine } from '../customization/styleEngine';
 import { EditorApp } from './EditorApp';
 import styles from './editor.css?inline';
+import { createSession } from './session';
 
 export const HOST_TAG = 'layzen-root';
 
@@ -9,6 +11,8 @@ export const HOST_TAG = 'layzen-root';
 const HOST_STYLE = [
   'all: initial',
   'display: block',
+  // The host's box includes empty space, which must not block the page.
+  'pointer-events: none',
   'position: fixed',
   'inset: 16px 16px auto auto',
   'z-index: 2147483647',
@@ -20,10 +24,13 @@ export interface Editor {
   isOpen: () => boolean;
   open: () => void;
   close: () => void;
+  /** Closes the editor and undoes every change made with it. */
+  dispose: () => void;
 }
 
 export function createEditor(): Editor {
   let mounted: { host: HTMLElement; root: Root } | null = null;
+  const session = createSession(createStyleEngine());
 
   function open(): void {
     if (mounted) return;
@@ -34,6 +41,12 @@ export function createEditor(): Editor {
 
     const host = document.createElement(HOST_TAG);
     host.style.cssText = HOST_STYLE;
+    // Keeps typing in the editor from triggering the website's keyboard shortcuts.
+    for (const type of ['keydown', 'keypress', 'keyup']) {
+      host.addEventListener(type, (event) => {
+        event.stopPropagation();
+      });
+    }
     const shadow = host.attachShadow({ mode: 'closed' });
     const style = document.createElement('style');
     style.textContent = styles;
@@ -48,7 +61,7 @@ export function createEditor(): Editor {
     }
 
     const root = createRoot(container);
-    root.render(<EditorApp host={host} onClose={close} />);
+    root.render(<EditorApp host={host} session={session} onClose={close} />);
     mounted = { host, root };
   }
 
@@ -63,5 +76,10 @@ export function createEditor(): Editor {
     });
   }
 
-  return { isOpen: () => mounted !== null, open, close };
+  function dispose(): void {
+    close();
+    session.discard();
+  }
+
+  return { isOpen: () => mounted !== null, open, close, dispose };
 }

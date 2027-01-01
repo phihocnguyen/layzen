@@ -190,6 +190,75 @@ try {
     await page.waitForFunction(() => !document.querySelector('layzen-root'));
   }
 
+  // The panel changes the selected element, and typing in it stays out of the page.
+  await page.evaluate(() => {
+    window.keys = 0;
+    window.addEventListener('keydown', () => (window.keys += 1));
+  });
+  ({ popup } = await openPopup(page));
+  await leavePopup(popup, 'Start editing');
+  await page.waitForSelector('aria/Close editor');
+  await page.click('#buy');
+  const control = (name) => page.waitForSelector(`aria/${name}`);
+  const press = async (name) => (await control(name)).click();
+  const fill = async (name, value) => {
+    await (await control(name)).click({ count: 3 });
+    await page.keyboard.type(value);
+  };
+  const setColor = async (name, value) =>
+    (await control(name)).evaluate((input, color) => {
+      // Goes through the native setter so React notices the change.
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, color);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }, value);
+  const buy = () =>
+    page.$eval('#buy', (button) => {
+      const style = getComputedStyle(button);
+      const { display, width, height, translate, color, backgroundColor, fontSize } = style;
+      return { display, width, height, translate, color, backgroundColor, fontSize };
+    });
+  const before = await buy();
+
+  await press('Hide');
+  assert.equal((await buy()).display, 'none');
+  await press('Show');
+  assert.equal((await buy()).display, before.display);
+  await fill('Width', '200');
+  await fill('Height', '60');
+  await press('Apply size');
+  await press('Move right');
+  await press('Move down');
+  await setColor('Text color', '#ff0000');
+  await setColor('Background color', '#00ff00');
+  await fill('Font size', '24');
+  await page.keyboard.press('Enter');
+  const changed = {
+    display: before.display,
+    width: '200px',
+    height: '60px',
+    translate: '10px 10px',
+    color: 'rgb(255, 0, 0)',
+    backgroundColor: 'rgb(0, 255, 0)',
+    fontSize: '24px',
+  };
+  assert.deepEqual(await buy(), changed);
+  assert.equal(await page.evaluate(() => window.keys), 0, 'Typing reached the page');
+
+  // Changes outlast the editor, and a later session adds to them.
+  await press('Close editor');
+  await page.waitForFunction(() => !document.querySelector('layzen-root'));
+  assert.deepEqual(await buy(), changed);
+  ({ popup } = await openPopup(page));
+  await leavePopup(popup, 'Start editing');
+  await page.waitForSelector('aria/Close editor');
+  await page.click('#buy');
+  await press('Move right');
+  assert.deepEqual(await buy(), { ...changed, translate: '20px 10px' });
+  await press('Close editor');
+  await page.reload();
+  await page.$eval('#cover', (cover) => cover.remove());
+  assert.deepEqual(await buy(), before);
+
   // With the editor closed, the page behaves normally again.
   await page.click('#buy');
   assert.equal(await page.evaluate(() => window.bought), true);

@@ -28,7 +28,7 @@ listeners.forEach((listener) => {
 });
 
 globalThis.layzenDispose = () => {
-  editor.close();
+  editor.dispose();
   listeners.forEach((listener) => {
     chrome.runtime.onMessage.removeListener(listener);
   });

@@ -10,8 +10,15 @@
 }
 
 /* Plain CSS: Tailwind's shadow utilities rely on @property, which shadow roots ignore. */
-.toolbar {
+.toolbar,
+.panel {
   box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
+}
+
+/* Lets the panel scroll on short windows, and gives native inputs dark colors. */
+.panel {
+  max-height: calc(100vh - 100px);
+  color-scheme: dark;
 }
 
 .highlight {
@@ -30,8 +37,13 @@
   background: rgb(245 158 11 / 12%);
 }
 
-/* The toolbar stays above the outlines. */
-.toolbar {
+/* The toolbar and panel stay above the outlines. */
+.ui {
   position: relative;
   z-index: 1;
+}
+
+.toolbar,
+.panel {
+  pointer-events: auto;
 }
