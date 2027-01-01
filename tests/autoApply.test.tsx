@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { syncRegistration } from '../src/background/autoApply';
 import { AutoApply } from '../src/popup/AutoApply';
 import type { SiteAccess } from '../src/popup/autoApplyAccess';
+import { getProfile } from '../src/storage/profiles';
 import { stubStorage } from './fakeStorage';
 
 const profile = (hostname: string, enabled = true) => ({
@@ -127,6 +128,26 @@ describe('AutoApply', () => {
   const ON = 'Apply automatically on this site';
   const OFF = 'Stop applying automatically';
 
+  beforeEach(() => {
+    stubStorage();
+  });
+
+  it('switches one site off and on again when access covers every website', async () => {
+    stubStorage({ 'profile:a.test': profile('a.test') });
+    const site = access(true);
+    const allSites = { has: () => Promise.resolve(true), request: () => Promise.resolve(true) };
+    render(<AutoApply hostname="a.test" access={site} allSites={allSites} />);
+
+    fireEvent.click(await screen.findByRole('button', { name: OFF }));
+    await screen.findByRole('button', { name: ON });
+    await expect(getProfile('a.test')).resolves.toMatchObject({ enabled: false });
+    expect(site.revoke).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: ON }));
+    await screen.findByRole('button', { name: OFF });
+    await expect(getProfile('a.test')).resolves.toMatchObject({ enabled: true });
+  });
+
   it('asks for access to the current site', async () => {
     const site = access(false);
     render(<AutoApply hostname="a.test" access={site} />);
@@ -143,8 +164,8 @@ describe('AutoApply', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: OFF }));
 
-    expect(site.revoke).toHaveBeenCalledWith('a.test');
     expect(await screen.findByRole('button', { name: ON })).toBeDefined();
+    expect(site.revoke).toHaveBeenCalledWith('a.test');
   });
 
   it('says when access cannot be changed', async () => {
