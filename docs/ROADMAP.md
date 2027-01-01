@@ -44,6 +44,6 @@ CLAUDE.md names the eight phases but no tasks. This breakdown is a proposal; edi
 - [x] 6.3 Performance pass
 
 ## Phase 7: Release & Chrome Web Store
-- [ ] 7.1 Permission audit and privacy policy
+- [x] 7.1 Permission audit and privacy policy
 - [ ] 7.2 Release packaging
 - [ ] 7.3 Store listing assets

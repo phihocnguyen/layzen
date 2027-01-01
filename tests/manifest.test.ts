@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import pkg from '../package.json';
@@ -22,6 +22,17 @@ describe('manifest', () => {
     // Site access is asked for one site at a time.
     expect(manifest).not.toHaveProperty('host_permissions');
     expect(manifest.optional_host_permissions).toEqual(['*://*/*']);
+  });
+
+  it('explains every permission in the documentation', () => {
+    const documented = readFileSync('docs/PERMISSIONS.md', 'utf8');
+    for (const permission of [...manifest.permissions, ...manifest.optional_host_permissions]) {
+      expect(documented).toContain(`\`${permission}\``);
+    }
+  });
+
+  it('keeps the description within the store limit', () => {
+    expect(manifest.description.length).toBeLessThanOrEqual(132);
   });
 
   it('references icons that exist', () => {

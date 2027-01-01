@@ -1,0 +1,26 @@
+# Layzen privacy policy
+
+Layzen does not collect, send, sell or share any data. It has no account, no
+server, no analytics and no advertising, and it makes no network requests of
+its own.
+
+## What is stored
+
+Everything below is kept in your browser's local extension storage
+(`chrome.storage.local`), on your computer only:
+
+| Data | Why |
+| --- | --- |
+| Hostnames of sites you changed, and your changes (CSS selectors and styles) | To apply your layout again |
+| The video player you picked for a site | To find it again |
+| Sites with protection turned on, and destinations you allowed | To protect those sites |
+| Layout templates, if you created or imported any | To apply them again |
+
+Layzen reads page content only to do what you ask, such as finding a video or
+the banner you clicked. It does not record the pages you visit, and it does not
+store page content.
+
+## Removing your data
+
+Delete single sites in the Layzen dashboard, or remove the extension from
+Chrome, which erases everything it stored.

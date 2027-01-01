@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Layzen",
   "version": "0.1.0",
-  "description": "Visual website customization, per-domain layouts, Cinema Mode and anti-clickbait protection.",
+  "description": "Restyle any website, remove banners, watch video in Cinema Mode and block pop-ups. Everything stays in your browser.",
   "minimum_chrome_version": "116",
   "icons": {
     "16": "icons/icon16.png",
