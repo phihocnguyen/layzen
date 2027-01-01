@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { detectPlayer } from '../src/video/detect';
+import { detectPlayer, waitForPlayer } from '../src/video/detect';
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -19,6 +19,59 @@ const detected = () => detectPlayer()?.element.id ?? null;
 describe('detectPlayer', () => {
   it('finds nothing on a page without videos', () => {
     expect(detected()).toBeNull();
+  });
+
+  const sized = <T extends Element>(element: T): T => {
+    element.getBoundingClientRect = () => new DOMRect(0, 0, 640, 360);
+    return element;
+  };
+  const frame = (attributes: string) => {
+    document.body.innerHTML = `<iframe id="frame" ${attributes}></iframe>`;
+    return sized(document.getElementById('frame') as HTMLIFrameElement);
+  };
+
+  it.each([
+    'src="https://www.youtube.com/embed/x"',
+    'src="https://player.vimeo.com/video/1"',
+    'src="https://other.test/player" allowfullscreen',
+  ])('accepts a frame with %s', (attributes) => {
+    frame(attributes);
+    Object.defineProperty(HTMLIFrameElement.prototype, 'allowFullscreen', {
+      configurable: true,
+      get(this: HTMLIFrameElement) {
+        return this.hasAttribute('allowfullscreen');
+      },
+    });
+
+    expect(detected()).toBe('frame');
+  });
+
+  it.each(['src="https://ads.test/banner"', 'src="https://notyoutube.com.evil.test/"'])(
+    'ignores a frame with %s',
+    (attributes) => {
+      frame(attributes);
+
+      expect(detected()).toBeNull();
+    },
+  );
+
+  it('looks inside open shadow roots', () => {
+    const host = document.body.appendChild(document.createElement('div'));
+    const inner = sized(document.createElement('video'));
+    inner.id = 'shadowed';
+    host.attachShadow({ mode: 'open' }).append(inner);
+
+    expect(detected()).toBe('shadowed');
+  });
+
+  it('waits for a player that is added late, but not forever', async () => {
+    await expect(waitForPlayer(50)).resolves.toBeNull();
+
+    const waiting = waitForPlayer(2000);
+    const late = sized(document.createElement('video'));
+    document.body.append(late);
+
+    await expect(waiting).resolves.toMatchObject({ element: late });
   });
 
   it('ignores videos that are tiny or not shown', () => {

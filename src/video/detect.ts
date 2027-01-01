@@ -4,6 +4,10 @@
 const MIN_WIDTH = 200;
 const MIN_HEIGHT = 112;
 
+// Embedded players. A cross-origin frame cannot be inspected, so its address has to do.
+const PLAYER_HOSTS =
+  /(^|\.)(youtube|youtube-nocookie|vimeo|dailymotion|twitch|streamable|wistia|bilibili|jwplayer|brightcove)\.(com|net|tv)$/;
+
 export interface Player {
   element: Element;
   score: number;
@@ -32,6 +36,30 @@ function videoScore(video: HTMLVideoElement): number {
   return score;
 }
 
+export function playerHost(frame: HTMLIFrameElement): string | null {
+  try {
+    const { hostname } = new URL(frame.src, frame.baseURI);
+    return PLAYER_HOSTS.test(hostname) ? hostname : null;
+  } catch {
+    return null;
+  }
+}
+
+function hasOwnVideo(frame: HTMLIFrameElement): boolean {
+  // Null for frames from other origins.
+  return !!frame.contentDocument?.querySelector('video');
+}
+
+function isPlayerFrame(frame: HTMLIFrameElement): boolean {
+  return !!playerHost(frame) || frame.allowFullscreen || hasOwnVideo(frame);
+}
+
+function mediaScore(element: Element): number {
+  if (element instanceof HTMLVideoElement) return videoScore(element);
+  if (!(element instanceof HTMLIFrameElement)) return 0;
+  return playerHost(element) || hasOwnVideo(element) ? 20 : 0;
+}
+
 /** Null if the element is not a usable player. Higher scores are more likely. */
 export function scorePlayer(element: Element): number | null {
   const area = visibleArea(element);
@@ -41,12 +69,18 @@ export function scorePlayer(element: Element): number | null {
   const ratio = width / height;
   const coverage = (area / (window.innerWidth * window.innerHeight || 1)) * 100;
   const shape = ratio > 1.2 && ratio < 2.5 ? 10 : 0;
-  const media = element instanceof HTMLVideoElement ? videoScore(element) : 0;
-  return coverage + shape + media;
+  return coverage + shape + mediaScore(element);
 }
 
-export function findCandidates(page: Document): Element[] {
-  return [...page.querySelectorAll('video')];
+/** Videos and player frames, including those inside open shadow roots. */
+export function findCandidates(root: Document | ShadowRoot): Element[] {
+  const found: Element[] = [];
+  for (const element of root.querySelectorAll('*')) {
+    if (element instanceof HTMLVideoElement) found.push(element);
+    else if (element instanceof HTMLIFrameElement && isPlayerFrame(element)) found.push(element);
+    if (element.shadowRoot) found.push(...findCandidates(element.shadowRoot));
+  }
+  return found;
 }
 
 export function detectPlayer(page: Document = document): Player | null {
@@ -56,4 +90,36 @@ export function detectPlayer(page: Document = document): Player | null {
     if (score !== null && (!best || score > best.score)) best = { element, score };
   }
   return best;
+}
+
+/**
+ * Resolves with the main player, waiting a while for one that the page adds
+ * late. Resolves with null if none appears in time.
+ */
+export function waitForPlayer(timeoutMs: number, page: Document = document): Promise<Player | null> {
+  const present = detectPlayer(page);
+  if (present) return Promise.resolve(present);
+
+  return new Promise((resolve) => {
+    let scheduled = false;
+    const finish = (player: Player | null) => {
+      observer.disconnect();
+      clearTimeout(timer);
+      resolve(player);
+    };
+    // Busy pages change constantly, so changes are checked in batches.
+    const observer = new MutationObserver(() => {
+      if (scheduled) return;
+      scheduled = true;
+      setTimeout(() => {
+        scheduled = false;
+        const player = detectPlayer(page);
+        if (player) finish(player);
+      }, 100);
+    });
+    const timer = setTimeout(() => {
+      finish(detectPlayer(page));
+    }, timeoutMs);
+    observer.observe(page.documentElement, { childList: true, subtree: true, attributes: true });
+  });
 }
