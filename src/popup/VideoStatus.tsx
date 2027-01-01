@@ -2,20 +2,28 @@ import { useEffect, useState } from 'react';
 
 import type { VideoState } from '../shared/messaging';
 
-interface VideoStatusProps {
+export interface VideoControls {
   detect: () => Promise<VideoState | null>;
+  /** Starts picking on the page. The popup has to close for that. */
+  pick: () => void;
+  forget: () => Promise<VideoState | null>;
 }
 
-const describe = (video: VideoState) =>
-  video.found ? `Video found: ${video.label}` : 'No video found on this page.';
+const BUTTON =
+  'mt-2 w-full cursor-pointer rounded bg-slate-800 px-3 py-2 text-sm font-medium hover:bg-slate-700';
 
-/** Says whether Layzen can see a video player. */
-export function VideoStatus({ detect }: VideoStatusProps) {
+function describe(video: VideoState): string {
+  if (!video.found) return 'No video found on this page.';
+  return `${video.manual ? 'Your chosen video' : 'Video found'}: ${video.label}`;
+}
+
+/** Says which video player Layzen sees, and lets the user correct it. */
+export function VideoStatus({ controls }: { controls: VideoControls }) {
   const [video, setVideo] = useState<VideoState | null>(null);
 
   useEffect(() => {
     let active = true;
-    void detect().then((result) => {
+    void controls.detect().then((result) => {
       if (active) setVideo(result);
     });
     return () => {
@@ -25,5 +33,22 @@ export function VideoStatus({ detect }: VideoStatusProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return video && <p className="mt-3 text-sm break-words text-slate-300">{describe(video)}</p>;
+  return (
+    <div className="mt-3">
+      {video && <p className="text-sm break-words text-slate-300">{describe(video)}</p>}
+      {video?.manual ? (
+        <button
+          type="button"
+          className={BUTTON}
+          onClick={() => void controls.forget().then(setVideo)}
+        >
+          Use automatic detection
+        </button>
+      ) : (
+        <button type="button" className={BUTTON} onClick={controls.pick}>
+          Choose video manually
+        </button>
+      )}
+    </div>
+  );
 }

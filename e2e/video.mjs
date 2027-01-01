@@ -1,6 +1,6 @@
 // Video detection in a real page.
 import assert from 'node:assert/strict';
-import { start } from './harness.mjs';
+import { start, until } from './harness.mjs';
 
 const test = await start({
   '/': `<!doctype html><title>Videos</title>
@@ -20,10 +20,19 @@ const test = await start({
 });
 try {
   const page = await test.newPage(`${test.url}/`);
-  assert.deepEqual(await test.send(page, 'video/detect'), {
-    found: true,
-    label: 'video#main',
-  });
+  const main = { found: true, label: 'video#main', manual: false };
+  assert.deepEqual(await test.send(page, 'video/detect'), main);
+
+  // The user can pick another one, which is remembered for the site.
+  await test.send(page, 'video/pick');
+  await page.bringToFront();
+  await page.click('#side');
+  await until(page, () => !document.querySelector('layzen-picker'));
+  const chosen = { found: true, label: 'video#side', manual: true };
+  assert.deepEqual(await test.send(page, 'video/detect'), chosen);
+  await page.reload();
+  assert.deepEqual(await test.send(page, 'video/detect'), chosen);
+  assert.deepEqual(await test.send(page, 'video/forget'), main);
 
   await page.goto(`${test.url}/embed`);
   assert.equal((await test.send(page, 'video/detect')).label, 'iframe#yt (www.youtube.com)');

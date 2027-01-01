@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 
-import type { PageState, Result, VideoState } from '../shared/messaging';
+import type { PageState, Result } from '../shared/messaging';
 import type { Template } from '../shared/types';
 import { ApplyTemplate } from './ApplyTemplate';
 import { AutoApply } from './AutoApply';
 import type { SiteAccess } from './autoApplyAccess';
 import type { Connection } from './connectActiveTab';
-import { VideoStatus } from './VideoStatus';
+import { VideoStatus, type VideoControls } from './VideoStatus';
 
 interface PopupProps {
   version: string;
@@ -17,7 +17,7 @@ interface PopupProps {
   onOpenDashboard: () => void;
   siteAccess: SiteAccess;
   applyTemplate: (tabId: number, template: Template) => Promise<number | null>;
-  detectVideo: (tabId: number) => Promise<VideoState | null>;
+  videoControls: (tabId: number) => VideoControls;
 }
 
 const BUTTON = 'mt-3 w-full cursor-pointer rounded px-3 py-2 text-sm font-medium';
@@ -60,7 +60,7 @@ export function Popup(props: PopupProps) {
           {connection.data.editing ? 'Stop editing' : 'Start editing'}
         </button>
       )}
-      {connection?.ok && <VideoStatus detect={() => props.detectVideo(connection.data.tabId)} />}
+      {connection?.ok && <VideoStatus controls={props.videoControls(connection.data.tabId)} />}
       {connection?.ok && (
         <ApplyTemplate
           apply={(template) => props.applyTemplate(connection.data.tabId, template)}

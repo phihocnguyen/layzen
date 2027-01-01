@@ -3,7 +3,7 @@ import { createEditor } from '../editor/createEditor';
 import { createSession } from '../editor/session';
 import { createListener, type PageState } from '../shared/messaging';
 import { PROFILE_PREFIX } from '../storage/profiles';
-import { videoState } from './video';
+import { forgetManualPick, startManualPick, stopVideo, videoState } from './video';
 import { persistLayout } from './persistLayout';
 
 declare global {
@@ -52,6 +52,12 @@ const listeners = [
     return { ...pageState(), matched };
   }),
   createListener('video/detect', videoState),
+  createListener('video/forget', forgetManualPick),
+  createListener('video/pick', () => {
+    // Two pickers would fight over the same clicks.
+    editor.close();
+    return startManualPick();
+  }),
 ];
 listeners.forEach((listener) => {
   chrome.runtime.onMessage.addListener(listener);
@@ -67,6 +73,7 @@ globalThis.layzenDispose = () => {
   chrome.storage.local.onChanged.removeListener(onStorageChanged);
   layout?.stop();
   editor.dispose();
+  stopVideo();
   listeners.forEach((listener) => {
     chrome.runtime.onMessage.removeListener(listener);
   });

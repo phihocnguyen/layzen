@@ -10,6 +10,8 @@ export interface VideoState {
   found: boolean;
   /** A short name for the player, empty if none was found. */
   label: string;
+  /** Whether the user picked it. */
+  manual: boolean;
 }
 
 /** Every message Layzen sends, with the payload it carries and the reply it expects. */
@@ -28,6 +30,10 @@ export interface Protocol {
   };
   /** Popup to content script: look for the main video player. */
   'video/detect': { request: null; response: VideoState };
+  /** Popup to content script: let the user click the player. */
+  'video/pick': { request: null; response: null };
+  /** Popup to content script: drop the user's choice for this site. */
+  'video/forget': { request: null; response: VideoState };
 }
 
 export type MessageType = keyof Protocol;
@@ -62,6 +68,8 @@ const validators: Validators = {
     Array.isArray(payload.rules) &&
     payload.rules.every(isStyleRule),
   'video/detect': (payload): payload is null => payload === null,
+  'video/pick': (payload): payload is null => payload === null,
+  'video/forget': (payload): payload is null => payload === null,
 };
 
 function isMessage<T extends MessageType>(value: unknown, type: T): value is Message<T> {
