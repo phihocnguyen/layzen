@@ -56,7 +56,7 @@ export async function start(pages) {
     const page = await browser.newPage();
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (message) => {
-      if (message.type() === 'error' && !message.text().includes('404')) errors.push(message.text());
+      if (message.type() === 'error' && !/404|ERR_BLOCKED_BY_CLIENT/.test(message.text())) errors.push(message.text());
     });
     if (address) await page.goto(address);
     return page;

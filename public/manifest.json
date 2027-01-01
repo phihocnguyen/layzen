@@ -10,7 +10,7 @@
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
-  "permissions": ["activeTab", "scripting", "storage"],
+  "permissions": ["activeTab", "declarativeNetRequest", "scripting", "storage"],
   "optional_host_permissions": ["*://*/*"],
   "action": {
     "default_title": "Layzen",
@@ -29,6 +29,12 @@
       "suggested_key": { "default": "Alt+Shift+C" },
       "description": "Turn Cinema Mode on or off"
     }
+  },
+  "declarative_net_request": {
+    "rule_resources": [
+      { "id": "easylist", "enabled": false, "path": "rules/easylist.json" },
+      { "id": "abpvn", "enabled": false, "path": "rules/abpvn.json" }
+    ]
   },
   "background": {
     "service_worker": "background.js",
