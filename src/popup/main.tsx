@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import '../ui/tailwind.css';
+import { siteAccess } from './autoApplyAccess';
 import { connectActiveTab, setEditing } from './connectActiveTab';
 import { Popup } from './Popup';
 
@@ -16,6 +17,7 @@ createRoot(container).render(
       version={chrome.runtime.getManifest().version}
       connect={connectActiveTab}
       setEditing={setEditing}
+      siteAccess={siteAccess}
       onEditingChanged={() => {
         window.close();
       }}

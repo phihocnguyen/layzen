@@ -18,7 +18,7 @@ CLAUDE.md names the eight phases but no tasks. This breakdown is a proposal; edi
 
 ## Phase 2: Website Profiles & Template Engine
 - [x] 2.1 Persist per-domain profiles
-- [ ] 2.2 Apply profiles automatically, including dynamic pages (MutationObserver)
+- [x] 2.2 Apply profiles automatically, including dynamic pages (MutationObserver)
 - [ ] 2.3 Profile management in the dashboard
 - [ ] 2.4 Universal templates
 - [ ] 2.5 Validated template import and export

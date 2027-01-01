@@ -40,6 +40,8 @@ const ALLOWED_PROPERTIES = new Set([
 const UNSAFE_VALUE = /[{};<>@\\!]|\/\*|url\s*\(|image-set|image\s*\(|expression\s*\(/i;
 
 const MARKER = 'data-layzen-styles';
+// Stops a page that keeps removing the stylesheet from looping forever.
+const MAX_RESTORES = 50;
 
 export function isAllowedDeclaration(property: string, value: string): boolean {
   return (
@@ -75,14 +77,19 @@ function matching(page: Document, selector: string): Element[] | null {
 }
 
 export function createStyleEngine(page: Document = document): StyleEngine {
+  let observer: MutationObserver | null = null;
+  let restores = 0;
+
   function clear(): void {
+    observer?.disconnect();
+    observer = null;
     // Also removes a sheet left behind by an earlier copy of the content script.
     page.querySelectorAll(`style[${MARKER}]`).forEach((style) => {
       style.remove();
     });
   }
 
-  function apply(rules: readonly StyleRule[]): ApplyResult {
+  function render(rules: readonly StyleRule[]): ApplyResult {
     clear();
     const result: ApplyResult = { applied: [], rejected: [] };
     if (rules.length === 0) return result;
@@ -104,9 +111,12 @@ export function createStyleEngine(page: Document = document): StyleEngine {
         (element) => element === page.documentElement || element === page.body,
       );
 
+      // Elements may appear later, so the page itself is also excluded in the selector.
+      const hides = 'display' in rule.declarations || 'visibility' in rule.declarations;
+      const exclusion = hides ? ':not(html, body)' : '';
       // The impossible id raises specificity above the site's own rules.
       const index = sheet.insertRule(
-        `:is(${rule.selector}):not(#layzen-none) {}`,
+        `:is(${rule.selector}):not(#layzen-none)${exclusion} {}`,
         sheet.cssRules.length,
       );
       const { style: target } = sheet.cssRules[index] as CSSStyleRule;
@@ -126,7 +136,19 @@ export function createStyleEngine(page: Document = document): StyleEngine {
         result.applied.push({ selector: rule.selector, declarations });
       }
     }
+    // Some frameworks remove elements they did not create.
+    observer = new MutationObserver(() => {
+      if (style.isConnected || restores >= MAX_RESTORES) return;
+      restores += 1;
+      render(rules);
+    });
+    observer.observe(page.documentElement, { childList: true });
     return result;
+  }
+
+  function apply(rules: readonly StyleRule[]): ApplyResult {
+    restores = 0;
+    return render(rules);
   }
 
   return { apply, clear };

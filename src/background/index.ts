@@ -1,7 +1,18 @@
 import { createListener } from '../shared/messaging';
+import { PROFILE_PREFIX } from '../storage/profiles';
+import { syncRegistration } from './autoApply';
 import { connectPage } from './connectPage';
 import { handleInstalled } from './lifecycle';
 
+const sync = () => void syncRegistration();
+
 // Listeners must be registered synchronously so Chrome can wake the worker for them.
 chrome.runtime.onInstalled.addListener(handleInstalled);
+chrome.runtime.onStartup.addListener(sync);
 chrome.runtime.onMessage.addListener(createListener('page/connect', connectPage));
+// The popup may close while Chrome asks for access, so the grant is handled here.
+chrome.permissions.onAdded.addListener(sync);
+chrome.permissions.onRemoved.addListener(sync);
+chrome.storage.local.onChanged.addListener((changes) => {
+  if (Object.keys(changes).some((key) => key.startsWith(PROFILE_PREFIX))) sync();
+});

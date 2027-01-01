@@ -11,6 +11,7 @@
     "128": "icons/icon128.png"
   },
   "permissions": ["activeTab", "scripting", "storage"],
+  "optional_host_permissions": ["*://*/*"],
   "action": {
     "default_title": "Layzen",
     "default_popup": "popup.html",

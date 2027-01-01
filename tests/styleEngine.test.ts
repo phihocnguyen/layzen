@@ -75,6 +75,26 @@ describe('createStyleEngine', () => {
     expect(result.applied).toEqual([{ selector: 'p', declarations: { opacity: '1' } }]);
   });
 
+  it('restores its stylesheet if the page removes it, until cleared', async () => {
+    const engine = createStyleEngine();
+    engine.apply([{ selector: 'p', declarations: { color: 'red' } }]);
+
+    sheets()[0]?.remove();
+    await vi.waitFor(() => {
+      expect(css()).toContain('color: red');
+    });
+
+    engine.clear();
+    await Promise.resolve();
+    expect(sheets()).toHaveLength(0);
+  });
+
+  it('never lets a hiding rule match the page itself', () => {
+    createStyleEngine().apply([{ selector: '.later', declarations: hidden() }]);
+
+    expect(css()).toContain(':not(html, body)');
+  });
+
   it('refuses to hide the whole page', () => {
     const result = createStyleEngine().apply([
       { selector: 'body', declarations: { ...hidden(), color: 'red' } },

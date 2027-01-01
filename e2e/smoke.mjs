@@ -114,7 +114,7 @@ try {
   let { popup, state } = await openPopup(page);
   assert.deepEqual(state, {
     status: 'Connected to 127.0.0.1.',
-    buttons: ['Start editing', 'Open dashboard'],
+    buttons: ['Start editing', 'Apply automatically on this site', 'Open dashboard'],
     width: '320px',
   });
   await leavePopup(popup, 'Start editing');
@@ -174,7 +174,11 @@ try {
 
   // Reopening the popup must find the editor still running.
   ({ popup, state } = await openPopup(page));
-  assert.deepEqual(state.buttons, ['Stop editing', 'Open dashboard']);
+  assert.deepEqual(state.buttons, [
+    'Stop editing',
+    'Apply automatically on this site',
+    'Open dashboard',
+  ]);
   assert.ok(await editorOpen(), 'Opening the popup closed the editor');
   await leavePopup(popup, 'Stop editing');
   await page.waitForFunction(() => !document.querySelector('layzen-root'));

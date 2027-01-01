@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 
 import type { PageState, Result } from '../shared/messaging';
+import { AutoApply } from './AutoApply';
+import type { SiteAccess } from './autoApplyAccess';
 import type { Connection } from './connectActiveTab';
 
 interface PopupProps {
@@ -10,6 +12,7 @@ interface PopupProps {
   /** Called once the page has changed, so the popup can get out of the way. */
   onEditingChanged: () => void;
   onOpenDashboard: () => void;
+  siteAccess: SiteAccess;
 }
 
 const BUTTON = 'mt-3 w-full cursor-pointer rounded px-3 py-2 text-sm font-medium';
@@ -51,6 +54,9 @@ export function Popup(props: PopupProps) {
         >
           {connection.data.editing ? 'Stop editing' : 'Start editing'}
         </button>
+      )}
+      {connection?.ok && connection.data.hostname && (
+        <AutoApply hostname={connection.data.hostname} access={props.siteAccess} />
       )}
       <button
         type="button"

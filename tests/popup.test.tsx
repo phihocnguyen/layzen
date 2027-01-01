@@ -14,6 +14,11 @@ function renderPopup(overrides: Partial<Parameters<typeof Popup>[0]> = {}) {
     setEditing: vi.fn(() => Promise.resolve({ ok: true as const, data: page })),
     onEditingChanged: vi.fn(),
     onOpenDashboard: vi.fn(),
+    siteAccess: {
+      isAllowed: () => new Promise<boolean>(() => undefined),
+      allow: () => Promise.resolve(true),
+      revoke: () => Promise.resolve(true),
+    },
     ...overrides,
   };
   render(<Popup {...props} />);
