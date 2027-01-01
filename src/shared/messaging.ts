@@ -6,6 +6,12 @@ export interface PageState {
   editing: boolean;
 }
 
+export interface VideoState {
+  found: boolean;
+  /** A short name for the player, empty if none was found. */
+  label: string;
+}
+
 /** Every message Layzen sends, with the payload it carries and the reply it expects. */
 export interface Protocol {
   /** Popup to background: make sure the content script is running in a tab. */
@@ -16,6 +22,8 @@ export interface Protocol {
   'editor/set': { request: { active: boolean }; response: PageState };
   /** Popup to content script: add a template's rules to the page. */
   'template/apply': { request: { rules: StyleRule[] }; response: PageState };
+  /** Popup to content script: look for the main video player. */
+  'video/detect': { request: null; response: VideoState };
 }
 
 export type MessageType = keyof Protocol;
@@ -49,6 +57,7 @@ const validators: Validators = {
     'rules' in payload &&
     Array.isArray(payload.rules) &&
     payload.rules.every(isStyleRule),
+  'video/detect': (payload): payload is null => payload === null,
 };
 
 function isMessage<T extends MessageType>(value: unknown, type: T): value is Message<T> {

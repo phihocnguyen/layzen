@@ -24,7 +24,7 @@ CLAUDE.md names the eight phases but no tasks. This breakdown is a proposal; edi
 - [x] 2.5 Validated template import and export
 
 ## Phase 3: Video Zone Detection
-- [ ] 3.1 Primary player detection
+- [x] 3.1 Primary player detection
 - [ ] 3.2 Dynamic and iframe players
 - [ ] 3.3 Manual player selection fallback
 

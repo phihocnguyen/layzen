@@ -3,6 +3,7 @@ import { createEditor } from '../editor/createEditor';
 import { createSession } from '../editor/session';
 import { createListener, type PageState } from '../shared/messaging';
 import { PROFILE_PREFIX } from '../storage/profiles';
+import { videoState } from './video';
 import { persistLayout } from './persistLayout';
 
 declare global {
@@ -46,6 +47,7 @@ const listeners = [
     session.merge(rules);
     return pageState();
   }),
+  createListener('video/detect', videoState),
 ];
 listeners.forEach((listener) => {
   chrome.runtime.onMessage.addListener(listener);

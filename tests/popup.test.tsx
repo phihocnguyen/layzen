@@ -16,6 +16,7 @@ function renderPopup(overrides: Partial<Parameters<typeof Popup>[0]> = {}) {
     onEditingChanged: vi.fn(),
     onOpenDashboard: vi.fn(),
     applyTemplate: () => Promise.resolve(true),
+    detectVideo: () => Promise.resolve({ found: true, label: 'video#main' }),
     siteAccess: {
       isAllowed: () => new Promise<boolean>(() => undefined),
       allow: () => Promise.resolve(true),
@@ -78,6 +79,12 @@ describe('Popup', () => {
 
     expect(await screen.findByText('The page went away.')).toBeDefined();
     expect(props.onEditingChanged).not.toHaveBeenCalled();
+  });
+
+  it('says which video it found', async () => {
+    renderPopup();
+
+    expect(await screen.findByText('Video found: video#main')).toBeDefined();
   });
 
   it('opens the dashboard', () => {
