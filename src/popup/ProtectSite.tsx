@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { getProtection, saveProtection } from '../storage/protection';
 import { CARD, SECONDARY } from '../ui/styles';
+import { Switch, SWITCH_ROW } from '../ui/Switch';
 import { useStored } from '../ui/useStored';
 import type { SiteAccess } from './autoApplyAccess';
 
@@ -47,16 +48,14 @@ export function ProtectSite({ hostname, access, removeBanners, onPageChanged }: 
       <button type="button" className={`${SECONDARY} mb-3 w-full py-2`} onClick={remove}>
         Remove a banner
       </button>
-      <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-300">
-        <input
-          type="checkbox"
-          className="size-4 accent-blue-500"
+      <label className={SWITCH_ROW}>
+        Block pop-ups and click traps on this site
+        <Switch
           checked={protection.enabled}
           onChange={(event) => {
             change(event.target.checked);
           }}
         />
-        Block pop-ups and click traps on this site
       </label>
       {protection.enabled && allowed === false && (
         <p className="mt-2 text-xs text-amber-400">

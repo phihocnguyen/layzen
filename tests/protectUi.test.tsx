@@ -27,7 +27,7 @@ describe('ProtectSite', () => {
         onPageChanged={() => undefined}
       />);
 
-    fireEvent.click(await screen.findByRole('checkbox'));
+    fireEvent.click(await screen.findByRole('switch'));
 
     expect(access.allow).toHaveBeenCalledWith('a.test');
     expect(await screen.findByText(/stops when the page reloads/)).toBeDefined();

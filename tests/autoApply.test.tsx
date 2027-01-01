@@ -125,8 +125,9 @@ describe('AutoApply', () => {
     allow: vi.fn(() => Promise.resolve(true)),
     revoke: vi.fn(() => Promise.resolve(true)),
   });
-  const ON = 'Apply automatically on this site';
-  const OFF = 'Stop applying automatically';
+  const NAME = 'Apply layout automatically';
+  const ON = { name: NAME, checked: false };
+  const OFF = { name: NAME, checked: true };
 
   beforeEach(() => {
     stubStorage();
@@ -138,13 +139,13 @@ describe('AutoApply', () => {
     const allSites = { has: () => Promise.resolve(true), request: () => Promise.resolve(true) };
     render(<AutoApply hostname="a.test" access={site} allSites={allSites} />);
 
-    fireEvent.click(await screen.findByRole('button', { name: OFF }));
-    await screen.findByRole('button', { name: ON });
+    fireEvent.click(await screen.findByRole('switch', OFF));
+    await screen.findByRole('switch', ON);
     await expect(getProfile('a.test')).resolves.toMatchObject({ enabled: false });
     expect(site.revoke).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole('button', { name: ON }));
-    await screen.findByRole('button', { name: OFF });
+    fireEvent.click(screen.getByRole('switch', ON));
+    await screen.findByRole('switch', OFF);
     await expect(getProfile('a.test')).resolves.toMatchObject({ enabled: true });
   });
 
@@ -152,19 +153,19 @@ describe('AutoApply', () => {
     const site = access(false);
     render(<AutoApply hostname="a.test" access={site} />);
 
-    fireEvent.click(await screen.findByRole('button', { name: ON }));
+    fireEvent.click(await screen.findByRole('switch', ON));
 
     expect(site.allow).toHaveBeenCalledWith('a.test');
-    expect(await screen.findByRole('button', { name: OFF })).toBeDefined();
+    expect(await screen.findByRole('switch', OFF)).toBeDefined();
   });
 
   it('gives access back', async () => {
     const site = access(true);
     render(<AutoApply hostname="a.test" access={site} />);
 
-    fireEvent.click(await screen.findByRole('button', { name: OFF }));
+    fireEvent.click(await screen.findByRole('switch', OFF));
 
-    expect(await screen.findByRole('button', { name: ON })).toBeDefined();
+    expect(await screen.findByRole('switch', ON)).toBeDefined();
     expect(site.revoke).toHaveBeenCalledWith('a.test');
   });
 
@@ -172,7 +173,7 @@ describe('AutoApply', () => {
     const site = { ...access(false), allow: () => Promise.reject(new Error('invalid')) };
     render(<AutoApply hostname="a.test" access={site} />);
 
-    fireEvent.click(await screen.findByRole('button', { name: ON }));
+    fireEvent.click(await screen.findByRole('switch', ON));
 
     expect(await screen.findByText(/can’t be changed here/)).toBeDefined();
   });

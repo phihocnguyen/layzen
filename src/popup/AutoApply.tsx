@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { getProfile, saveProfile } from '../storage/profiles';
-import { CARD, LABEL, SECONDARY } from '../ui/styles';
+import { CARD } from '../ui/styles';
+import { Switch, SWITCH_ROW } from '../ui/Switch';
 import { useStored } from '../ui/useStored';
 import type { AllSitesAccess, SiteAccess } from './autoApplyAccess';
 
@@ -76,16 +77,15 @@ export function AutoApply({ hostname, access, allSites }: AutoApplyProps) {
 
   return (
     <div className={CARD}>
-      <h2 className={`${LABEL} mb-2`}>Automatic layout</h2>
-      {applying && (
-        <p className="mb-2 text-xs text-emerald-300">Saved layouts apply automatically here.</p>
-      )}
-      {/* With access everywhere and nothing saved, there is nothing to switch off. */}
-      {!(applying && everywhere && !profile) && (
-        <button type="button" onClick={toggle} className={`${SECONDARY} w-full py-2`}>
-          {applying ? 'Stop applying automatically' : 'Apply automatically on this site'}
-        </button>
-      )}
+      <label className={SWITCH_ROW}>
+        Apply layout automatically
+        <Switch
+          checked={applying}
+          // With access everywhere and nothing saved, there is nothing to switch off.
+          disabled={applying && everywhere && !profile}
+          onChange={toggle}
+        />
+      </label>
     </div>
   );
 }

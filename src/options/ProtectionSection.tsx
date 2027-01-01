@@ -1,5 +1,6 @@
 import { deleteProtection, listProtection, saveProtection } from '../storage/protection';
 import { CARD, DANGER, SECONDARY } from '../ui/styles';
+import { Switch } from '../ui/Switch';
 import { useStored } from '../ui/useStored';
 
 export function ProtectionSection() {
@@ -9,7 +10,7 @@ export function ProtectionSection() {
   if (sites.length === 0) {
     return (
       <p className={`${CARD} mt-4 p-8 text-center text-sm text-slate-300`}>
-        No protected sites yet. Open a website, click the Layzen icon and tick Block pop-ups and
+        No protected sites yet. Open a website, click the Layzen icon and turn on Block pop-ups and
         click traps.
       </p>
     );
@@ -20,9 +21,7 @@ export function ProtectionSection() {
         <li key={hostname} className={`${CARD} p-4`}>
           <div className="flex items-center justify-between gap-4">
             <label className="flex min-w-0 items-center gap-3 font-medium">
-              <input
-                type="checkbox"
-                className="size-4 accent-blue-500"
+              <Switch
                 checked={enabled}
                 onChange={(event) => {
                   void saveProtection(hostname, { enabled: event.target.checked });

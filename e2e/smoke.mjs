@@ -121,7 +121,7 @@ try {
   let { popup, state } = await openPopup(page);
   assert.deepEqual(state, {
     status: 'Connected to 127.0.0.1.',
-    buttons: ['Start editing', 'Cinema Mode', 'Choose video manually', 'Apply automatically on this site', 'Remove banners', 'Remove a banner', 'Open dashboard'],
+    buttons: ['Start editing', 'Cinema Mode', 'Choose video manually', 'Remove a banner', 'Open dashboard'],
     width: '320px',
   });
   await leavePopup(popup, 'Start editing');
@@ -185,8 +185,6 @@ try {
     'Stop editing',
     'Cinema Mode',
     'Choose video manually',
-    'Apply automatically on this site',
-    'Remove banners',
     'Remove a banner',
     'Open dashboard',
   ]);

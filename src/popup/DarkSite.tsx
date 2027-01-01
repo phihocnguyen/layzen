@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { getDarkSite, saveDarkSite } from '../storage/darkMode';
 import { CARD } from '../ui/styles';
+import { Switch, SWITCH_ROW } from '../ui/Switch';
 import { useStored } from '../ui/useStored';
 import type { SiteAccess } from './autoApplyAccess';
 
@@ -35,16 +36,14 @@ export function DarkSite({ hostname, access }: DarkSiteProps) {
 
   return (
     <div className={CARD}>
-      <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-300">
-        <input
-          type="checkbox"
-          className="size-4 accent-blue-500"
+      <label className={SWITCH_ROW}>
+        Dark mode on this site
+        <Switch
           checked={site.enabled}
           onChange={(event) => {
             change(event.target.checked);
           }}
         />
-        Dark mode on this site
       </label>
       {site.enabled && allowed === false && (
         <p className="mt-2 text-xs text-amber-400">

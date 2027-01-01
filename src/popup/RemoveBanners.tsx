@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 
 import { getAdblock, saveAdblock } from '../storage/adblock';
-import { CARD, PRIMARY, SECONDARY } from '../ui/styles';
+import { CARD, SECONDARY } from '../ui/styles';
+import { Switch, SWITCH_ROW } from '../ui/Switch';
 import { useStored } from '../ui/useStored';
 import type { AllSitesAccess } from './autoApplyAccess';
 
@@ -32,15 +33,15 @@ export function RemoveBanners({ access }: { access: AllSitesAccess }) {
 
   return (
     <div className={CARD}>
-      <button
-        type="button"
-        className={`${adblock.enabled ? SECONDARY : PRIMARY} w-full py-2`}
-        onClick={() => {
-          toggle(!adblock.enabled);
-        }}
-      >
-        {adblock.enabled ? 'Stop removing banners' : 'Remove banners'}
-      </button>
+      <label className={SWITCH_ROW}>
+        Remove banners
+        <Switch
+          checked={adblock.enabled}
+          onChange={(event) => {
+            toggle(event.target.checked);
+          }}
+        />
+      </label>
       {adblock.enabled && allowed !== false && (
         <p className="mt-2 text-xs text-emerald-300">Adverts are removed on every website.</p>
       )}

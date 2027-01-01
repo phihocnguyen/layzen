@@ -118,11 +118,12 @@ describe('Popup', () => {
   it('switches banner removal on and off', async () => {
     const props = renderPopup();
 
-    (await screen.findByRole('button', { name: 'Remove banners' })).click();
+    (await screen.findByRole('switch', { name: 'Remove banners' })).click();
 
     expect(props.allSites.request).toHaveBeenCalledOnce();
-    (await screen.findByRole('button', { name: 'Stop removing banners' })).click();
-    expect(await screen.findByRole('button', { name: 'Remove banners' })).toBeDefined();
+    await screen.findByRole('switch', { name: 'Remove banners', checked: true });
+    screen.getByRole('switch', { name: 'Remove banners' }).click();
+    expect(await screen.findByRole('switch', { name: 'Remove banners', checked: false })).toBeDefined();
   });
 
   it('opens the dashboard', () => {

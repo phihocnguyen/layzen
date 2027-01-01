@@ -70,7 +70,7 @@ try {
     await test.browser.waitForTarget((target) => target.url().endsWith('/popup.html'))
   ).asPage();
   await (await popup.waitForSelector('aria/Remove banners')).click();
-  await popup.waitForSelector('aria/Stop removing banners');
+  await popup.waitForSelector('[role=switch]:checked');
   await popup.close();
   await page.bringToFront();
   await shown(0);

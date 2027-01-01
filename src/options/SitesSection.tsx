@@ -3,6 +3,7 @@ import type { SiteProfile } from '../shared/types';
 import { deleteProfile, listProfiles, saveProfile } from '../storage/profiles';
 import { useStored } from '../ui/useStored';
 import { CARD, DANGER } from '../ui/styles';
+import { Switch } from '../ui/Switch';
 
 /** Forgets a site: its saved layout and any access granted for it. */
 async function forget(hostname: string): Promise<void> {
@@ -23,9 +24,7 @@ function SiteRow({ profile }: { profile: SiteProfile }) {
       </div>
       <div className="flex shrink-0 items-center gap-3">
         <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            className="relative h-5 w-9 cursor-pointer appearance-none rounded-full bg-slate-600 transition before:absolute before:top-0.5 before:left-0.5 before:size-4 before:rounded-full before:bg-white before:transition checked:bg-blue-500 checked:before:translate-x-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+          <Switch
             checked={enabled}
             onChange={(event) => {
               void saveProfile({ ...profile, enabled: event.target.checked });

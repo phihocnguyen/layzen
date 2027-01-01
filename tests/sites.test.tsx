@@ -38,7 +38,7 @@ describe('SitesSection', () => {
   it('lists sites and turns one off', async () => {
     const data = setup({ 'profile:a.test': profile });
 
-    const toggle = await screen.findByRole<HTMLInputElement>('checkbox', { name: 'Enabled' });
+    const toggle = await screen.findByRole<HTMLInputElement>('switch', { name: 'Enabled' });
     expect(screen.getByText(/1 changed element /)).toBeDefined();
     fireEvent.click(toggle);
 
