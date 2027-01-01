@@ -1,5 +1,7 @@
 // The captions, drawn over the video. Like the Cinema Mode bar they are a popover
 // of their own, so they sit above the page, a lifted player and fullscreen.
+import { DEFAULT_STYLE, SIZES, type CaptionStyle } from '../storage/captionStyle';
+
 const HOST_TAG = 'layzen-captions';
 
 /** A finished sentence stays this long: the recognizer has already heard a pause. */
@@ -9,13 +11,18 @@ const STALE_MS = 3000;
 
 const STYLE = `
   div { display: flex; justify-content: center;
-    font: 500 var(--size)/1.35 system-ui, sans-serif; color: #fff; text-align: center; }
-  p { margin: 0; padding: 2px 10px; border-radius: 6px; background: rgb(0 0 0 / 75%);
-    max-width: 100%; overflow-wrap: anywhere; }
+    font: 500 var(--size)/1.35 system-ui, sans-serif; color: var(--color); text-align: center; }
+  p { margin: 0; padding: 2px 10px; border-radius: 6px; max-width: 100%; overflow-wrap: anywhere; }
+  [data-look="box"] p { background: rgb(0 0 0 / 75%); }
+  [data-look="outline"] p { font-weight: 700; text-shadow: -2px -2px 0 #000, 0 -2px 0 #000,
+    2px -2px 0 #000, 2px 0 0 #000, 2px 2px 0 #000, 0 2px 0 #000, -2px 2px 0 #000, -2px 0 0 #000; }
+  [data-look="shadow"] p { text-shadow: 2px 2px 4px #000, 0 0 8px #000; }
+  [data-look="bold"] p { font-weight: 800; text-shadow: 0 1px 2px rgb(0 0 0 / 80%); }
 `;
 
 export interface Captions {
   show: (text: string, final: boolean) => void;
+  restyle: (style: CaptionStyle) => void;
   dispose: () => void;
 }
 
@@ -35,6 +42,8 @@ export function createCaptions(findVideo: () => Promise<Element | null>): Captio
   host.attachShadow({ mode: 'open' }).append(style, box);
 
   let video: Element | null = null;
+  let look = DEFAULT_STYLE;
+  box.dataset.look = look.look;
   let stale: number | undefined;
 
   function place(): void {
@@ -44,7 +53,11 @@ export function createCaptions(findVideo: () => Promise<Element | null>): Captio
     const left = usable ? area.left : 0;
     const bottom = usable ? Math.min(area.bottom, window.innerHeight) : window.innerHeight;
     const height = usable ? area.height : window.innerHeight;
-    const size = Math.max(14, Math.min(34, Math.round(width / 38)));
+    const fitted = Math.max(14, Math.min(34, width / 38));
+    const size = Math.round(fitted * (SIZES[look.size] ?? 1));
+    const top = usable ? area.top : 0;
+    // Never below the video or the window.
+    const edge = Math.min(top + (height * look.position) / 100, bottom);
     const rules = [
       'all: initial',
       'position: fixed',
@@ -59,9 +72,9 @@ export function createCaptions(findVideo: () => Promise<Element | null>): Captio
       `width: ${String(width * 0.84)}px`,
       'right: auto',
       'top: auto',
-      // Above the controls most players show along their lower edge.
-      `bottom: ${String(window.innerHeight - bottom + height * 0.11)}px`,
+      `bottom: ${String(window.innerHeight - edge)}px`,
       `--size: ${String(size)}px`,
+      `--color: rgb(${look.color.join(' ')})`,
     ];
     host.style.cssText = rules.map((rule) => `${rule} !important`).join(';');
   }
@@ -119,6 +132,11 @@ export function createCaptions(findVideo: () => Promise<Element | null>): Captio
         },
         final ? LINGER_MS : STALE_MS,
       );
+    },
+    restyle(style) {
+      look = style;
+      box.dataset.look = style.look;
+      if (host.isConnected) place();
     },
     dispose() {
       window.clearInterval(follow);

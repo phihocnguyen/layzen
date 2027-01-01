@@ -1,6 +1,12 @@
 // Injected into the captioned tab: shows what the background sends.
 import { createCaptions, type Captions } from '../caption/overlay';
 import { createListener } from '../shared/messaging';
+import {
+  CAPTION_STYLE_KEY,
+  DEFAULT_STYLE,
+  getCaptionStyle,
+  readCaptionStyle,
+} from '../storage/captionStyle';
 import { findPlayer } from './video';
 
 declare global {
@@ -17,6 +23,19 @@ try {
 let captions: Captions | null = null;
 const video = async () => (await findPlayer())?.element ?? null;
 
+// The look chosen on the Cinema Mode bar, followed while it changes.
+let style = DEFAULT_STYLE;
+function restyle(next: typeof style): void {
+  style = next;
+  captions?.restyle(style);
+}
+void getCaptionStyle().then(restyle);
+const onStored = (changes: Record<string, chrome.storage.StorageChange>, area: string) => {
+  const change = changes[CAPTION_STYLE_KEY];
+  if (area === 'local' && change) restyle(readCaptionStyle(change.newValue));
+};
+chrome.storage.onChanged.addListener(onStored);
+
 function remove(): null {
   captions?.dispose();
   captions = null;
@@ -25,7 +44,10 @@ function remove(): null {
 
 const listeners = [
   createListener('caption/text', ({ text, final }) => {
-    captions ??= createCaptions(video);
+    if (!captions) {
+      captions = createCaptions(video);
+      captions.restyle(style);
+    }
     captions.show(text, final);
     return null;
   }),
@@ -37,6 +59,7 @@ listeners.forEach((listener) => {
 
 globalThis.layzenCaptionsDispose = () => {
   remove();
+  chrome.storage.onChanged.removeListener(onStored);
   listeners.forEach((listener) => {
     chrome.runtime.onMessage.removeListener(listener);
   });

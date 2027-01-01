@@ -173,10 +173,11 @@ export function createCinema(onExit: () => void = () => undefined): Cinema {
       if (event.key !== 'Escape') return;
       event.preventDefault();
       event.stopPropagation();
-      exit();
+      // The first Escape closes the subtitle settings, if they are open.
+      if (!controls.closeSettings()) exit();
     };
     window.addEventListener('keydown', onKeyDown, true);
-    const removeControls = showControls({
+    const controls = showControls({
       video: media instanceof HTMLVideoElement ? media : null,
       onExit: exit,
     });
@@ -185,7 +186,7 @@ export function createCinema(onExit: () => void = () => undefined): Cinema {
     window.dispatchEvent(new Event('resize'));
 
     undo = () => {
-      removeControls();
+      controls.remove();
       observer.disconnect();
       window.removeEventListener('keydown', onKeyDown, true);
       restore();

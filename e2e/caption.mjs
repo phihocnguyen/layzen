@@ -78,6 +78,23 @@ try {
   );
   if (screenshot) await page.screenshot({ path: screenshot.replace('.png', '-cinema.png') });
 
+  // The subtitle settings on the bar change the captions at once.
+  await (await page.waitForSelector('aria/Subtitle settings')).click();
+  await (await page.waitForSelector('aria/Yellow')).click();
+  await (await page.waitForSelector('aria/Largest')).click();
+  await page.waitForFunction(() => {
+    const host = document.querySelector('layzen-captions');
+    return host?.style.getPropertyValue('--color') === 'rgb(253 224 71)';
+  });
+  await page.waitForFunction(
+    () => document.querySelector('layzen-captions')?.shadowRoot.querySelector('p'),
+    { timeout: 30000, polling: 100 },
+  );
+  if (screenshot) await page.screenshot({ path: screenshot.replace('.png', '-settings.png') });
+  await page.keyboard.press('Escape');
+  assert.ok(await page.$('[data-layzen-cinema]'), 'Escape left Cinema Mode with the settings open.');
+
+  // Switching off takes the captions and the hidden page away.
   await test.worker.evaluate(async () => {
     const [tab] = await chrome.tabs.query({ active: true });
     await chrome.tabs.remove(tab.id);
