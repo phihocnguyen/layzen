@@ -39,12 +39,9 @@ try {
   assert.ok(during.centred, 'The player is not in the middle of the window');
 
   await page.bringToFront();
-  const slider = await page.waitForSelector('aria/Darkness');
-  await slider.focus();
-  await page.keyboard.press('Home');
   assert.equal(
-    await page.$eval('#trap', (element) => getComputedStyle(element, '::backdrop').backgroundColor),
-    'rgba(0, 0, 0, 0.5)',
+    await page.$eval('#main', (element) => getComputedStyle(element.closest('[data-layzen-cinema]'), '::backdrop').backgroundColor),
+    'rgb(0, 0, 0)',
   );
   await (await page.waitForSelector('aria/Exit Cinema Mode')).click();
   await until(page, () => !document.querySelector('[data-layzen-cinema]'));

@@ -1,4 +1,5 @@
 import { originFor } from '../shared/origins';
+import { listAutoStartSites } from '../storage/cinemaSettings';
 import { listProfiles } from '../storage/profiles';
 
 const SCRIPT_ID = 'layzen-layouts';
@@ -12,11 +13,13 @@ async function isAllowed(origin: string): Promise<boolean> {
   }
 }
 
-/** Sites that have a saved layout and that the user has allowed Layzen to access. */
+/** Sites with something to do on load, and that the user has allowed Layzen to access. */
 async function automaticOrigins(): Promise<string[]> {
-  const origins = (await listProfiles())
+  const layouts = (await listProfiles())
     .filter((profile) => profile.enabled && profile.rules.length > 0)
-    .map((profile) => originFor(profile.hostname));
+    .map((profile) => profile.hostname);
+  const hostnames = new Set([...layouts, ...(await listAutoStartSites())]);
+  const origins = [...hostnames].map(originFor);
   const allowed = await Promise.all(origins.map(isAllowed));
   return origins.filter((_origin, index) => allowed[index]);
 }

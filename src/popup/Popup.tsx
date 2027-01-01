@@ -5,6 +5,7 @@ import type { Template } from '../shared/types';
 import { Icon, Logo } from '../ui/Icon';
 import { PRIMARY, SECONDARY } from '../ui/styles';
 import { ApplyTemplate } from './ApplyTemplate';
+import { CinemaAuto } from './CinemaAuto';
 import { AutoApply } from './AutoApply';
 import type { SiteAccess } from './autoApplyAccess';
 import type { Connection } from './connectActiveTab';
@@ -98,6 +99,9 @@ export function Popup(props: PopupProps) {
         </p>
       )}
       {connection?.ok && <VideoStatus controls={props.videoControls(connection.data.tabId)} />}
+      {connection?.ok && connection.data.hostname && (
+        <CinemaAuto hostname={connection.data.hostname} access={props.siteAccess} />
+      )}
       {connection?.ok && (
         <ApplyTemplate
           apply={(template) => props.applyTemplate(connection.data.tabId, template)}

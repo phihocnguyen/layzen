@@ -4,6 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { findChat } from '../src/cinema/chat';
 import { createCinema, playerContainer } from '../src/cinema/cinema';
 import { createSeek, formatTime } from '../src/cinema/seek';
+import {
+  getCinemaSettings,
+  listAutoStartSites,
+  saveCinemaSettings,
+} from '../src/storage/cinemaSettings';
+import { stubStorage } from './fakeStorage';
 
 // jsdom has no popovers; these record what the browser would be asked to do.
 const show = vi.fn();
@@ -143,5 +149,17 @@ describe('playerContainer', () => {
     size('page', 1200, 2000);
 
     expect(playerContainer(video)).toBe(skin);
+  });
+});
+
+describe('cinema settings', () => {
+  it('are kept per site and reject bad values', async () => {
+    stubStorage({ 'cinema:bad.test': { autoStart: 'yes' } });
+
+    await saveCinemaSettings('a.test', { autoStart: true });
+
+    await expect(getCinemaSettings('a.test')).resolves.toEqual({ autoStart: true });
+    await expect(getCinemaSettings('bad.test')).resolves.toEqual({ autoStart: false });
+    await expect(listAutoStartSites()).resolves.toEqual(['a.test']);
   });
 });

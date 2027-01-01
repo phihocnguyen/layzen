@@ -4,7 +4,7 @@ import { createSession } from '../editor/session';
 import { createListener, type PageState } from '../shared/messaging';
 import { PROFILE_PREFIX } from '../storage/profiles';
 import { forgetManualPick, startManualPick, stopVideo, videoState } from './video';
-import { enterCinema, exitCinema, isCinemaActive } from './cinema';
+import { autoStartCinema, enterCinema, exitCinema, isCinemaActive } from './cinema';
 import { persistLayout } from './persistLayout';
 
 declare global {
@@ -100,3 +100,4 @@ globalThis.layzenDispose = () => {
 };
 
 void sync();
+void autoStartCinema(() => !editor.isOpen() && !isCinemaActive());

@@ -4,10 +4,8 @@ import { createSeek } from './seek';
 const HOST_TAG = 'layzen-cinema-controls';
 
 export interface ControlOptions {
-  dim: number;
   /** Null when the video is out of reach, as inside a cross-origin frame. */
   video: HTMLVideoElement | null;
-  onDim: (dim: number) => void;
   onExit: () => void;
 }
 
@@ -22,8 +20,7 @@ const STYLE = `
   button:last-child { background: #4f46e5; color: #fff; }
   button:last-child:hover { background: #6366f1; }
   button:focus-visible, input:focus-visible { outline: 2px solid #818cf8; outline-offset: 2px; }
-  label { display: flex; align-items: center; gap: 10px; padding: 0 4px; }
-  input { width: 100px; accent-color: #818cf8; cursor: pointer; }
+  input { accent-color: #818cf8; cursor: pointer; }
   input.seek { width: min(360px, 28vw); }
   span { display: flex; align-items: center; gap: 10px; }
   span button, span button:last-child { min-width: 0; padding: 6px 10px; background: rgb(255 255 255 / 10%); }
@@ -31,7 +28,7 @@ const STYLE = `
 `;
 
 /** Adds the bar above the player and returns a function that removes it. */
-export function showControls({ dim, video, onDim, onExit }: ControlOptions): () => void {
+export function showControls({ video, onExit }: ControlOptions): () => void {
   const host = document.createElement(HOST_TAG);
   host.style.cssText = [
     'all: initial',
@@ -73,18 +70,6 @@ export function showControls({ dim, video, onDim, onExit }: ControlOptions): () 
     bar.append(createSeek(video, events.signal));
   }
 
-  const label = document.createElement('label');
-  const slider = document.createElement('input');
-  slider.type = 'range';
-  slider.min = '0.5';
-  slider.max = '1';
-  slider.step = '0.02';
-  slider.value = String(dim);
-  slider.addEventListener('input', () => {
-    onDim(Number(slider.value));
-  });
-  label.append('Darkness', slider);
-  bar.append(label);
   button('Exit', onExit).setAttribute('aria-label', 'Exit Cinema Mode');
 
   host.attachShadow({ mode: 'closed' }).append(style, bar);

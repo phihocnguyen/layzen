@@ -14,11 +14,10 @@ const SIDE_MARGIN = '16px';
 // Space under the player for the controls bar, so the two never overlap.
 const BAR_SPACE = '64px';
 const PLAYER_HEIGHT = '(100vh - 96px)';
-export const DEFAULT_DIM = 0.92;
 
 export interface Cinema {
   /** Returns false if the browser refuses to lift this element. */
-  enter: (player: Element, dim?: number, side?: HTMLElement | null) => boolean;
+  enter: (player: Element, side?: HTMLElement | null) => boolean;
   exit: () => void;
   isActive: () => boolean;
 }
@@ -44,7 +43,7 @@ export function playerContainer(video: Element): Element {
 
 const important = (list: string[]) => list.map((item) => `${item} !important;`).join('');
 
-function styles(ratio: number, dim: number, hasSide: boolean): string {
+function styles(ratio: number, hasSide: boolean): string {
   // The width left for the player.
   const taken = `calc(${SIDE_WIDTH} + ${SIDE_MARGIN} + ${SIDE_MARGIN})`;
   const room = hasSide ? `(100vw - ${SIDE_WIDTH} - ${SIDE_MARGIN} - ${SIDE_MARGIN})` : '100vw';
@@ -94,16 +93,13 @@ function styles(ratio: number, dim: number, hasSide: boolean): string {
   return `
     ${hasSide ? sideRules : ''}
     ${target}:popover-open { ${important(fill)} }
-    ${target}::backdrop { background: rgb(0 0 0 / ${String(dim)}) !important; }
+    ${target}::backdrop { background: #000 !important; }
     ${target} [${PATH_ATTRIBUTE}] { ${important(['width: 100%', 'height: 100%', 'min-height: 0', 'max-width: none', 'max-height: none', 'margin: 0', 'padding: 0', 'top: 0', 'left: 0'])} }
     ${target} video, ${target} iframe { ${important(['width: 100%', 'height: 100%', 'max-width: none', 'max-height: none', 'object-fit: contain', 'top: 0', 'left: 0'])} }
   `;
 }
 
-export function createCinema(
-  onExit: () => void = () => undefined,
-  onDim: (dim: number) => void = () => undefined,
-): Cinema {
+export function createCinema(onExit: () => void = () => undefined): Cinema {
   let undo: (() => void) | null = null;
 
   function exit(): void {
@@ -114,7 +110,7 @@ export function createCinema(
     onExit();
   }
 
-  function enter(player: Element, dim = DEFAULT_DIM, side: HTMLElement | null = null): boolean {
+  function enter(player: Element, side: HTMLElement | null = null): boolean {
     exit();
     if (!(player instanceof HTMLElement)) return false;
 
@@ -130,7 +126,7 @@ export function createCinema(
     const ratio = width > 0 && height > 0 ? Math.round((width / height) * 1000) / 1000 : 16 / 9;
     const previousPopover = player.getAttribute('popover');
     const style = document.createElement('style');
-    style.textContent = styles(ratio, dim, !!side);
+    style.textContent = styles(ratio, !!side);
     const root = player.getRootNode();
     // Document styles do not reach into shadow roots.
     (root instanceof ShadowRoot ? root : document.documentElement).append(style);
@@ -181,12 +177,7 @@ export function createCinema(
     };
     window.addEventListener('keydown', onKeyDown, true);
     const removeControls = showControls({
-      dim,
       video: media instanceof HTMLVideoElement ? media : null,
-      onDim: (next) => {
-        style.textContent = styles(ratio, next, !!side);
-        onDim(next);
-      },
       onExit: exit,
     });
 

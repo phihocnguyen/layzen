@@ -1,4 +1,5 @@
 import { createListener } from '../shared/messaging';
+import { CINEMA_PREFIX } from '../storage/cinemaSettings';
 import { PROFILE_PREFIX } from '../storage/profiles';
 import { syncRegistration } from './autoApply';
 import { handleCommand } from './commands';
@@ -16,5 +17,7 @@ chrome.commands.onCommand.addListener((command, tab) => void handleCommand(comma
 chrome.permissions.onAdded.addListener(sync);
 chrome.permissions.onRemoved.addListener(sync);
 chrome.storage.local.onChanged.addListener((changes) => {
-  if (Object.keys(changes).some((key) => key.startsWith(PROFILE_PREFIX))) sync();
+  if (Object.keys(changes).some((key) => key.startsWith(PROFILE_PREFIX) || key.startsWith(CINEMA_PREFIX))) {
+    sync();
+  }
 });

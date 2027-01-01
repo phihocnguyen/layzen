@@ -22,7 +22,10 @@ writeFileSync(manifestPath, JSON.stringify(manifest));
 
 const server = createServer((_request, response) => {
   response.setHeader('content-type', 'text/html');
-  response.end(`<!doctype html><title>Auto apply</title><div id="ad">Advert</div>`);
+  response.end(
+    `<!doctype html><title>Auto apply</title><div id="ad">Advert</div>` +
+      `<video id="main" style="width:600px;height:338px"></video>`,
+  );
 });
 await new Promise((done) => server.listen(0, '127.0.0.1', done));
 const url = `http://127.0.0.1:${server.address().port}/`;
@@ -85,6 +88,18 @@ try {
   assert.ok(await registered(0), 'Removing the layout did not unregister the content script');
   await page.reload();
   assert.equal(await display(), 'block');
+
+  // Cinema Mode can be set to start by itself.
+  await worker.evaluate(() =>
+    chrome.storage.local.set({ 'cinema:127.0.0.1': { autoStart: true } }),
+  );
+  assert.ok(await registered(1), 'Auto start did not register the content script');
+  await page.reload();
+  await page.waitForFunction(() => document.querySelector('[data-layzen-cinema]'), {
+    polling: 100,
+  });
+  await worker.evaluate(() => chrome.storage.local.remove('cinema:127.0.0.1'));
+  assert.ok(await registered(0));
 
   assert.deepEqual(errors, []);
   console.log('Auto apply test passed: layout applied on load and survived page changes.');
