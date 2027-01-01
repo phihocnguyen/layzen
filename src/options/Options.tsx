@@ -1,4 +1,5 @@
 import { Icon, Logo } from '../ui/Icon';
+import { ProtectionSection } from './ProtectionSection';
 import { SECTIONS, type Section } from './sections';
 import { SitesSection } from './SitesSection';
 import { CARD } from '../ui/styles';
@@ -8,6 +9,7 @@ import { useHashSection } from './useHashSection';
 function SectionContent({ section }: { section: Section }) {
   if (section.id === 'sites') return <SitesSection />;
   if (section.id === 'templates') return <TemplatesSection />;
+  if (section.id === 'protection') return <ProtectionSection />;
   return <p className={`${CARD} mt-4 p-5 text-sm text-slate-300`}>{section.body}</p>;
 }
 

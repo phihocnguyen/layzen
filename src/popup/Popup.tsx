@@ -9,6 +9,7 @@ import { CinemaAuto } from './CinemaAuto';
 import { AutoApply } from './AutoApply';
 import type { SiteAccess } from './autoApplyAccess';
 import type { Connection } from './connectActiveTab';
+import { ProtectSite } from './ProtectSite';
 import { VideoStatus, type VideoControls } from './VideoStatus';
 
 interface PopupProps {
@@ -109,6 +110,9 @@ export function Popup(props: PopupProps) {
       )}
       {connection?.ok && connection.data.hostname && (
         <AutoApply hostname={connection.data.hostname} access={props.siteAccess} />
+      )}
+      {connection?.ok && connection.data.hostname && (
+        <ProtectSite hostname={connection.data.hostname} access={props.siteAccess} />
       )}
       <button type="button" onClick={onOpenDashboard} className={`${SECONDARY} py-2`}>
         Open dashboard

@@ -75,6 +75,19 @@ try {
   await until(page, () => document.getElementById('log').textContent !== '');
   assert.equal(await page.$eval('#log', (node) => node.textContent), '[object Window]');
 
+  // The notice can allow a destination, which the user can then open.
+  await page.bringToFront();
+  await protect(true);
+  await page.reload();
+  await until(page, () => window.layzenGuard === true);
+  await until(page, () => document.documentElement.getAttribute('data-layzen-guard') !== 'off');
+  await page.click('#popup');
+  await (await page.waitForSelector('layzen-notice >>> button', { visible: true })).click();
+  await until(page, () => document.documentElement.getAttribute('data-layzen-allow') === 'localhost');
+  await page.bringToFront();
+  await page.click('#popup');
+  assert.equal(await page.$eval('#log', (node) => node.textContent), '[object Window]');
+
   console.log('Protect test passed: click trap blocked and restored.');
 } finally {
   await test.close();

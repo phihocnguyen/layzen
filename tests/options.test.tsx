@@ -31,11 +31,11 @@ describe('Options', () => {
   const heading = () => screen.getByRole('heading', { level: 2 }).textContent;
 
   it('opens the section in the URL and marks its link', () => {
-    window.location.hash = '#settings';
+    window.location.hash = '#about';
     render(<Options version="1" />);
 
-    expect(heading()).toBe('Settings');
-    expect(screen.getByRole('link', { name: 'Settings' }).getAttribute('aria-current')).toBe('page');
+    expect(heading()).toBe('About');
+    expect(screen.getByRole('link', { name: 'About' }).getAttribute('aria-current')).toBe('page');
   });
 
   it('follows changes to the URL', () => {

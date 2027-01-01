@@ -1,6 +1,6 @@
 import { guardOverlays, type OverlayGuard } from '../protect/overlays';
 import { sendToBackground } from '../shared/messaging';
-import { getProtection, PROTECT_PREFIX } from '../storage/protection';
+import { getProtection, PROTECT_PREFIX, saveProtection } from '../storage/protection';
 import { hideNotice, showNotice } from './notice';
 
 /** Turns protection on and off as the setting for this site changes. */
@@ -33,6 +33,11 @@ export function watchProtection(hostname: string): () => void {
     hideNotice();
   }
 
+  async function allow(host: string): Promise<void> {
+    const { allowed } = await getProtection(hostname);
+    await saveProtection(hostname, { allowed: [...new Set([...allowed, host])] });
+  }
+
   const onBlocked = (event: Event) => {
     const { detail } = event as CustomEvent<unknown>;
     if (!guard || typeof detail !== 'string') return;
@@ -42,7 +47,12 @@ export function watchProtection(hostname: string): () => void {
     } catch {
       // Shown as it is.
     }
-    showNotice(`Layzen blocked a pop-up or redirect to ${from.slice(0, 100)}.`);
+    showNotice(`Layzen blocked a pop-up or redirect to ${from.slice(0, 100)}.`, {
+      label: 'Allow',
+      run: () => {
+        void allow(from);
+      },
+    });
   };
   const onChanged = (changes: Record<string, unknown>) => {
     if (Object.keys(changes).some((key) => key.startsWith(PROTECT_PREFIX))) void apply();
