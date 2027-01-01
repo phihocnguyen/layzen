@@ -7,6 +7,8 @@ import { resolve } from 'node:path';
 import { getInstalledBrowsers } from '@puppeteer/browsers';
 import puppeteer from 'puppeteer-core';
 
+import { checkStyleEngine, STRICT_PAGE } from './styleEngine.mjs';
+
 const [downloaded] = await getInstalledBrowsers({ cacheDir: resolve('.chrome') });
 const executablePath = process.env.CHROME_PATH ?? downloaded?.executablePath;
 assert.ok(executablePath, 'No test browser found. Run: npm run test:e2e:setup');
@@ -27,8 +29,18 @@ const HOSTILE_PAGE = `<!doctype html><title>Test page</title>
 <div style="height: 2000px"></div>
 <div id="cover">Covering everything</div>`;
 
-const server = createServer((_request, response) => {
+const server = createServer((request, response) => {
+  if (request.url === '/strict.css') {
+    response.setHeader('content-type', 'text/css');
+    response.end(STRICT_PAGE.css);
+    return;
+  }
   response.setHeader('content-type', 'text/html');
+  if (request.url === '/strict') {
+    response.setHeader('content-security-policy', STRICT_PAGE.policy);
+    response.end(STRICT_PAGE.html);
+    return;
+  }
   response.end(HOSTILE_PAGE);
 });
 await new Promise((done) => server.listen(0, '127.0.0.1', done));
@@ -181,6 +193,19 @@ try {
   // With the editor closed, the page behaves normally again.
   await page.click('#buy');
   assert.equal(await page.evaluate(() => window.bought), true);
+
+  // The editor and style engine must work under a strict content security policy.
+  await page.goto(new URL('/strict', url).href);
+  ({ popup } = await openPopup(page));
+  await leavePopup(popup, 'Start editing');
+  const strictClose = await page.waitForSelector('aria/Close editor');
+  assert.equal(
+    await strictClose.evaluate((button) => getComputedStyle(button).fontSize),
+    '14px',
+    'The page policy blocked the editor styles',
+  );
+  await strictClose.click();
+  await checkStyleEngine(page);
 
   await page.goto('chrome://version');
   ({ popup, state } = await openPopup(page));
