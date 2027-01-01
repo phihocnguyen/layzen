@@ -13,3 +13,25 @@
 .toolbar {
   box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
 }
+
+.highlight {
+  position: fixed;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.highlight.hover {
+  border: 2px dashed #6366f1;
+  background: rgb(99 102 241 / 12%);
+}
+
+.highlight.selected {
+  border: 2px solid #f59e0b;
+  background: rgb(245 158 11 / 12%);
+}
+
+/* The toolbar stays above the outlines. */
+.toolbar {
+  position: relative;
+  z-index: 1;
+}

@@ -10,7 +10,7 @@ CLAUDE.md names the eight phases but no tasks. This breakdown is a proposal; edi
 
 ## Phase 1: Visual Website Editor
 - [x] 1.1 Editor activation and isolated (Shadow DOM) overlay
-- [ ] 1.2 Element highlighting and picker
+- [x] 1.2 Element highlighting and picker
 - [ ] 1.3 Stable selector generation
 - [ ] 1.4 Reversible style engine (hide, resize, move, restyle)
 - [ ] 1.5 Editor panel

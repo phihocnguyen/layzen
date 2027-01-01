@@ -19,6 +19,9 @@ const HOSTILE_PAGE = `<!doctype html><title>Test page</title>
   button { font-size: 40px !important; }
   #cover { position: fixed; inset: 0; z-index: 2147483647; background: white; }
 </style>
+<a id="link" href="/elsewhere">A link</a>
+<button id="buy" onclick="window.bought = true">Buy</button>
+<div style="height: 2000px"></div>
 <div id="cover">Covering everything</div>`;
 
 const server = createServer((_request, response) => {
@@ -112,6 +115,20 @@ try {
   });
   assert.deepEqual(appearance, { fontSize: '14px', onTop: 'LAYZEN-ROOT' });
 
+  // Picking: clicks select page elements instead of activating them.
+  await page.$eval('#cover', (cover) => cover.remove());
+  const url = page.url();
+  const toolbarStatus = async () =>
+    (await page.waitForSelector('aria/[role="status"]')).evaluate((node) => node.textContent);
+  await page.click('#link');
+  await page.click('#buy');
+  assert.equal(page.url(), url, 'Selecting a link followed it');
+  assert.equal(await page.evaluate(() => window.bought), undefined, 'Selecting ran the button');
+  assert.equal(await toolbarStatus(), 'Selected: button#buy');
+  await page.keyboard.press('Escape');
+  assert.equal(await toolbarStatus(), 'Click an element to select it');
+  assert.ok(await editorOpen(), 'The first Escape closed the editor');
+
   // Reopening the popup must find the editor still running.
   ({ popup, state } = await openPopup(page));
   assert.deepEqual(state.buttons, ['Stop editing', 'Open dashboard']);
@@ -129,6 +146,10 @@ try {
     await closeEditor();
     await page.waitForFunction(() => !document.querySelector('layzen-root'));
   }
+
+  // With the editor closed, the page behaves normally again.
+  await page.click('#buy');
+  assert.equal(await page.evaluate(() => window.bought), true);
 
   await page.goto('chrome://version');
   ({ popup, state } = await openPopup(page));

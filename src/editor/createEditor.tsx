@@ -1,7 +1,7 @@
 import { createRoot, type Root } from 'react-dom/client';
 
+import { EditorApp } from './EditorApp';
 import styles from './editor.css?inline';
-import { Toolbar } from './Toolbar';
 
 export const HOST_TAG = 'layzen-root';
 
@@ -24,13 +24,6 @@ export interface Editor {
 
 export function createEditor(): Editor {
   let mounted: { host: HTMLElement; root: Root } | null = null;
-
-  function onKeyDown(event: KeyboardEvent): void {
-    if (event.key !== 'Escape') return;
-    event.preventDefault();
-    event.stopPropagation();
-    close();
-  }
 
   function open(): void {
     if (mounted) return;
@@ -55,8 +48,7 @@ export function createEditor(): Editor {
     }
 
     const root = createRoot(container);
-    root.render(<Toolbar onClose={close} />);
-    window.addEventListener('keydown', onKeyDown, true);
+    root.render(<EditorApp host={host} onClose={close} />);
     mounted = { host, root };
   }
 
@@ -64,7 +56,6 @@ export function createEditor(): Editor {
     if (!mounted) return;
     const { host, root } = mounted;
     mounted = null;
-    window.removeEventListener('keydown', onKeyDown, true);
     host.remove();
     // Deferred because React cannot unmount a root from inside its own event handler.
     queueMicrotask(() => {

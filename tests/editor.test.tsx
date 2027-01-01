@@ -54,7 +54,10 @@ describe('createEditor', () => {
     await open();
 
     expect(press('a').defaultPrevented).toBe(false);
-    expect(press('Escape').defaultPrevented).toBe(true);
+    await act(async () => {
+      expect(press('Escape').defaultPrevented).toBe(true);
+      await Promise.resolve();
+    });
     expect(editor.isOpen()).toBe(false);
     expect(hosts()).toHaveLength(0);
     expect(press('Escape').defaultPrevented).toBe(false);
@@ -65,7 +68,7 @@ describe('Toolbar', () => {
   it('has a close button', () => {
     editor = createEditor();
     const onClose = vi.fn();
-    render(<Toolbar onClose={onClose} />);
+    render(<Toolbar selection={null} onClearSelection={vi.fn()} onClose={onClose} />);
 
     screen.getByRole('button', { name: 'Close editor' }).click();
 
