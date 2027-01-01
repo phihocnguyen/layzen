@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Layzen",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Restyle any website, remove banners, watch video in Cinema Mode and block pop-ups. Everything stays in your browser.",
   "minimum_chrome_version": "116",
   "icons": {

@@ -1,11 +1,12 @@
 {
   "name": "layzen",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Visual website customization, per-domain layouts, Cinema Mode and anti-clickbait protection.",
   "type": "module",
   "scripts": {
     "build": "npm run typecheck && vite build && vite build -c vite.content.config.ts && vite build -c vite.editor.config.ts && vite build -c vite.guard.config.ts",
+    "package": "npm run build && node scripts/package.mjs",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
@@ -33,6 +34,7 @@
     "css.escape": "^1.5.1",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "fflate": "^0.8.4",
     "globals": "^17.15.1",
     "jsdom": "^31.3.0",
     "puppeteer-core": "^26.3.0",
