@@ -1,4 +1,5 @@
-// The speech models. They are downloaded when first needed and kept in the
+// The speech models. The English one also learnt from podcasts and videos
+// (GigaSpeech), not only read books, which casual speech needs. They are downloaded when first needed and kept in the
 // browser's cache; each file is pinned to one revision and checked.
 import type { Language } from '../storage/caption';
 
@@ -11,9 +12,9 @@ export interface ModelFile {
 }
 
 const HUB = 'https://huggingface.co';
-const EN = `${HUB}/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26/resolve/672fbf1b30579d6585301139bb363f42a0ad4a24`;
+const EN = `${HUB}/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-21/resolve/9a65b6ea94c311ca770c2bf895b30f456a22d703`;
 const VI = `${HUB}/doanhlt/cabin-asr-vi-zipformer-streaming-r1/resolve/3ce49550c9c4a90c6823e3d54e73b86f6cb29e47/package-c16`;
-const CHUNK = 'epoch-99-avg-1-chunk-16-left-128';
+const CHUNK = 'epoch-99-avg-1';
 
 const file = (name: ModelFile['name'], url: string, size: number, sha256: string): ModelFile => ({
   name,
@@ -24,9 +25,9 @@ const file = (name: ModelFile['name'], url: string, size: number, sha256: string
 
 export const MODELS: Record<Language, ModelFile[]> = {
   en: [
-    file('encoder.onnx', `${EN}/encoder-${CHUNK}.int8.onnx`, 71083163, '563fde436d16cf7607cf408cd6b30909819d03162652ef389c2450ced3f45ac1'),
-    file('decoder.onnx', `${EN}/decoder-${CHUNK}.onnx`, 2092621, '7bf787f90b194b307e5a4ad6a34fadb4e748304c35f78a8d66358a05b13ee6ef'),
-    file('joiner.onnx', `${EN}/joiner-${CHUNK}.int8.onnx`, 259335, 'd944208d660d67c8d72cd2acaeac971fa5ceb8c80e76c1968148846fedd6e297'),
+    file('encoder.onnx', `${EN}/encoder-${CHUNK}.int8.onnx`, 187823992, '32c98281c7bd8b63e3e142d007251b37f120572e8fdea9a4f5a79ce22b10ec4f'),
+    file('decoder.onnx', `${EN}/decoder-${CHUNK}.onnx`, 2092566, '9da02b77cb08826756ec6a88635f35a40374e4164e7c6359121a9145958a6ceb'),
+    file('joiner.onnx', `${EN}/joiner-${CHUNK}.int8.onnx`, 259335, '831477d390e59a61f1b6a6f763b9903e6c6366ff6034f1ddba613be82637122f'),
     file('tokens.txt', `${EN}/tokens.txt`, 5048, '49e3c2646595fd907228b3c6787069658f67b17377c60aeb8619c4551b2316fb'),
   ],
   vi: [
@@ -75,6 +76,11 @@ export async function loadModel(
   progress: (percent: number) => void,
 ): Promise<{ name: string; bytes: Uint8Array<ArrayBuffer> }[]> {
   const cache = await caches.open(CACHE);
+  // A model that an update replaced would otherwise stay on the disk for good.
+  const wanted = new Set(Object.values(MODELS).flat().map((model) => model.url));
+  for (const request of await cache.keys()) {
+    if (!wanted.has(request.url)) await cache.delete(request);
+  }
   const files = MODELS[language];
   const total = files.reduce((sum, model) => sum + model.size, 0);
   let have = 0;

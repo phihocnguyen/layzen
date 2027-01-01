@@ -34,12 +34,21 @@ describe('loadModel', () => {
 
   it('refuses a file that is not the expected one, and caches nothing', async () => {
     const put = vi.fn();
+    const remove = vi.fn();
     vi.stubGlobal('caches', {
-      open: () => Promise.resolve({ match: () => Promise.resolve(undefined), put }),
+      open: () =>
+        Promise.resolve({
+          keys: () => Promise.resolve([{ url: 'https://a.test/old-model' }]),
+          delete: remove,
+          match: () => Promise.resolve(undefined),
+          put,
+        }),
     });
     vi.stubGlobal('fetch', () => Promise.resolve(new Response('not a model')));
 
     await expect(loadModel('en', () => undefined)).rejects.toThrow('damaged');
     expect(put).not.toHaveBeenCalled();
+    // A model no longer used is cleared out.
+    expect(remove).toHaveBeenCalledWith({ url: 'https://a.test/old-model' });
   });
 });

@@ -58,3 +58,16 @@ normal Chrome. sherpa-onnx does not depend on it.
 
 CPU use over time, long sessions, real stream audio (music, several speakers),
 slower computers, and delay from tab capture to the drawn caption.
+
+## English model changed (2027-01-01)
+
+Real speech with linked words was often missed: the 70 MB model had only learnt
+from audiobooks. Measured as above, on the same 25 sentences:
+
+| Model | Word errors | Delay median / p95 | RTF | Download |
+| --- | --- | --- | --- | --- |
+| 2023-06-26 (LibriSpeech) | 20.8% | 430 / 571 ms | 0.096 | 74 MB |
+| Kroko 2025-08-06 | 15.4% | 996 / 1520 ms | 0.058 | 71 MB |
+| 2023-06-21 (LibriSpeech and GigaSpeech), now used | 13.5% | 377 / 517 ms | 0.116 | 190 MB |
+
+These sentences are read aloud. Casual speech will do worse with every model.
