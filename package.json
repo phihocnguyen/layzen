@@ -1,6 +1,6 @@
 {
   "name": "layzen",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Visual website customization, per-domain layouts, Cinema Mode and anti-clickbait protection.",
   "type": "module",
