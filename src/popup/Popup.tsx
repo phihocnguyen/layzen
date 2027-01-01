@@ -60,7 +60,7 @@ export function Popup(props: PopupProps) {
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline justify-between gap-2">
             <h1 className="text-base font-semibold tracking-tight">Layzen</h1>
-            <span className="text-[11px] text-slate-500">v{version}</span>
+            <span className="text-[11px] text-slate-400">v{version}</span>
           </div>
           <p role="status" className="flex items-center gap-1.5 text-xs break-all text-slate-400">
             <span

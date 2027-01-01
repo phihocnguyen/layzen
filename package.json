@@ -10,7 +10,7 @@
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
     "test:e2e:setup": "browsers install chrome@stable --path .chrome",
-    "test:e2e": "node e2e/smoke.mjs && node e2e/autoApply.mjs && node e2e/dashboard.mjs && node e2e/video.mjs && node e2e/cinema.mjs && node e2e/protect.mjs && node e2e/zapper.mjs",
+    "test:e2e": "node e2e/smoke.mjs && node e2e/autoApply.mjs && node e2e/dashboard.mjs && node e2e/video.mjs && node e2e/cinema.mjs && node e2e/protect.mjs && node e2e/zapper.mjs && node e2e/accessibility.mjs",
     "validate": "npm run lint && npm test && npm run build && npm run test:e2e"
   },
   "dependencies": {
@@ -29,6 +29,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "axe-core": "^4.14.1",
     "css.escape": "^1.5.1",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",

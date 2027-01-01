@@ -23,7 +23,7 @@ export function Options({ version }: { version: string }) {
           <Logo className="size-11" />
           <div>
             <h1 className="text-xl font-semibold tracking-tight">Layzen</h1>
-            <p className="text-xs text-slate-500">v{version}</p>
+            <p className="text-xs text-slate-400">v{version}</p>
           </div>
         </div>
         <nav aria-label="Dashboard sections" className="mt-8 flex flex-col gap-1">

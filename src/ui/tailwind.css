@@ -1,1 +1,16 @@
 @import 'tailwindcss';
+
+/* Keyboard users can see where they are, including on links and checkboxes. */
+:focus-visible {
+  outline: 2px solid #818cf8;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
