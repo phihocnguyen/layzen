@@ -1,0 +1,53 @@
+import { useState } from 'react';
+
+import type { Template } from '../shared/types';
+import { listTemplates } from '../storage/templates';
+import { useStored } from '../ui/useStored';
+
+interface ApplyTemplateProps {
+  apply: (template: Template) => Promise<boolean>;
+}
+
+/** Adds a template's changes to the current site. */
+export function ApplyTemplate({ apply }: ApplyTemplateProps) {
+  const templates = useStored(listTemplates);
+  const [chosen, setChosen] = useState('');
+  const [message, setMessage] = useState('');
+  const template = templates?.find((item) => item.id === chosen) ?? templates?.[0];
+
+  if (!templates || !template) return null;
+
+  return (
+    <div className="mt-3">
+      <div className="flex gap-2">
+        <select
+          aria-label="Template"
+          value={template.id}
+          onChange={(event) => {
+            setChosen(event.target.value);
+            setMessage('');
+          }}
+          className="min-w-0 flex-1 rounded bg-slate-800 px-2 py-2 text-sm"
+        >
+          {templates.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.name}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          className="cursor-pointer rounded bg-slate-800 px-3 py-2 text-sm font-medium hover:bg-slate-700"
+          onClick={() => {
+            void apply(template).then((applied) => {
+              setMessage(applied ? 'Template applied.' : 'The template could not be applied.');
+            });
+          }}
+        >
+          Apply
+        </button>
+      </div>
+      {message && <p className="mt-1 text-sm text-slate-300">{message}</p>}
+    </div>
+  );
+}

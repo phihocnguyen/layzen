@@ -1,3 +1,4 @@
+import type { Template } from '../shared/types';
 import { sendToBackground, sendToTab, type PageState, type Result } from '../shared/messaging';
 
 export type Connection = PageState & { tabId: number };
@@ -8,6 +9,10 @@ export async function connectActiveTab(): Promise<Result<Connection>> {
 
   const result = await sendToBackground('page/connect', { tabId: tab.id });
   return result.ok ? { ok: true, data: { ...result.data, tabId: tab.id } } : result;
+}
+
+export async function applyTemplate(tabId: number, template: Template): Promise<boolean> {
+  return (await sendToTab(tabId, 'template/apply', { rules: template.rules })).ok;
 }
 
 export function setEditing(tabId: number, active: boolean): Promise<Result<PageState>> {

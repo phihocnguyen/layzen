@@ -17,3 +17,10 @@ export interface SiteProfile {
   /** Milliseconds since the Unix epoch. */
   updatedAt: number;
 }
+
+/** A named set of rules that can be applied to any site. */
+export interface Template {
+  id: string;
+  name: string;
+  rules: StyleRule[];
+}

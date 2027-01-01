@@ -90,7 +90,10 @@ try {
       const status = document.querySelector('[role=status]')?.textContent;
       if (!status || status.startsWith('Connecting')) return false;
       // The automatic layouts button appears a moment after the connection.
-      return !status.startsWith('Connected') || document.body.textContent.includes('automatically');
+      return (
+        !status.startsWith('Connected') ||
+        (document.body.textContent.includes('automatically') && !!document.querySelector('select'))
+      );
     });
     const state = await popup.evaluate(() => ({
       status: document.querySelector('[role=status]').textContent,
@@ -116,7 +119,7 @@ try {
   let { popup, state } = await openPopup(page);
   assert.deepEqual(state, {
     status: 'Connected to 127.0.0.1.',
-    buttons: ['Start editing', 'Apply automatically on this site', 'Open dashboard'],
+    buttons: ['Start editing', 'Apply', 'Apply automatically on this site', 'Open dashboard'],
     width: '320px',
   });
   await leavePopup(popup, 'Start editing');
@@ -178,6 +181,7 @@ try {
   ({ popup, state } = await openPopup(page));
   assert.deepEqual(state.buttons, [
     'Stop editing',
+    'Apply',
     'Apply automatically on this site',
     'Open dashboard',
   ]);

@@ -1,3 +1,6 @@
+import { isStyleRule } from '../storage/validate';
+import type { StyleRule } from './types';
+
 export interface PageState {
   hostname: string;
   editing: boolean;
@@ -11,6 +14,8 @@ export interface Protocol {
   'content/ping': { request: null; response: PageState };
   /** Popup to content script: show or hide the visual editor. */
   'editor/set': { request: { active: boolean }; response: PageState };
+  /** Popup to content script: add a template's rules to the page. */
+  'template/apply': { request: { rules: StyleRule[] }; response: PageState };
 }
 
 export type MessageType = keyof Protocol;
@@ -38,6 +43,12 @@ const validators: Validators = {
     payload !== null &&
     'active' in payload &&
     typeof payload.active === 'boolean',
+  'template/apply': (payload): payload is Payload<'template/apply'> =>
+    typeof payload === 'object' &&
+    payload !== null &&
+    'rules' in payload &&
+    Array.isArray(payload.rules) &&
+    payload.rules.every(isStyleRule),
 };
 
 function isMessage<T extends MessageType>(value: unknown, type: T): value is Message<T> {

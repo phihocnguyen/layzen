@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Connection } from '../src/popup/connectActiveTab';
 import { Popup } from '../src/popup/Popup';
+import { stubStorage } from './fakeStorage';
 
 const page: Connection = { tabId: 4, hostname: 'example.com', editing: false };
 
@@ -14,6 +15,7 @@ function renderPopup(overrides: Partial<Parameters<typeof Popup>[0]> = {}) {
     setEditing: vi.fn(() => Promise.resolve({ ok: true as const, data: page })),
     onEditingChanged: vi.fn(),
     onOpenDashboard: vi.fn(),
+    applyTemplate: () => Promise.resolve(true),
     siteAccess: {
       isAllowed: () => new Promise<boolean>(() => undefined),
       allow: () => Promise.resolve(true),
@@ -26,7 +28,13 @@ function renderPopup(overrides: Partial<Parameters<typeof Popup>[0]> = {}) {
 }
 
 describe('Popup', () => {
-  afterEach(cleanup);
+  beforeEach(() => {
+    stubStorage();
+  });
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
 
   it('shows the product name and version while connecting', () => {
     renderPopup({ connect: () => new Promise(() => undefined) });

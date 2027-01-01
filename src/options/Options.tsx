@@ -1,9 +1,11 @@
 import { SECTIONS, type Section } from './sections';
 import { SitesSection } from './SitesSection';
+import { TemplatesSection } from './TemplatesSection';
 import { useHashSection } from './useHashSection';
 
 function SectionContent({ section }: { section: Section }) {
   if (section.id === 'sites') return <SitesSection />;
+  if (section.id === 'templates') return <TemplatesSection />;
   return <p className="mt-2 text-sm text-slate-300">{section.body}</p>;
 }
 

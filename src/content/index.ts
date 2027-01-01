@@ -41,6 +41,11 @@ const listeners = [
     }
     return pageState();
   }),
+  createListener('template/apply', async ({ rules }) => {
+    await sync(true);
+    session.merge(rules);
+    return pageState();
+  }),
 ];
 listeners.forEach((listener) => {
   chrome.runtime.onMessage.addListener(listener);

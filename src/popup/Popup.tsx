@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 
 import type { PageState, Result } from '../shared/messaging';
+import type { Template } from '../shared/types';
+import { ApplyTemplate } from './ApplyTemplate';
 import { AutoApply } from './AutoApply';
 import type { SiteAccess } from './autoApplyAccess';
 import type { Connection } from './connectActiveTab';
@@ -13,6 +15,7 @@ interface PopupProps {
   onEditingChanged: () => void;
   onOpenDashboard: () => void;
   siteAccess: SiteAccess;
+  applyTemplate: (tabId: number, template: Template) => Promise<boolean>;
 }
 
 const BUTTON = 'mt-3 w-full cursor-pointer rounded px-3 py-2 text-sm font-medium';
@@ -54,6 +57,11 @@ export function Popup(props: PopupProps) {
         >
           {connection.data.editing ? 'Stop editing' : 'Start editing'}
         </button>
+      )}
+      {connection?.ok && (
+        <ApplyTemplate
+          apply={(template) => props.applyTemplate(connection.data.tabId, template)}
+        />
       )}
       {connection?.ok && connection.data.hostname && (
         <AutoApply hostname={connection.data.hostname} access={props.siteAccess} />

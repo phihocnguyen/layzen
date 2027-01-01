@@ -24,6 +24,8 @@ export interface Session {
   /** Returns what the style engine refused. */
   set: (selector: string, declarations: Record<string, string>) => string[];
   unset: (selector: string, property: string) => string[];
+  /** Adds several rules as one step, for templates. */
+  merge: (rules: readonly StyleRule[]) => string[];
   undo: () => void;
   redo: () => void;
   /** Removes the changes to one element, or to all. It can be undone. */
@@ -91,6 +93,13 @@ export function createSession(engine: StyleEngine): Session {
         continuous ? `${selector} ${property}` : null,
       );
     },
+    merge: (rules) =>
+      commit(
+        rules.reduce(
+          (merged, rule) => mergeRule(merged, rule.selector, rule.declarations),
+          state.rules,
+        ),
+      ),
     unset: (selector, property) =>
       commit(
         state.rules.map((rule) => {

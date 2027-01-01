@@ -1,4 +1,4 @@
-import type { Settings, SiteProfile, StyleRule } from '../shared/types';
+import type { Settings, SiteProfile, StyleRule, Template } from '../shared/types';
 
 // These check the shape of stored data only. Whether a selector or declaration
 // is safe to apply to a page is decided where it is applied.
@@ -11,7 +11,7 @@ export function isSettings(value: unknown): value is Settings {
   return isRecord(value) && typeof value.enabled === 'boolean';
 }
 
-function isStyleRule(value: unknown): value is StyleRule {
+export function isStyleRule(value: unknown): value is StyleRule {
   return (
     isRecord(value) &&
     typeof value.selector === 'string' &&
@@ -30,5 +30,17 @@ export function isSiteProfile(value: unknown): value is SiteProfile {
     Array.isArray(value.rules) &&
     value.rules.every(isStyleRule) &&
     Number.isFinite(value.updatedAt)
+  );
+}
+
+export function isTemplate(value: unknown): value is Template {
+  return (
+    isRecord(value) &&
+    typeof value.id === 'string' &&
+    value.id !== '' &&
+    typeof value.name === 'string' &&
+    value.name.trim() !== '' &&
+    Array.isArray(value.rules) &&
+    value.rules.every(isStyleRule)
   );
 }

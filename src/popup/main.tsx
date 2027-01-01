@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 
 import '../ui/tailwind.css';
 import { siteAccess } from './autoApplyAccess';
-import { connectActiveTab, setEditing } from './connectActiveTab';
+import { applyTemplate, connectActiveTab, setEditing } from './connectActiveTab';
 import { Popup } from './Popup';
 
 const container = document.getElementById('root');
@@ -17,6 +17,7 @@ createRoot(container).render(
       version={chrome.runtime.getManifest().version}
       connect={connectActiveTab}
       setEditing={setEditing}
+      applyTemplate={applyTemplate}
       siteAccess={siteAccess}
       onEditingChanged={() => {
         window.close();
