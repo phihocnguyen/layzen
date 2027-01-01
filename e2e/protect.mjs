@@ -25,6 +25,13 @@ try {
       const box = document.getElementById('real').getBoundingClientRect();
       return document.elementFromPoint(box.x + 5, box.y + 5).id;
     });
+  // Registration happens in the background, shortly after the setting is saved.
+  const registered = () =>
+    test.worker.evaluate(async () => {
+      while ((await chrome.scripting.getRegisteredContentScripts()).length < 2) {
+        await new Promise((done) => setTimeout(done, 100));
+      }
+    });
   await test.send(page, 'content/ping');
   assert.equal(await top(), 'trap');
 
@@ -46,12 +53,7 @@ try {
   assert.equal(await top(), 'trap');
   // Pop-ups and redirects to other sites are stopped; the site's own links work.
   await protect(true);
-  // Registration happens in the background, shortly after the setting is saved.
-  await test.worker.evaluate(async () => {
-    while ((await chrome.scripting.getRegisteredContentScripts()).length < 2) {
-      await new Promise((done) => setTimeout(done, 100));
-    }
-  });
+  await registered();
   await page.goto(`${test.url}/pop`);
   await until(page, () => window.layzenGuard === true);
   const tabs = async () => (await test.browser.pages()).length;
@@ -78,6 +80,7 @@ try {
   // The notice can allow a destination, which the user can then open.
   await page.bringToFront();
   await protect(true);
+  await registered();
   await page.reload();
   await until(page, () => window.layzenGuard === true);
   await until(page, () => document.documentElement.getAttribute('data-layzen-guard') !== 'off');

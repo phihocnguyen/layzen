@@ -47,6 +47,8 @@ export async function start(pages) {
     await browser.waitForTarget((target) => target.type() === 'service_worker')
   ).worker();
 
+  await closeWelcome(browser);
+
   const errors = [];
   async function newPage(address) {
     const page = await browser.newPage();
@@ -93,3 +95,11 @@ export async function start(pages) {
 export const until = (page, fn, ...args) => 
   // Timed polling, because animation frames stop in background tabs.
   page.waitForFunction(fn, { timeout: 5000, polling: 100 }, ...args);
+
+/** A fresh install opens a welcome tab, which would otherwise take focus mid-test. */
+export async function closeWelcome(browser) {
+  const welcome = await browser.waitForTarget((target) => target.url().endsWith('#welcome'));
+  const page = await welcome.asPage();
+  await page.waitForSelector('ol');
+  await page.close();
+}

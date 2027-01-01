@@ -39,7 +39,7 @@ CLAUDE.md names the eight phases but no tasks. This breakdown is a proposal; edi
 - [x] 5.3 Per-site controls and allowlist
 
 ## Phase 6: Polish & User Experience
-- [ ] 6.1 Onboarding and empty states
+- [x] 6.1 Onboarding and empty states
 - [ ] 6.2 Accessibility pass
 - [ ] 6.3 Performance pass
 

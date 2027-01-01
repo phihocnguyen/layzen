@@ -7,6 +7,7 @@ import { resolve } from 'node:path';
 import { getInstalledBrowsers } from '@puppeteer/browsers';
 import puppeteer from 'puppeteer-core';
 
+import { closeWelcome } from './harness.mjs';
 import { checkStyleEngine, STRICT_PAGE } from './styleEngine.mjs';
 
 const [downloaded] = await getInstalledBrowsers({ cacheDir: resolve('.chrome') });
@@ -64,6 +65,7 @@ function watchErrors(page) {
 
 try {
   const extension = await browser.installExtension(resolve('dist'));
+  await closeWelcome(browser);
   const { id } = extension;
   const worker = await browser.waitForTarget(
     (target) => target.type() === 'service_worker' && target.url().includes(id),

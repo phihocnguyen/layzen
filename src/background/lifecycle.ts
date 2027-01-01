@@ -1,7 +1,10 @@
 import { migrate } from '../storage/migrate';
 import { syncRegistration } from './autoApply';
 
-export function handleInstalled(): void {
+export function handleInstalled({ reason }: chrome.runtime.InstalledDetails): void {
+  if (reason === 'install') {
+    void chrome.tabs.create({ url: chrome.runtime.getURL('options.html#welcome') });
+  }
   migrate()
     // An update clears registered content scripts, so register them again.
     .then(syncRegistration)

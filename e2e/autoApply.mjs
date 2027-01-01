@@ -9,6 +9,8 @@ import { join, resolve } from 'node:path';
 import { getInstalledBrowsers } from '@puppeteer/browsers';
 import puppeteer from 'puppeteer-core';
 
+import { closeWelcome } from './harness.mjs';
+
 const [downloaded] = await getInstalledBrowsers({ cacheDir: resolve('.chrome') });
 const executablePath = process.env.CHROME_PATH ?? downloaded?.executablePath;
 assert.ok(executablePath, 'No test browser found. Run: npm run test:e2e:setup');
@@ -39,6 +41,7 @@ const browser = await puppeteer.launch({
 
 try {
   await browser.installExtension(directory);
+  await closeWelcome(browser);
   const worker = await (
     await browser.waitForTarget((target) => target.type() === 'service_worker')
   ).worker();
