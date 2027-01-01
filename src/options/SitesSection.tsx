@@ -3,7 +3,7 @@ import type { SiteProfile } from '../shared/types';
 import { deleteProfile, listProfiles, saveProfile } from '../storage/profiles';
 import { saveTemplate } from '../storage/templates';
 import { useStored } from '../ui/useStored';
-import { BUTTON } from './styles';
+import { CARD, DANGER, SECONDARY } from '../ui/styles';
 
 /** Forgets a site: its saved layout and any access granted for it. */
 async function forget(hostname: string): Promise<void> {
@@ -14,7 +14,7 @@ async function forget(hostname: string): Promise<void> {
 function SiteRow({ profile }: { profile: SiteProfile }) {
   const { hostname, enabled, rules, updatedAt } = profile;
   return (
-    <li className="flex items-center justify-between gap-4 rounded-lg bg-slate-900 p-3">
+    <li className={`${CARD} flex items-center justify-between gap-4 p-4`}>
       <div className="min-w-0">
         <p className="truncate font-medium">{hostname}</p>
         <p className="text-xs text-slate-400">
@@ -26,6 +26,7 @@ function SiteRow({ profile }: { profile: SiteProfile }) {
         <label className="flex items-center gap-2 text-sm">
           <input
             type="checkbox"
+            className="relative h-5 w-9 cursor-pointer appearance-none rounded-full bg-slate-700 transition before:absolute before:top-0.5 before:left-0.5 before:size-4 before:rounded-full before:bg-white before:transition checked:bg-indigo-500 checked:before:translate-x-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400"
             checked={enabled}
             onChange={(event) => {
               void saveProfile({ ...profile, enabled: event.target.checked });
@@ -35,7 +36,7 @@ function SiteRow({ profile }: { profile: SiteProfile }) {
         </label>
         <button
           type="button"
-          className={BUTTON}
+          className={`${SECONDARY} px-3 py-1.5`}
           aria-label={`Save ${hostname} as template`}
           onClick={() => {
             const name = window.prompt('Template name', hostname)?.trim();
@@ -46,7 +47,7 @@ function SiteRow({ profile }: { profile: SiteProfile }) {
         </button>
         <button
           type="button"
-          className={BUTTON}
+          className={`${DANGER} px-3 py-1.5`}
           aria-label={`Delete ${hostname}`}
           onClick={() => {
             if (window.confirm(`Delete the saved layout for ${hostname}?`)) void forget(hostname);
@@ -65,13 +66,13 @@ export function SitesSection() {
   if (!profiles) return <p className="mt-2 text-sm text-slate-300">Loading…</p>;
   if (profiles.length === 0) {
     return (
-      <p className="mt-2 text-sm text-slate-300">
+      <p className={`${CARD} mt-4 p-8 text-center text-sm text-slate-300`}>
         No saved sites yet. Open a website, click the Layzen icon and choose Start editing.
       </p>
     );
   }
   return (
-    <ul className="mt-4 flex flex-col gap-2">
+    <ul className="mt-4 flex flex-col gap-3">
       {profiles.map((profile) => (
         <SiteRow key={profile.hostname} profile={profile} />
       ))}

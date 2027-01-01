@@ -13,8 +13,9 @@ interface PanelProps {
 }
 
 const STEP = 10;
-const BUTTON = 'cursor-pointer rounded-md bg-slate-800 px-2 py-1 hover:bg-slate-700';
-const NUMBER = 'w-16 rounded-md bg-slate-800 px-2 py-1';
+const BUTTON =
+  'cursor-pointer rounded-md bg-white/10 px-2 py-1 font-medium hover:bg-indigo-500';
+const NUMBER = 'w-16 rounded-md border border-white/10 bg-slate-900 px-2 py-1';
 const ROW = 'flex items-center justify-between gap-2';
 const MOVES = [
   { label: 'Move left', symbol: '←', x: -STEP, y: 0 },

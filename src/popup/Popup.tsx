@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 
 import type { PageState, Result } from '../shared/messaging';
 import type { Template } from '../shared/types';
+import { Icon, Logo } from '../ui/Icon';
+import { PRIMARY, SECONDARY } from '../ui/styles';
 import { ApplyTemplate } from './ApplyTemplate';
 import { AutoApply } from './AutoApply';
 import type { SiteAccess } from './autoApplyAccess';
@@ -21,7 +23,8 @@ interface PopupProps {
   videoControls: (tabId: number) => VideoControls;
 }
 
-const BUTTON = 'mt-3 w-full cursor-pointer rounded px-3 py-2 text-sm font-medium';
+// The two main actions sit side by side.
+const TILE = 'flex-col py-3';
 
 export function Popup(props: PopupProps) {
   const { version, connect, setEditing, onPageChanged, onOpenDashboard } = props;
@@ -52,34 +55,45 @@ export function Popup(props: PopupProps) {
   }
 
   return (
-    <main className="w-80 bg-slate-950 p-4 text-slate-100">
-      <header className="flex items-baseline justify-between">
-        <h1 className="text-lg font-semibold">Layzen</h1>
-        <span className="text-xs text-slate-400">v{version}</span>
+    <main className="flex w-80 flex-col gap-3 bg-slate-950 p-4 text-slate-100">
+      <header className="flex items-center gap-3">
+        <Logo />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-baseline justify-between gap-2">
+            <h1 className="text-base font-semibold tracking-tight">Layzen</h1>
+            <span className="text-[11px] text-slate-500">v{version}</span>
+          </div>
+          <p role="status" className="flex items-center gap-1.5 text-xs break-all text-slate-400">
+            <span
+              aria-hidden="true"
+              className={`size-1.5 shrink-0 rounded-full ${connection?.ok ? 'bg-emerald-400' : 'bg-amber-400'}`}
+            />
+            {describe(connection)}
+          </p>
+        </div>
       </header>
-      <p role="status" className="mt-2 text-sm break-words text-slate-300">
-        {describe(connection)}
-      </p>
       {connection?.ok && (
-        <button
-          type="button"
-          onClick={() => void toggleEditing(connection.data)}
-          className={`${BUTTON} bg-indigo-600 hover:bg-indigo-500`}
-        >
-          {connection.data.editing ? 'Stop editing' : 'Start editing'}
-        </button>
-      )}
-      {connection?.ok && (
-        <button
-          type="button"
-          onClick={() => void toggleCinema(connection.data)}
-          className={`${BUTTON} bg-slate-800 hover:bg-slate-700`}
-        >
-          {connection.data.cinema ? 'Exit Cinema Mode' : 'Cinema Mode'}
-        </button>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => void toggleEditing(connection.data)}
+            className={`${PRIMARY} ${TILE}`}
+          >
+            <Icon name="edit" className="size-5" />
+            {connection.data.editing ? 'Stop editing' : 'Start editing'}
+          </button>
+          <button
+            type="button"
+            onClick={() => void toggleCinema(connection.data)}
+            className={`${SECONDARY} ${TILE}`}
+          >
+            <Icon name="cinema" className="size-5" />
+            {connection.data.cinema ? 'Exit Cinema Mode' : 'Cinema Mode'}
+          </button>
+        </div>
       )}
       {problem && (
-        <p role="alert" className="mt-2 text-sm text-amber-400">
+        <p role="alert" className="text-sm text-amber-400">
           {problem}
         </p>
       )}
@@ -92,12 +106,9 @@ export function Popup(props: PopupProps) {
       {connection?.ok && connection.data.hostname && (
         <AutoApply hostname={connection.data.hostname} access={props.siteAccess} />
       )}
-      <button
-        type="button"
-        onClick={onOpenDashboard}
-        className={`${BUTTON} bg-slate-800 hover:bg-slate-700`}
-      >
+      <button type="button" onClick={onOpenDashboard} className={`${SECONDARY} py-2`}>
         Open dashboard
+        <Icon name="arrow" />
       </button>
     </main>
   );

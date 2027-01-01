@@ -4,11 +4,11 @@ import { createTemplateFile, MAX_FILE_BYTES, readTemplateFile } from '../storage
 import type { Template } from '../shared/types';
 import { deleteTemplate, isBuiltIn, listTemplates, saveTemplate } from '../storage/templates';
 import { useStored } from '../ui/useStored';
-import { BUTTON } from './styles';
+import { CARD, DANGER, SECONDARY } from '../ui/styles';
 
 function TemplateRow({ template }: { template: Template }) {
   return (
-    <li className="flex items-center justify-between gap-4 rounded-lg bg-slate-900 p-3">
+    <li className={`${CARD} flex items-center justify-between gap-4 p-4`}>
       <div className="min-w-0">
         <p className="truncate font-medium">{template.name}</p>
         <p className="text-xs text-slate-400">
@@ -19,7 +19,7 @@ function TemplateRow({ template }: { template: Template }) {
       {!isBuiltIn(template) && (
         <button
           type="button"
-          className={BUTTON}
+          className={`${DANGER} px-3 py-1.5`}
           aria-label={`Delete ${template.name}`}
           onClick={() => {
             if (window.confirm(`Delete the template “${template.name}”?`)) {
@@ -69,7 +69,7 @@ export function TemplatesSection() {
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <button
           type="button"
-          className={`${BUTTON} disabled:cursor-default disabled:opacity-40`}
+          className={`${SECONDARY} px-3 py-1.5`}
           disabled={own.length === 0}
           onClick={() => {
             download('layzen-templates.json', createTemplateFile(own));
@@ -77,7 +77,7 @@ export function TemplatesSection() {
         >
           Export my templates
         </button>
-        <label className="text-sm">
+        <label className="text-sm text-slate-300 file:*:mr-3 file:*:cursor-pointer file:*:rounded-xl file:*:border-0 file:*:bg-white/10 file:*:px-3 file:*:py-1.5 file:*:text-sm file:*:font-medium file:*:text-slate-100">
           Import{' '}
           <input
             type="file"
@@ -100,7 +100,7 @@ export function TemplatesSection() {
           {message}
         </p>
       )}
-      <ul className="mt-4 flex flex-col gap-2">
+      <ul className="mt-4 grid grid-cols-2 gap-3">
         {templates?.map((template) => <TemplateRow key={template.id} template={template} />)}
       </ul>
     </>

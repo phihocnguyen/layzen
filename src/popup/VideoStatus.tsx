@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import type { VideoState } from '../shared/messaging';
+import { CARD, LABEL, SECONDARY } from '../ui/styles';
 
 export interface VideoControls {
   detect: () => Promise<VideoState | null>;
@@ -9,8 +10,7 @@ export interface VideoControls {
   forget: () => Promise<VideoState | null>;
 }
 
-const BUTTON =
-  'mt-2 w-full cursor-pointer rounded bg-slate-800 px-3 py-2 text-sm font-medium hover:bg-slate-700';
+const BUTTON = `${SECONDARY} mt-2 w-full py-2`;
 
 function describe(video: VideoState): string {
   if (!video.found) return 'No video found on this page.';
@@ -34,8 +34,9 @@ export function VideoStatus({ controls }: { controls: VideoControls }) {
   }, []);
 
   return (
-    <div className="mt-3">
-      {video && <p className="text-sm break-words text-slate-300">{describe(video)}</p>}
+    <div className={CARD}>
+      <h2 className={LABEL}>Video</h2>
+      {video && <p className="mt-1 text-xs break-words text-slate-300">{describe(video)}</p>}
       {video?.manual ? (
         <button
           type="button"

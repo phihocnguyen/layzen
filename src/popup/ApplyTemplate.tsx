@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import type { Template } from '../shared/types';
 import { listTemplates } from '../storage/templates';
+import { CARD, LABEL, SECONDARY } from '../ui/styles';
 import { useStored } from '../ui/useStored';
 
 interface ApplyTemplateProps {
@@ -24,7 +25,8 @@ export function ApplyTemplate({ apply }: ApplyTemplateProps) {
   if (!templates || !template) return null;
 
   return (
-    <div className="mt-3">
+    <div className={CARD}>
+      <h2 className={`${LABEL} mb-2`}>Layout template</h2>
       <div className="flex gap-2">
         <select
           aria-label="Template"
@@ -33,7 +35,7 @@ export function ApplyTemplate({ apply }: ApplyTemplateProps) {
             setChosen(event.target.value);
             setMessage('');
           }}
-          className="min-w-0 flex-1 rounded bg-slate-800 px-2 py-2 text-sm"
+          className="min-w-0 flex-1 cursor-pointer rounded-xl bg-slate-800 px-2 py-2 text-sm ring-1 ring-white/10 ring-inset"
         >
           {templates.map((item) => (
             <option key={item.id} value={item.id}>
@@ -43,7 +45,7 @@ export function ApplyTemplate({ apply }: ApplyTemplateProps) {
         </select>
         <button
           type="button"
-          className="cursor-pointer rounded bg-slate-800 px-3 py-2 text-sm font-medium hover:bg-slate-700"
+          className={`${SECONDARY} px-4 py-2`}
           onClick={() => {
             void apply(template).then((matched) => {
               setMessage(describe(matched));
@@ -53,7 +55,7 @@ export function ApplyTemplate({ apply }: ApplyTemplateProps) {
           Apply
         </button>
       </div>
-      {message && <p className="mt-1 text-sm text-slate-300">{message}</p>}
+      {message && <p className="mt-2 text-xs text-slate-300">{message}</p>}
     </div>
   );
 }

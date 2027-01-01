@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react';
 
+import { CARD, LABEL, SECONDARY } from '../ui/styles';
 import type { SiteAccess } from './autoApplyAccess';
 
 interface AutoApplyProps {
   hostname: string;
   access: SiteAccess;
 }
-
-const BUTTON =
-  'w-full cursor-pointer rounded bg-slate-800 px-3 py-2 text-sm font-medium hover:bg-slate-700';
 
 /** Turns automatic layouts on or off for the current site. */
 export function AutoApply({ hostname, access }: AutoApplyProps) {
@@ -41,16 +39,17 @@ export function AutoApply({ hostname, access }: AutoApplyProps) {
   }
 
   if (failed) {
-    return <p className="mt-3 text-sm text-amber-400">Automatic layouts can’t be changed here.</p>;
+    return <p className="text-sm text-amber-400">Automatic layouts can’t be changed here.</p>;
   }
   if (allowed === null) return null;
 
   return (
-    <div className="mt-3">
+    <div className={CARD}>
+      <h2 className={`${LABEL} mb-2`}>Automatic layout</h2>
       {allowed && (
-        <p className="mb-2 text-sm text-slate-300">Saved layouts apply automatically here.</p>
+        <p className="mb-2 text-xs text-emerald-300">Saved layouts apply automatically here.</p>
       )}
-      <button type="button" onClick={toggle} className={BUTTON}>
+      <button type="button" onClick={toggle} className={`${SECONDARY} w-full py-2`}>
         {allowed ? 'Stop applying automatically' : 'Apply automatically on this site'}
       </button>
     </div>
