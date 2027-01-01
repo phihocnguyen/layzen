@@ -3,7 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { createStyleEngine } from '../customization/styleEngine';
 import { EditorApp } from './EditorApp';
 import styles from './editor.css?inline';
-import { createSession } from './session';
+import { createSession, type Session } from './session';
 
 export const HOST_TAG = 'layzen-root';
 
@@ -28,9 +28,8 @@ export interface Editor {
   dispose: () => void;
 }
 
-export function createEditor(): Editor {
+export function createEditor(session: Session = createSession(createStyleEngine())): Editor {
   let mounted: { host: HTMLElement; root: Root } | null = null;
-  const session = createSession(createStyleEngine());
 
   function open(): void {
     if (mounted) return;

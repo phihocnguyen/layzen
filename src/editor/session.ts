@@ -19,6 +19,8 @@ export interface SessionState {
 export interface Session {
   getState: () => SessionState;
   subscribe: (listener: () => void) => () => void;
+  /** Replaces everything with saved rules, which starts a new history. */
+  load: (rules: readonly StyleRule[]) => void;
   /** Returns what the style engine refused. */
   set: (selector: string, declarations: Record<string, string>) => string[];
   unset: (selector: string, property: string) => string[];
@@ -74,6 +76,12 @@ export function createSession(engine: StyleEngine): Session {
       return () => {
         listeners.delete(listener);
       };
+    },
+    load: (rules) => {
+      past = [];
+      future = [];
+      lastContinuous = null;
+      publish(engine.apply(rules).applied, state.revision + 1);
     },
     set: (selector, declarations) => {
       const [property = '', ...others] = Object.keys(declarations);

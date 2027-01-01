@@ -281,9 +281,39 @@ try {
   assert.equal((await buy()).translate, '20px 10px', 'Ctrl+Z in a field undid a page change');
 
   await press('Close editor');
-  await page.reload();
+
+  // The layout is saved for the site and comes back when Layzen is opened again.
+  const reloadAndReconnect = async () => {
+    await page.reload();
+    await page.$eval('#cover', (cover) => cover.remove());
+    assert.deepEqual(await buy(), before);
+    ({ popup } = await openPopup(page));
+    const profiles = await popup.evaluate(async () =>
+      Object.keys(await chrome.storage.local.get(null)).filter((key) => key.startsWith('profile:')),
+    );
+    return profiles;
+  };
+  assert.deepEqual(await reloadAndReconnect(), ['profile:127.0.0.1']);
+  assert.deepEqual(await buy(), { ...changed, translate: '20px 10px' });
+
+  // The same server under another name is another site.
+  await leavePopup(popup);
+  const otherSite = url.replace('127.0.0.1', 'localhost');
+  await page.goto(otherSite);
   await page.$eval('#cover', (cover) => cover.remove());
+  ({ popup } = await openPopup(page));
   assert.deepEqual(await buy(), before);
+  await leavePopup(popup);
+  await page.goto(url);
+
+  // Reset all removes the saved copy too.
+  ({ popup } = await openPopup(page));
+  await leavePopup(popup, 'Start editing');
+  await press('Reset all');
+  await press('Close editor');
+  assert.deepEqual(await reloadAndReconnect(), []);
+  assert.deepEqual(await buy(), before);
+  await leavePopup(popup);
 
   // With the editor closed, the page behaves normally again.
   await page.click('#buy');
