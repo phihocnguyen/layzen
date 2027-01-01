@@ -2,11 +2,13 @@
 // of their own, so they sit above the page, a lifted player and fullscreen.
 const HOST_TAG = 'layzen-captions';
 
+/** A finished sentence stays this long: the recognizer has already heard a pause. */
+const LINGER_MS = 600;
 /** Captions left this long without news are cleared away. */
-const STALE_MS = 5000;
+const STALE_MS = 3000;
 
 const STYLE = `
-  div { display: flex; flex-direction: column; align-items: center; gap: 2px;
+  div { display: flex; justify-content: center;
     font: 500 var(--size)/1.35 system-ui, sans-serif; color: #fff; text-align: center; }
   p { margin: 0; padding: 2px 10px; border-radius: 6px; background: rgb(0 0 0 / 75%);
     max-width: 100%; overflow-wrap: anywhere; }
@@ -33,8 +35,6 @@ export function createCaptions(findVideo: () => Promise<Element | null>): Captio
   host.attachShadow({ mode: 'open' }).append(style, box);
 
   let video: Element | null = null;
-  let previous = '';
-  let current = '';
   let stale: number | undefined;
 
   function place(): void {
@@ -81,14 +81,15 @@ export function createCaptions(findVideo: () => Promise<Element | null>): Captio
     raise();
   }
 
-  function draw(): void {
-    box.replaceChildren(
-      ...[previous, current].filter(Boolean).map((line) => {
-        const paragraph = document.createElement('p');
-        paragraph.textContent = tail(line);
-        return paragraph;
-      }),
-    );
+  /** One sentence at a time: a new one takes the place of the last. */
+  function draw(text: string): void {
+    if (!text) {
+      box.replaceChildren();
+      return;
+    }
+    const paragraph = document.createElement('p');
+    paragraph.textContent = tail(text);
+    box.replaceChildren(paragraph);
   }
 
   const follow = window.setInterval(() => {
@@ -109,19 +110,15 @@ export function createCaptions(findVideo: () => Promise<Element | null>): Captio
   return {
     show(text, final) {
       mount();
-      current = text;
-      draw();
+      draw(text);
       place();
-      if (final) {
-        previous = text;
-        current = '';
-      }
       window.clearTimeout(stale);
-      stale = window.setTimeout(() => {
-        previous = '';
-        current = '';
-        draw();
-      }, STALE_MS);
+      stale = window.setTimeout(
+        () => {
+          draw('');
+        },
+        final ? LINGER_MS : STALE_MS,
+      );
     },
     dispose() {
       window.clearInterval(follow);

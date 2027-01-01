@@ -20,15 +20,18 @@ const lines = () =>
   );
 
 describe('captions', () => {
-  it('keeps the last finished sentence above the one being said', () => {
+  it('shows one sentence and takes it away at a pause', () => {
     const captions = createCaptions(() => Promise.resolve(null));
 
     captions.show('One', false);
     captions.show('One two', true);
-    captions.show('Three', false);
-    expect(lines()).toEqual(['One two', 'Three']);
+    expect(lines()).toEqual(['One two']);
+    vi.advanceTimersByTime(600);
+    expect(lines()).toEqual([]);
 
-    vi.advanceTimersByTime(5000);
+    captions.show('Three', false);
+    expect(lines()).toEqual(['Three']);
+    vi.advanceTimersByTime(3000);
     expect(lines()).toEqual([]);
     captions.dispose();
     expect(document.querySelector('layzen-captions')).toBeNull();
