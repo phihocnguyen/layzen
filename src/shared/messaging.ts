@@ -41,6 +41,8 @@ export interface Protocol {
   'cinema/toggle': { request: null; response: PageState };
   /** Popup to content script: let the user click banners away. */
   'zap/start': { request: null; response: null };
+  /** Content script to background: load the visual editor into this page. */
+  'editor/load': { request: null; response: null };
   /** Content script to background: load the pop-up guard into this page. */
   'protect/guard': { request: null; response: null };
 }
@@ -84,6 +86,7 @@ const validators: Validators = {
   'video/pick': (payload): payload is null => payload === null,
   'video/forget': (payload): payload is null => payload === null,
   'protect/guard': (payload): payload is null => payload === null,
+  'editor/load': (payload): payload is null => payload === null,
   'zap/start': (payload): payload is null => payload === null,
 };
 

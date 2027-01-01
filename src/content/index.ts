@@ -1,9 +1,9 @@
 import { createStyleEngine } from '../customization/styleEngine';
-import { createEditor } from '../editor/createEditor';
 import { createSession } from '../editor/session';
 import { createListener, type PageState } from '../shared/messaging';
 import { PROFILE_PREFIX } from '../storage/profiles';
 import { forgetManualPick, startManualPick, stopVideo, videoState } from './video';
+import { lazyEditor } from './lazyEditor';
 import { enterCinema, exitCinema, isCinemaActive } from './cinema';
 import { persistLayout } from './persistLayout';
 import { watchProtection } from './protect';
@@ -21,7 +21,7 @@ try {
 }
 
 const session = createSession(createStyleEngine());
-const editor = createEditor(session);
+const editor = lazyEditor(session);
 // Pages without a hostname, such as local files, have nothing to save the layout under.
 const layout = location.hostname
   ? persistLayout(session, location.hostname, editor.isOpen)
@@ -62,7 +62,7 @@ const listeners = [
     if (active) {
       exitCinema();
       await sync(true);
-      editor.open();
+      await editor.open();
     } else {
       editor.close();
     }

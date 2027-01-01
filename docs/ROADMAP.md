@@ -41,7 +41,7 @@ CLAUDE.md names the eight phases but no tasks. This breakdown is a proposal; edi
 ## Phase 6: Polish & User Experience
 - [x] 6.1 Onboarding and empty states
 - [x] 6.2 Accessibility pass
-- [ ] 6.3 Performance pass
+- [x] 6.3 Performance pass
 
 ## Phase 7: Release & Chrome Web Store
 - [ ] 7.1 Permission audit and privacy policy
