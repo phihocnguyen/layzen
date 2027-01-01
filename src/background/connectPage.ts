@@ -11,6 +11,10 @@ export async function connectPage(
     throw new Error('Only extension pages can connect to a tab.');
   }
 
+  // Injecting again would replace the running copy and close its editor.
+  const running = await sendToTab(tabId, 'content/ping', null);
+  if (running.ok) return running.data;
+
   try {
     await chrome.scripting.executeScript({ target: { tabId }, files: ['content.js'] });
   } catch {

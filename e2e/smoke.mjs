@@ -1,4 +1,4 @@
-// Loads the built extension into a throwaway Chrome profile, then clicks its toolbar icon.
+// Loads the built extension into a throwaway Chrome profile and drives it from its toolbar icon.
 // Requires `npm run build` and, once, `npm run test:e2e:setup`. That downloads Chrome for Testing,
 // which ignores policies set for the installed Chrome. CHROME_PATH selects another binary.
 import assert from 'node:assert/strict';
@@ -11,9 +11,19 @@ const [downloaded] = await getInstalledBrowsers({ cacheDir: resolve('.chrome') }
 const executablePath = process.env.CHROME_PATH ?? downloaded?.executablePath;
 assert.ok(executablePath, 'No test browser found. Run: npm run test:e2e:setup');
 
+// A page whose styles try to shrink, hide and cover the editor.
+const HOSTILE_PAGE = `<!doctype html><title>Test page</title>
+<style>
+  html { font-size: 5px; }
+  layzen-root { display: none !important; }
+  button { font-size: 40px !important; }
+  #cover { position: fixed; inset: 0; z-index: 2147483647; background: white; }
+</style>
+<div id="cover">Covering everything</div>`;
+
 const server = createServer((_request, response) => {
   response.setHeader('content-type', 'text/html');
-  response.end('<!doctype html><title>Test page</title><p>Hello</p>');
+  response.end(HOSTILE_PAGE);
 });
 await new Promise((done) => server.listen(0, '127.0.0.1', done));
 
@@ -23,6 +33,16 @@ const browser = await puppeteer.launch({
   pipe: true,
   enableExtensions: true,
 });
+
+const errors = [];
+function watchErrors(page) {
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error' && !message.text().includes('favicon')) {
+      errors.push(`${message.text()} ${message.location().url ?? ''}`);
+    }
+  });
+}
 
 try {
   const extension = await browser.installExtension(resolve('dist'));
@@ -42,7 +62,7 @@ try {
   });
   assert.equal(schemaVersion, 1, 'Storage was not prepared on install');
 
-  /** Clicks the toolbar icon on a tab and returns the popup's final state. */
+  /** Clicks the toolbar icon on a tab and returns the popup once it has settled. */
   async function openPopup(tab) {
     await tab.bringToFront();
     await extension.triggerAction(tab);
@@ -54,36 +74,72 @@ try {
     });
     const state = await popup.evaluate(() => ({
       status: document.querySelector('[role=status]').textContent,
+      buttons: [...document.querySelectorAll('button')].map((button) => button.textContent),
       width: getComputedStyle(document.querySelector('main')).width,
     }));
-    await popup.close();
-    return state;
+    return { popup, state };
+  }
+
+  /** Clicks a popup button, if named, and waits for the popup to be gone. */
+  async function leavePopup(popup, button) {
+    const closed = new Promise((done) => popup.once('close', done));
+    if (button) await (await popup.waitForSelector(`aria/${button}`)).click();
+    else await popup.close();
+    await closed;
   }
 
   const page = await browser.newPage();
+  watchErrors(page);
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
-  const connected = { status: 'Connected to 127.0.0.1.', width: '320px' };
-  assert.deepEqual(await openPopup(page), connected);
-  // Injecting a second time must still leave a working content script.
-  assert.deepEqual(await openPopup(page), connected);
+  const editorOpen = () => page.$eval('html', (html) => !!html.querySelector('layzen-root'));
+
+  let { popup, state } = await openPopup(page);
+  assert.deepEqual(state, {
+    status: 'Connected to 127.0.0.1.',
+    buttons: ['Start editing', 'Open dashboard'],
+    width: '320px',
+  });
+  await leavePopup(popup, 'Start editing');
+
+  // ARIA queries reach into the closed shadow root.
+  const close = await page.waitForSelector('aria/Close editor');
+  const appearance = await close.evaluate((button) => {
+    const box = button.getBoundingClientRect();
+    return {
+      fontSize: getComputedStyle(button).fontSize,
+      onTop: document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)?.tagName,
+    };
+  });
+  assert.deepEqual(appearance, { fontSize: '14px', onTop: 'LAYZEN-ROOT' });
+
+  // Reopening the popup must find the editor still running.
+  ({ popup, state } = await openPopup(page));
+  assert.deepEqual(state.buttons, ['Stop editing', 'Open dashboard']);
+  assert.ok(await editorOpen(), 'Opening the popup closed the editor');
+  await leavePopup(popup, 'Stop editing');
+  await page.waitForFunction(() => !document.querySelector('layzen-root'));
+
+  for (const closeEditor of [
+    async () => (await page.waitForSelector('aria/Close editor')).click(),
+    () => page.keyboard.press('Escape'),
+  ]) {
+    ({ popup } = await openPopup(page));
+    await leavePopup(popup, 'Start editing');
+    await page.waitForSelector('aria/Close editor');
+    await closeEditor();
+    await page.waitForFunction(() => !document.querySelector('layzen-root'));
+  }
 
   await page.goto('chrome://version');
-  assert.equal((await openPopup(page)).status, "Layzen can't run on this page.");
+  ({ popup, state } = await openPopup(page));
+  assert.equal(state.status, "Layzen can't run on this page.");
+  assert.deepEqual(state.buttons, ['Open dashboard']);
+  await leavePopup(popup, 'Open dashboard');
 
-  await page.bringToFront();
-  await extension.triggerAction(page);
-  const popup = await (
-    await browser.waitForTarget((target) => target.url().endsWith('/popup.html'))
-  ).asPage();
-  await (await popup.waitForSelector('button')).click();
   const dashboard = await (
     await browser.waitForTarget((target) => target.url().includes('/options.html'))
   ).page();
-  const errors = [];
-  dashboard.on('pageerror', (error) => errors.push(error.message));
-  dashboard.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
-  });
+  watchErrors(dashboard);
   const heading = () => dashboard.$eval('h2', (node) => node.textContent);
   await dashboard.waitForSelector('h2');
   assert.equal(await heading(), 'Sites');
@@ -92,9 +148,9 @@ try {
   await dashboard.reload();
   await dashboard.waitForSelector('h2');
   assert.equal(await heading(), 'About');
-  assert.deepEqual(errors, []);
 
-  console.log('Smoke test passed: popup connects, refuses browser pages and opens the dashboard.');
+  assert.deepEqual(errors, []);
+  console.log('Smoke test passed: connect, edit mode, restricted page and dashboard.');
 } finally {
   await browser.close();
   server.close();

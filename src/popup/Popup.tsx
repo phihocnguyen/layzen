@@ -1,15 +1,22 @@
 import { useEffect, useState } from 'react';
 
-import type { Reply, Result } from '../shared/messaging';
+import type { PageState, Result } from '../shared/messaging';
+import type { Connection } from './connectActiveTab';
 
 interface PopupProps {
   version: string;
-  connect: () => Promise<Result<Reply<'page/connect'>>>;
+  connect: () => Promise<Result<Connection>>;
+  setEditing: (tabId: number, active: boolean) => Promise<Result<PageState>>;
+  /** Called once the page has changed, so the popup can get out of the way. */
+  onEditingChanged: () => void;
   onOpenDashboard: () => void;
 }
 
-export function Popup({ version, connect, onOpenDashboard }: PopupProps) {
-  const [connection, setConnection] = useState<Result<Reply<'page/connect'>> | null>(null);
+const BUTTON = 'mt-3 w-full cursor-pointer rounded px-3 py-2 text-sm font-medium';
+
+export function Popup(props: PopupProps) {
+  const { version, connect, setEditing, onEditingChanged, onOpenDashboard } = props;
+  const [connection, setConnection] = useState<Result<Connection> | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -21,6 +28,12 @@ export function Popup({ version, connect, onOpenDashboard }: PopupProps) {
     };
   }, [connect]);
 
+  async function toggleEditing({ tabId, editing }: Connection) {
+    const result = await setEditing(tabId, !editing);
+    if (result.ok) onEditingChanged();
+    else setConnection(result);
+  }
+
   return (
     <main className="w-80 bg-slate-950 p-4 text-slate-100">
       <header className="flex items-baseline justify-between">
@@ -30,10 +43,19 @@ export function Popup({ version, connect, onOpenDashboard }: PopupProps) {
       <p role="status" className="mt-2 text-sm break-words text-slate-300">
         {describe(connection)}
       </p>
+      {connection?.ok && (
+        <button
+          type="button"
+          onClick={() => void toggleEditing(connection.data)}
+          className={`${BUTTON} bg-indigo-600 hover:bg-indigo-500`}
+        >
+          {connection.data.editing ? 'Stop editing' : 'Start editing'}
+        </button>
+      )}
       <button
         type="button"
         onClick={onOpenDashboard}
-        className="mt-4 w-full cursor-pointer rounded bg-indigo-600 px-3 py-2 text-sm font-medium hover:bg-indigo-500"
+        className={`${BUTTON} bg-slate-800 hover:bg-slate-700`}
       >
         Open dashboard
       </button>
@@ -41,7 +63,7 @@ export function Popup({ version, connect, onOpenDashboard }: PopupProps) {
   );
 }
 
-function describe(connection: Result<Reply<'page/connect'>> | null): string {
+function describe(connection: Result<Connection> | null): string {
   if (!connection) return 'Connecting to this page…';
   if (!connection.ok) return connection.error;
   return `Connected to ${connection.data.hostname || 'this page'}.`;

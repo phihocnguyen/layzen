@@ -1,9 +1,16 @@
+export interface PageState {
+  hostname: string;
+  editing: boolean;
+}
+
 /** Every message Layzen sends, with the payload it carries and the reply it expects. */
 export interface Protocol {
-  /** Popup to background: load the content script into a tab. */
-  'page/connect': { request: { tabId: number }; response: { hostname: string } };
+  /** Popup to background: make sure the content script is running in a tab. */
+  'page/connect': { request: { tabId: number }; response: PageState };
   /** Background to content script: confirm it is running. */
-  'content/ping': { request: null; response: { hostname: string } };
+  'content/ping': { request: null; response: PageState };
+  /** Popup to content script: show or hide the visual editor. */
+  'editor/set': { request: { active: boolean }; response: PageState };
 }
 
 export type MessageType = keyof Protocol;
@@ -26,6 +33,11 @@ const validators: Validators = {
     'tabId' in payload &&
     Number.isInteger(payload.tabId),
   'content/ping': (payload): payload is null => payload === null,
+  'editor/set': (payload): payload is Payload<'editor/set'> =>
+    typeof payload === 'object' &&
+    payload !== null &&
+    'active' in payload &&
+    typeof payload.active === 'boolean',
 };
 
 function isMessage<T extends MessageType>(value: unknown, type: T): value is Message<T> {

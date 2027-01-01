@@ -20,20 +20,31 @@ afterEach(() => {
 });
 
 describe('connectPage', () => {
-  it('injects the content script and returns its hostname', async () => {
-    sendMessage.mockResolvedValue({ ok: true, data: { hostname: 'example.com' } });
+  const state = { hostname: 'example.com', editing: false };
 
-    await expect(connectPage({ tabId: 3 }, extensionPage)).resolves.toEqual({
-      hostname: 'example.com',
-    });
+  it('injects the content script when none answers', async () => {
+    sendMessage.mockRejectedValueOnce(new Error('no receiver'));
+    sendMessage.mockResolvedValue({ ok: true, data: state });
+
+    await expect(connectPage({ tabId: 3 }, extensionPage)).resolves.toEqual(state);
     expect(executeScript).toHaveBeenCalledWith({ target: { tabId: 3 }, files: ['content.js'] });
   });
 
+  it('leaves a running content script in place', async () => {
+    sendMessage.mockResolvedValue({ ok: true, data: { ...state, editing: true } });
+
+    await expect(connectPage({ tabId: 3 }, extensionPage)).resolves.toEqual({
+      ...state,
+      editing: true,
+    });
+    expect(executeScript).not.toHaveBeenCalled();
+  });
+
   it('explains when Chrome refuses the injection', async () => {
+    sendMessage.mockRejectedValue(new Error('no receiver'));
     executeScript.mockRejectedValue(new Error('Cannot access a chrome:// URL'));
 
     await expect(connectPage({ tabId: 3 }, extensionPage)).rejects.toThrow(UNSUPPORTED_PAGE);
-    expect(sendMessage).not.toHaveBeenCalled();
   });
 
   it('refuses requests from web page content scripts', async () => {

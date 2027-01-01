@@ -1,9 +1,9 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
-import { connectActiveTab } from './connectActiveTab';
-import { Popup } from './Popup';
 import '../ui/tailwind.css';
+import { connectActiveTab, setEditing } from './connectActiveTab';
+import { Popup } from './Popup';
 
 const container = document.getElementById('root');
 if (!container) {
@@ -15,6 +15,10 @@ createRoot(container).render(
     <Popup
       version={chrome.runtime.getManifest().version}
       connect={connectActiveTab}
+      setEditing={setEditing}
+      onEditingChanged={() => {
+        window.close();
+      }}
       onOpenDashboard={() => {
         void chrome.runtime.openOptionsPage();
       }}

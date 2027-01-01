@@ -2,40 +2,76 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import type { Connection } from '../src/popup/connectActiveTab';
 import { Popup } from '../src/popup/Popup';
+
+const page: Connection = { tabId: 4, hostname: 'example.com', editing: false };
+
+function renderPopup(overrides: Partial<Parameters<typeof Popup>[0]> = {}) {
+  const props = {
+    version: '9.8.7',
+    connect: () => Promise.resolve({ ok: true as const, data: page }),
+    setEditing: vi.fn(() => Promise.resolve({ ok: true as const, data: page })),
+    onEditingChanged: vi.fn(),
+    onOpenDashboard: vi.fn(),
+    ...overrides,
+  };
+  render(<Popup {...props} />);
+  return props;
+}
 
 describe('Popup', () => {
   afterEach(cleanup);
 
-  it('shows the product name and version', () => {
-    render(<Popup onOpenDashboard={() => undefined} version="9.8.7" connect={() => new Promise(() => undefined)} />);
+  it('shows the product name and version while connecting', () => {
+    renderPopup({ connect: () => new Promise(() => undefined) });
 
     expect(screen.getByRole('heading', { name: 'Layzen' })).toBeDefined();
     expect(screen.getByText('v9.8.7')).toBeDefined();
     expect(screen.getByRole('status').textContent).toBe('Connecting to this page…');
+    expect(screen.queryByRole('button', { name: /editing/ })).toBeNull();
   });
 
-  it('shows the connected site', async () => {
-    const connect = () => Promise.resolve({ ok: true as const, data: { hostname: 'example.com' } });
-    render(<Popup onOpenDashboard={() => undefined} version="1" connect={connect} />);
-
-    expect(await screen.findByText('Connected to example.com.')).toBeDefined();
-  });
-
-  it('shows why a page cannot be used', async () => {
-    const connect = () => Promise.resolve({ ok: false as const, error: 'Not here.' });
-    render(<Popup onOpenDashboard={() => undefined} version="1" connect={connect} />);
+  it('shows why a page cannot be used, without offering to edit it', async () => {
+    renderPopup({ connect: () => Promise.resolve({ ok: false, error: 'Not here.' }) });
 
     expect(await screen.findByText('Not here.')).toBeDefined();
+    expect(screen.queryByRole('button', { name: /editing/ })).toBeNull();
+  });
+
+  it.each([
+    { editing: false, label: 'Start editing', active: true },
+    { editing: true, label: 'Stop editing', active: false },
+  ])('offers "$label" and applies it', async ({ editing, label, active }) => {
+    const props = renderPopup({
+      connect: () => Promise.resolve({ ok: true, data: { ...page, editing } }),
+    });
+
+    (await screen.findByRole('button', { name: label })).click();
+
+    expect(props.setEditing).toHaveBeenCalledWith(4, active);
+    await vi.waitFor(() => {
+      expect(props.onEditingChanged).toHaveBeenCalledOnce();
+    });
+    expect(screen.getByText('Connected to example.com.')).toBeDefined();
+  });
+
+  it('stays open and shows the error when editing cannot start', async () => {
+    const props = renderPopup({
+      setEditing: () => Promise.resolve({ ok: false, error: 'The page went away.' }),
+    });
+
+    (await screen.findByRole('button', { name: 'Start editing' })).click();
+
+    expect(await screen.findByText('The page went away.')).toBeDefined();
+    expect(props.onEditingChanged).not.toHaveBeenCalled();
   });
 
   it('opens the dashboard', () => {
-    const onOpenDashboard = vi.fn();
-    const connect = () => new Promise<never>(() => undefined);
-    render(<Popup version="1" connect={connect} onOpenDashboard={onOpenDashboard} />);
+    const props = renderPopup();
 
     screen.getByRole('button', { name: 'Open dashboard' }).click();
 
-    expect(onOpenDashboard).toHaveBeenCalledOnce();
+    expect(props.onOpenDashboard).toHaveBeenCalledOnce();
   });
 });

@@ -1,7 +1,15 @@
-import { sendToBackground, type Reply, type Result } from '../shared/messaging';
+import { sendToBackground, sendToTab, type PageState, type Result } from '../shared/messaging';
 
-export async function connectActiveTab(): Promise<Result<Reply<'page/connect'>>> {
+export type Connection = PageState & { tabId: number };
+
+export async function connectActiveTab(): Promise<Result<Connection>> {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (tab?.id === undefined) return { ok: false, error: 'No active tab found.' };
-  return sendToBackground('page/connect', { tabId: tab.id });
+
+  const result = await sendToBackground('page/connect', { tabId: tab.id });
+  return result.ok ? { ok: true, data: { ...result.data, tabId: tab.id } } : result;
+}
+
+export function setEditing(tabId: number, active: boolean): Promise<Result<PageState>> {
+  return sendToTab(tabId, 'editor/set', { active });
 }

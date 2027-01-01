@@ -1,0 +1,15 @@
+@import 'tailwindcss' source(none);
+@source '.';
+
+/* rem follows the page's root font size, so the editor uses pixels instead. */
+@theme {
+  --spacing: 4px;
+  --text-sm: 14px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+}
+
+/* Plain CSS: Tailwind's shadow utilities rely on @property, which shadow roots ignore. */
+.toolbar {
+  box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
+}

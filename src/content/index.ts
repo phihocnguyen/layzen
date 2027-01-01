@@ -1,19 +1,35 @@
-import { createListener } from '../shared/messaging';
+import { createEditor } from '../editor/createEditor';
+import { createListener, type PageState } from '../shared/messaging';
 
 declare global {
   var layzenDispose: (() => void) | undefined;
 }
 
-// This file is injected again on every connect, so drop the previous copy's listener first.
+// A newer injection replaces whatever an earlier copy left behind.
 try {
   globalThis.layzenDispose?.();
 } catch {
   // A copy left over from before an extension reload can no longer reach the Chrome APIs.
 }
 
-const onPing = createListener('content/ping', () => ({ hostname: location.hostname }));
-chrome.runtime.onMessage.addListener(onPing);
+const editor = createEditor();
+const pageState = (): PageState => ({ hostname: location.hostname, editing: editor.isOpen() });
+
+const listeners = [
+  createListener('content/ping', pageState),
+  createListener('editor/set', ({ active }) => {
+    if (active) editor.open();
+    else editor.close();
+    return pageState();
+  }),
+];
+listeners.forEach((listener) => {
+  chrome.runtime.onMessage.addListener(listener);
+});
 
 globalThis.layzenDispose = () => {
-  chrome.runtime.onMessage.removeListener(onPing);
+  editor.close();
+  listeners.forEach((listener) => {
+    chrome.runtime.onMessage.removeListener(listener);
+  });
 };
