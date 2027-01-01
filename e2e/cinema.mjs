@@ -3,6 +3,11 @@ import assert from 'node:assert/strict';
 import { start, until } from './harness.mjs';
 
 const test = await start({
+  '/live': `<!doctype html><title>Live</title><div style="display:flex">
+    <video id="main" style="width:600px;height:338px;background:#444"></video>
+    <ytd-live-chat-frame style="display:block;width:340px;height:500px;background:#fff">
+      <button onclick="this.textContent = 'sent'">Send message</button>
+    </ytd-live-chat-frame></div>`,
   '/': `<!doctype html><title>Cinema</title><style>
       #trap { position: relative; z-index: 1; width: 420px; height: 240px; overflow: hidden;
         transform: rotate(0deg); margin: 30px; }
@@ -58,6 +63,27 @@ try {
   await test.send(page, 'cinema/set', { active: true });
   await test.send(page, 'cinema/set', { active: false });
   assert.deepEqual(await snapshot(), before);
+  // A live chat stays beside the player and can still be used.
+  await page.goto(`${test.url}/live`);
+  const boxes = () =>
+    page.evaluate(() =>
+      ['#main', 'ytd-live-chat-frame'].map((selector) => {
+        const { left, right, width } = document.querySelector(selector).getBoundingClientRect();
+        return { left: Math.round(left), right: Math.round(right), width: Math.round(width) };
+      }),
+    );
+  const original = await boxes();
+  await test.send(page, 'cinema/set', { active: true });
+  const [video, chat] = await boxes();
+  assert.ok(video.width > 500 && video.right <= chat.left, JSON.stringify({ video, chat }));
+  assert.equal(chat.right, 1000);
+  await page.bringToFront();
+  await page.click('ytd-live-chat-frame button');
+  assert.equal(await page.$eval('ytd-live-chat-frame button', (node) => node.textContent), 'sent');
+  await page.keyboard.press('Escape');
+  await until(page, () => !document.querySelector('[data-layzen-cinema-side]'));
+  assert.deepEqual(await boxes(), original);
+
   console.log('Cinema test passed: player enlarged and the page restored exactly.');
 } finally {
   await test.close();

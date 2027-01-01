@@ -7,11 +7,14 @@ import { showControls } from './controls';
 const ATTRIBUTE = 'data-layzen-cinema';
 // Wrappers between the lifted element and its media, which must stretch with it.
 const PATH_ATTRIBUTE = 'data-layzen-cinema-path';
+// The chat, or another panel, shown to the right of the player.
+const SIDE_ATTRIBUTE = 'data-layzen-cinema-side';
+const SIDE_WIDTH = 'min(360px, 32vw)';
 export const DEFAULT_DIM = 0.92;
 
 export interface Cinema {
   /** Returns false if the browser refuses to lift this element. */
-  enter: (player: Element, dim?: number) => boolean;
+  enter: (player: Element, dim?: number, side?: HTMLElement | null) => boolean;
   exit: () => void;
   isActive: () => boolean;
 }
@@ -35,11 +38,15 @@ export function playerContainer(video: Element): Element {
   return container;
 }
 
-function styles(ratio: number, dim: number): string {
+const important = (list: string[]) => list.map((item) => `${item} !important;`).join('');
+
+function styles(ratio: number, dim: number, hasSide: boolean): string {
+  // The width left for the player.
+  const room = hasSide ? `(100vw - ${SIDE_WIDTH})` : '100vw';
   const target = `[${ATTRIBUTE}]:not(#layzen-none)`;
   const fill = [
     'position: fixed',
-    'inset: 0',
+    `inset: 0 ${hasSide ? SIDE_WIDTH : '0'} 0 0`,
     'margin: auto',
     'padding: 0',
     'border: 0',
@@ -52,11 +59,35 @@ function styles(ratio: number, dim: number): string {
     'min-height: 0',
     'max-width: none',
     'max-height: none',
-    `width: min(96vw, calc(96vh * ${String(ratio)}))`,
-    `height: min(92vh, calc(96vw / ${String(ratio)}))`,
+    `width: min(calc(${room} * 0.96), calc(92vh * ${String(ratio)}))`,
+    `height: min(92vh, calc(${room} * 0.96 / ${String(ratio)}))`,
   ];
-  const important = (list: string[]) => list.map((item) => `${item} !important;`).join('');
+  const side = `[${SIDE_ATTRIBUTE}]:not(#layzen-none)`;
+  const panel = [
+    'position: fixed',
+    'inset: 4vh 0 4vh auto',
+    'margin: 0',
+    'padding: 0',
+    'border: 0',
+    'display: flex',
+    'flex-direction: column',
+    `width: ${SIDE_WIDTH}`,
+    'height: 92vh',
+    'min-height: 0',
+    'max-width: none',
+    'max-height: none',
+    'transform: none',
+    'overflow: hidden',
+  ];
+  const stretch = ['width: 100%', 'height: 100%', 'min-height: 0', 'max-height: none'];
+  // The panel's own backdrop must not darken the player a second time.
+  const sideRules = `
+    ${side}:popover-open { ${important(panel)} }
+    ${side}::backdrop { background: transparent !important; }
+    ${side} iframe { ${important(stretch)} }
+  `;
   return `
+    ${hasSide ? sideRules : ''}
     ${target}:popover-open { ${important(fill)} }
     ${target}::backdrop { background: rgb(0 0 0 / ${String(dim)}) !important; }
     ${target} [${PATH_ATTRIBUTE}] { ${important(['width: 100%', 'height: 100%', 'min-height: 0', 'max-width: none', 'max-height: none', 'margin: 0', 'padding: 0', 'top: 0', 'left: 0'])} }
@@ -78,7 +109,7 @@ export function createCinema(
     onExit();
   }
 
-  function enter(player: Element, dim = DEFAULT_DIM): boolean {
+  function enter(player: Element, dim = DEFAULT_DIM, side: HTMLElement | null = null): boolean {
     exit();
     if (!(player instanceof HTMLElement)) return false;
 
@@ -94,7 +125,7 @@ export function createCinema(
     const ratio = width > 0 && height > 0 ? Math.round((width / height) * 1000) / 1000 : 16 / 9;
     const previousPopover = player.getAttribute('popover');
     const style = document.createElement('style');
-    style.textContent = styles(ratio, dim);
+    style.textContent = styles(ratio, dim, !!side);
     const root = player.getRootNode();
     // Document styles do not reach into shadow roots.
     (root instanceof ShadowRoot ? root : document.documentElement).append(style);
@@ -103,7 +134,14 @@ export function createCinema(
       node.setAttribute(PATH_ATTRIBUTE, '');
     });
 
+    const previousSidePopover = side?.getAttribute('popover') ?? null;
     const restore = () => {
+      if (side) {
+        if (side.isConnected && side.matches(':popover-open')) side.hidePopover();
+        if (previousSidePopover === null) side.removeAttribute('popover');
+        else side.setAttribute('popover', previousSidePopover);
+        side.removeAttribute(SIDE_ATTRIBUTE);
+      }
       if (player.isConnected && player.matches(':popover-open')) player.hidePopover();
       if (previousPopover === null) player.removeAttribute('popover');
       else player.setAttribute('popover', previousPopover);
@@ -116,6 +154,11 @@ export function createCinema(
     try {
       player.setAttribute('popover', 'manual');
       player.showPopover();
+      if (side) {
+        side.setAttribute(SIDE_ATTRIBUTE, '');
+        side.setAttribute('popover', 'manual');
+        side.showPopover();
+      }
     } catch {
       restore();
       return false;
@@ -136,17 +179,21 @@ export function createCinema(
       dim,
       video: media instanceof HTMLVideoElement ? media : null,
       onDim: (next) => {
-        style.textContent = styles(ratio, next);
+        style.textContent = styles(ratio, next, !!side);
         onDim(next);
       },
       onExit: exit,
     });
+
+    // Players size their own controls from script, which listens for this.
+    window.dispatchEvent(new Event('resize'));
 
     undo = () => {
       removeControls();
       observer.disconnect();
       window.removeEventListener('keydown', onKeyDown, true);
       restore();
+      window.dispatchEvent(new Event('resize'));
     };
     return true;
   }

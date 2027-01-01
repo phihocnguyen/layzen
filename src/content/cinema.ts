@@ -1,4 +1,5 @@
-import { createCinema, playerContainer } from '../cinema/cinema';
+import { findChat } from '../cinema/chat';
+import { createCinema, DEFAULT_DIM, playerContainer } from '../cinema/cinema';
 import { findPlayer } from './video';
 
 const cinema = createCinema();
@@ -14,5 +15,5 @@ export async function enterCinema(): Promise<void> {
     !player.manual && player.element instanceof HTMLVideoElement
       ? playerContainer(player.element)
       : player.element;
-  if (!cinema.enter(target)) throw new Error('This player cannot be shown in Cinema Mode.');
+  if (!cinema.enter(target, DEFAULT_DIM, findChat(target))) throw new Error('This player cannot be shown in Cinema Mode.');
 }

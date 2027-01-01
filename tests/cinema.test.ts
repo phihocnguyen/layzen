@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { findChat } from '../src/cinema/chat';
 import { createCinema, playerContainer } from '../src/cinema/cinema';
 
 // jsdom has no popovers; these record what the browser would be asked to do.
@@ -75,6 +76,28 @@ describe('createCinema', () => {
     expect(createCinema().enter(element)).toBe(false);
     expect(element.attributes).toHaveLength(1);
     expect(document.querySelector('style')).toBeNull();
+  });
+});
+
+describe('findChat', () => {
+  const chat = (width: number, height: number) => {
+    document.body.innerHTML = '<video id="v"></video><ytd-live-chat-frame></ytd-live-chat-frame>';
+    const element = document.querySelector('ytd-live-chat-frame') as HTMLElement;
+    element.getBoundingClientRect = () => new DOMRect(0, 0, width, height);
+    return element;
+  };
+  const video = () => document.getElementById('v') as HTMLElement;
+
+  it('finds a live chat that is open', () => {
+    const element = chat(360, 500);
+
+    expect(findChat(video())).toBe(element);
+  });
+
+  it('ignores a collapsed one', () => {
+    chat(360, 40);
+
+    expect(findChat(video())).toBeNull();
   });
 });
 
