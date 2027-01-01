@@ -13,6 +13,7 @@ const STYLE = `
   div { display: flex; justify-content: center;
     font: 500 var(--size)/1.35 system-ui, sans-serif; color: #fff; text-align: center; }
   p { margin: 0; padding: 2px 10px; border-radius: 6px; max-width: 100%; overflow-wrap: anywhere; }
+  .old { opacity: 0.7; }
   [data-look="box"] p { background: rgb(0 0 0 / 75%); }
   [data-look="outline"] p { font-weight: 700; text-shadow: -2px -2px 0 #000, 0 -2px 0 #000,
     2px -2px 0 #000, 2px 0 0 #000, 2px 2px 0 #000, 0 2px 0 #000, -2px 2px 0 #000, -2px 0 0 #000; }
@@ -93,14 +94,38 @@ export function createCaptions(findVideo: () => Promise<Element | null>): Captio
     raise();
   }
 
-  /** One sentence at a time: a new one takes the place of the last. */
+  // The sentence on screen, and how many of its words came before the latest ones.
+  let words: string[] = [];
+  let older = 0;
+
+  /** One sentence at a time. The words just heard stand out from those before. */
   function draw(text: string): void {
     if (!text) {
+      words = [];
+      older = 0;
       box.replaceChildren();
       return;
     }
+    const next = text.split(' ');
+    let same = 0;
+    while (same < words.length && words[same] === next[same]) same += 1;
+    // A repeat of the same sentence, as when it ends, changes nothing.
+    older = same < next.length ? same : Math.min(older, next.length);
+    words = next;
+
+    const shown = tail(text).split(' ');
+    const fresh = Math.min(next.length - older, shown.length);
     const paragraph = document.createElement('p');
-    paragraph.textContent = tail(text);
+    const add = (part: string[], name: string) => {
+      if (!part.length) return;
+      const span = document.createElement('span');
+      span.className = name;
+      span.textContent = part.join(' ');
+      if (paragraph.childNodes.length) paragraph.append(' ');
+      paragraph.append(span);
+    };
+    add(shown.slice(0, shown.length - fresh), 'old');
+    add(shown.slice(shown.length - fresh), 'new');
     box.replaceChildren(paragraph);
   }
 
