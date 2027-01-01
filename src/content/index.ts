@@ -33,6 +33,17 @@ const pageState = (): PageState => ({
   cinema: isCinemaActive(),
 });
 
+async function setCinema(active: boolean): Promise<PageState> {
+  if (active) {
+    editor.close();
+    stopVideo();
+    await enterCinema();
+  } else {
+    exitCinema();
+  }
+  return pageState();
+}
+
 const listeners = [
   createListener('content/ping', async () => {
     await sync();
@@ -58,16 +69,8 @@ const listeners = [
     return { ...pageState(), matched };
   }),
   createListener('video/detect', videoState),
-  createListener('cinema/set', async ({ active }) => {
-    if (active) {
-      editor.close();
-      stopVideo();
-      await enterCinema();
-    } else {
-      exitCinema();
-    }
-    return pageState();
-  }),
+  createListener('cinema/set', ({ active }) => setCinema(active)),
+  createListener('cinema/toggle', () => setCinema(!isCinemaActive())),
   createListener('video/forget', forgetManualPick),
   createListener('video/pick', () => {
     // Two pickers would fight over the same clicks.

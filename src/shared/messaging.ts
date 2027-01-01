@@ -37,6 +37,8 @@ export interface Protocol {
   'video/forget': { request: null; response: VideoState };
   /** Popup to content script: turn Cinema Mode on or off. */
   'cinema/set': { request: { active: boolean }; response: PageState };
+  /** Background to content script: the keyboard shortcut was used. */
+  'cinema/toggle': { request: null; response: PageState };
 }
 
 export type MessageType = keyof Protocol;
@@ -67,6 +69,7 @@ const validators: Validators = {
   'content/ping': (payload): payload is null => payload === null,
   'editor/set': isSwitch,
   'cinema/set': isSwitch,
+  'cinema/toggle': (payload): payload is null => payload === null,
   'template/apply': (payload): payload is Payload<'template/apply'> =>
     typeof payload === 'object' &&
     payload !== null &&

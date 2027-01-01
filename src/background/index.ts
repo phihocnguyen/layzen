@@ -1,6 +1,7 @@
 import { createListener } from '../shared/messaging';
 import { PROFILE_PREFIX } from '../storage/profiles';
 import { syncRegistration } from './autoApply';
+import { handleCommand } from './commands';
 import { connectPage } from './connectPage';
 import { handleInstalled } from './lifecycle';
 
@@ -10,6 +11,7 @@ const sync = () => void syncRegistration();
 chrome.runtime.onInstalled.addListener(handleInstalled);
 chrome.runtime.onStartup.addListener(sync);
 chrome.runtime.onMessage.addListener(createListener('page/connect', connectPage));
+chrome.commands.onCommand.addListener((command, tab) => void handleCommand(command, tab));
 // The popup may close while Chrome asks for access, so the grant is handled here.
 chrome.permissions.onAdded.addListener(sync);
 chrome.permissions.onRemoved.addListener(sync);

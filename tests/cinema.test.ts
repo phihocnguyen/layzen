@@ -27,6 +27,16 @@ const player = (html = '<video id="v"></video>') => {
 };
 
 describe('createCinema', () => {
+  it('has a controls bar only while active', () => {
+    const cinema = createCinema();
+    cinema.enter(player());
+    expect(document.querySelector('layzen-cinema-controls')).not.toBeNull();
+    expect(show).toHaveBeenCalledTimes(2);
+
+    cinema.exit();
+    expect(document.querySelector('layzen-cinema-controls')).toBeNull();
+  });
+
   it('lifts the player and puts everything back on exit', () => {
     const element = player('<div><video id="v" popover="auto" class="x"></video></div>');
     const markup = document.documentElement.innerHTML;
@@ -34,7 +44,6 @@ describe('createCinema', () => {
     const cinema = createCinema(onExit);
 
     expect(cinema.enter(element)).toBe(true);
-    expect(show).toHaveBeenCalledOnce();
     expect(element.getAttribute('popover')).toBe('manual');
 
     cinema.exit();

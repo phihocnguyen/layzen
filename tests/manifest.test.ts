@@ -9,6 +9,10 @@ describe('manifest', () => {
     expect(manifest.manifest_version).toBe(3);
   });
 
+  it('suggests a shortcut for Cinema Mode', () => {
+    expect(manifest.commands['toggle-cinema'].suggested_key.default).toBe('Alt+Shift+C');
+  });
+
   it('has the same version as package.json', () => {
     expect(manifest.version).toBe(pkg.version);
   });

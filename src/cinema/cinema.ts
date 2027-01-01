@@ -1,3 +1,5 @@
+import { showControls } from './controls';
+
 // Shows one player large on a dark backdrop. The element stays where it is in the
 // page (moving it would reload frames and break players); the browser's top layer
 // draws it above everything, free of its ancestors' clipping and transforms.
@@ -62,7 +64,10 @@ function styles(ratio: number, dim: number): string {
   `;
 }
 
-export function createCinema(onExit: () => void = () => undefined): Cinema {
+export function createCinema(
+  onExit: () => void = () => undefined,
+  onDim: (dim: number) => void = () => undefined,
+): Cinema {
   let undo: (() => void) | null = null;
 
   function exit(): void {
@@ -127,8 +132,18 @@ export function createCinema(onExit: () => void = () => undefined): Cinema {
       exit();
     };
     window.addEventListener('keydown', onKeyDown, true);
+    const removeControls = showControls({
+      dim,
+      video: media instanceof HTMLVideoElement ? media : null,
+      onDim: (next) => {
+        style.textContent = styles(ratio, next);
+        onDim(next);
+      },
+      onExit: exit,
+    });
 
     undo = () => {
+      removeControls();
       observer.disconnect();
       window.removeEventListener('keydown', onKeyDown, true);
       restore();
