@@ -1,25 +1,35 @@
 // How captions look. Used wherever captions show.
 export const CAPTION_STYLE_KEY = 'captionStyle';
 
-export const LOOKS = ['box', 'outline', 'shadow', 'bold'] as const;
+export const LOOKS = ['background', 'stroke'] as const;
 export type Look = (typeof LOOKS)[number];
 
 /** Text size, as a multiple of the size that suits the video. */
 export const SIZES = [0.7, 0.85, 1, 1.25, 1.55];
 
 export const POSITION = { min: 15, max: 100 };
+/** How solid the background is, in percent. */
+export const OPACITY = { min: 0, max: 100 };
+/** How far the outline of the letters reaches, in pixels. */
+export const STROKE = { min: 1, max: 5 };
 
 export interface CaptionStyle {
   /** An index into SIZES. */
   size: number;
   look: Look;
+  /** Used by the background look. */
+  opacity: number;
+  /** Used by the stroke look. */
+  stroke: number;
   /** Where the lower edge of the text sits, in percent from the top of the video. */
   position: number;
 }
 
 export const DEFAULT_STYLE: CaptionStyle = {
   size: 2,
-  look: 'box',
+  look: 'background',
+  opacity: 75,
+  stroke: 2,
   position: 89,
 };
 
@@ -33,7 +43,12 @@ export function readCaptionStyle(value: unknown): CaptionStyle {
   const stored = (typeof value === 'object' && value !== null ? value : {}) as Record<string, unknown>;
   return {
     size: within(stored.size, 0, SIZES.length - 1, DEFAULT_STYLE.size),
-    look: LOOKS.find((look) => look === stored.look) ?? DEFAULT_STYLE.look,
+    // The outline, shadow and bold looks of earlier versions had no background.
+    look: ['stroke', 'outline', 'shadow', 'bold'].includes(stored.look as string)
+      ? 'stroke'
+      : DEFAULT_STYLE.look,
+    opacity: within(stored.opacity, OPACITY.min, OPACITY.max, DEFAULT_STYLE.opacity),
+    stroke: within(stored.stroke, STROKE.min, STROKE.max, DEFAULT_STYLE.stroke),
     position: within(stored.position, POSITION.min, POSITION.max, DEFAULT_STYLE.position),
   };
 }

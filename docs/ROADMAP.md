@@ -64,5 +64,6 @@ CLAUDE.md names the eight phases but no tasks. This breakdown is a proposal; edi
 - [x] 10.9 The Cinema Mode bar fades until it is used
 - [x] 10.10 The latest words stand out; earlier ones are fainter
 - [x] 10.11 Subtitle settings from the video outside Cinema Mode
+- [x] 10.12 Background with its opacity, or a stroke around the letters
 - 10.5 Vietnamese: removed on 2027-01-01 at the user's request; captions are English only
 - [ ] 10.6 Measurements, documentation and permissions

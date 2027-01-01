@@ -10,11 +10,16 @@ afterEach(() => {
 });
 
 describe('readCaptionStyle', () => {
+  it('reads the looks of earlier versions as a stroke', () => {
+    expect(readCaptionStyle({ look: 'shadow' }).look).toBe('stroke');
+    expect(readCaptionStyle({ look: 'box' }).look).toBe('background');
+  });
+
   it('keeps only values that are safe to put into CSS', () => {
     expect(readCaptionStyle(null)).toEqual(DEFAULT_STYLE);
     expect(
       readCaptionStyle({ size: 99, look: 'url(x)', position: 2 }),
-    ).toEqual({ size: 4, look: 'box', position: 15 });
+    ).toEqual({ size: 4, look: 'background', opacity: 75, stroke: 2, position: 15 });
   });
 });
 
@@ -36,9 +41,12 @@ describe('subtitle settings', () => {
 
     position.value = '40';
     position.dispatchEvent(new Event('input'));
-    [...panel.querySelectorAll('button')].find((b) => b.textContent === 'Outline')?.click();
+    [...panel.querySelectorAll('button')].find((b) => b.textContent === 'Stroke')?.click();
+    // Each look shows its own slider.
+    expect(find(panel, '[aria-label="Background opacity"]').parentElement?.hidden).toBe(true);
+    expect(find(panel, '[aria-label="Stroke width"]').parentElement?.hidden).toBe(false);
     find(panel, '[aria-label="Largest"]').click();
-    await expect(getCaptionStyle()).resolves.toMatchObject({ look: 'outline', size: 4, position: 40 });
+    await expect(getCaptionStyle()).resolves.toMatchObject({ look: 'stroke', size: 4, position: 40 });
 
     [...panel.querySelectorAll('button')].find((b) => b.textContent === 'Reset')?.click();
     await expect(getCaptionStyle()).resolves.toEqual(DEFAULT_STYLE);

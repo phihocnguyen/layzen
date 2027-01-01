@@ -69,6 +69,25 @@ try {
     return parseFloat(host?.style.getPropertyValue('--size') ?? '0') > 25;
   });
   if (screenshot) await page.screenshot({ path: screenshot.replace('.png', '-normal.png') });
+  const textStyle = () =>
+    page.evaluate(() => {
+      const line = document.querySelector('layzen-captions').shadowRoot.querySelector('p');
+      const computed = line && getComputedStyle(line);
+      return computed && [computed.backgroundColor, computed.textShadow !== 'none'];
+    });
+  const waitForLine = () =>
+    page.waitForFunction(
+      () => document.querySelector('layzen-captions').shadowRoot.querySelector('p'),
+      { timeout: 30000, polling: 50 },
+    );
+  await waitForLine();
+  assert.deepEqual(await textStyle(), ['rgba(0, 0, 0, 0.75)', false]);
+  await (await page.waitForSelector('aria/Stroke')).click();
+  await waitForLine();
+  assert.deepEqual(await textStyle(), ['rgba(0, 0, 0, 0)', true]);
+  if (screenshot) await page.screenshot({ path: screenshot.replace('.png', '-stroke.png') });
+  // The other look's slider is out of sight.
+  assert.equal(await page.$('aria/Background opacity[role="slider"]'), null);
   await (await page.waitForSelector('aria/Close subtitle settings')).click();
 
   // Cinema Mode lifts the player above the page; the captions have to stay above it.

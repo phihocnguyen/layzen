@@ -14,11 +14,12 @@ const STYLE = `
     font: 500 var(--size)/1.35 system-ui, sans-serif; color: #fff; text-align: center; }
   p { margin: 0; padding: 2px 10px; border-radius: 6px; max-width: 100%; overflow-wrap: anywhere; }
   .old { opacity: 0.7; }
-  [data-look="box"] p { background: rgb(0 0 0 / 75%); }
-  [data-look="outline"] p { font-weight: 700; text-shadow: -2px -2px 0 #000, 0 -2px 0 #000,
-    2px -2px 0 #000, 2px 0 0 #000, 2px 2px 0 #000, 0 2px 0 #000, -2px 2px 0 #000, -2px 0 0 #000; }
-  [data-look="shadow"] p { text-shadow: 2px 2px 4px #000, 0 0 8px #000; }
-  [data-look="bold"] p { font-weight: 800; text-shadow: 0 1px 2px rgb(0 0 0 / 80%); }
+  [data-look="background"] p { background: rgb(0 0 0 / var(--opacity)); }
+  /* Drawn as shadows on all sides, which keeps the letters their full shape. */
+  [data-look="stroke"] p { font-weight: 700; --s: var(--stroke); --n: calc(0px - var(--stroke));
+    text-shadow: var(--n) var(--n) 0 #000, 0 var(--n) 0 #000, var(--s) var(--n) 0 #000,
+    var(--s) 0 0 #000, var(--s) var(--s) 0 #000, 0 var(--s) 0 #000, var(--n) var(--s) 0 #000,
+    var(--n) 0 0 #000; }
 `;
 
 export interface Captions {
@@ -75,6 +76,8 @@ export function createCaptions(findVideo: () => Promise<Element | null>): Captio
       'top: auto',
       `bottom: ${String(window.innerHeight - edge)}px`,
       `--size: ${String(size)}px`,
+      `--opacity: ${String(look.opacity / 100)}`,
+      `--stroke: ${String(look.stroke)}px`,
     ];
     host.style.cssText = rules.map((rule) => `${rule} !important`).join(';');
   }

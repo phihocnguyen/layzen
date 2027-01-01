@@ -3,19 +3,16 @@ import {
   DEFAULT_STYLE,
   getCaptionStyle,
   LOOKS,
+  OPACITY,
   POSITION,
   saveCaptionStyle,
   SIZES,
+  STROKE,
   type CaptionStyle,
   type Look,
 } from '../storage/captionStyle';
 
-const LOOK_NAMES: Record<Look, string> = {
-  box: 'Box',
-  outline: 'Outline',
-  shadow: 'Shadow',
-  bold: 'Bold',
-};
+const LOOK_NAMES: Record<Look, string> = { background: 'Background', stroke: 'Stroke' };
 const SIZE_NAMES = ['Smallest', 'Small', 'Normal', 'Large', 'Largest'];
 
 export const SETTINGS_STYLE = `
@@ -24,7 +21,7 @@ export const SETTINGS_STYLE = `
     border: 1px solid rgb(255 255 255 / 16%); background: rgb(15 23 42 / 96%); color: #e2e8f0;
     font: 500 13px/20px system-ui, sans-serif; white-space: nowrap;
     box-shadow: 0 10px 30px rgb(0 0 0 / 50%); }
-  .settings[hidden] { display: none; }
+  .settings[hidden], .settings [hidden] { display: none !important; }
   .settings header, .settings .row { display: flex; align-items: center; gap: 8px; }
   .settings header { justify-content: space-between; font-weight: 700; }
   .settings h3 { margin: 12px 0 6px; font: 600 12px/16px system-ui, sans-serif; color: #94a3b8; }
@@ -101,20 +98,35 @@ export function createCaptionSettings(onClose: () => void): HTMLElement {
     button(looks, LOOK_NAMES[look], () => { apply({ look }); }, () => style.look === look);
   }
 
-  const row = group('Vertical position');
-  const position = add(row, 'input');
-  position.type = 'range';
-  position.min = String(POSITION.min);
-  position.max = String(POSITION.max);
-  position.setAttribute('aria-label', 'Vertical position');
-  const shown = add(row, 'output');
-  position.addEventListener('input', () => {
-    apply({ position: Number(position.value) });
-  });
-  refresh.push(() => {
-    position.value = String(style.position);
-    shown.textContent = String(style.position);
-  });
+  /** A titled slider; `shownFor` limits it to one of the looks. */
+  function slider(
+    title: string,
+    key: 'opacity' | 'stroke' | 'position',
+    range: { min: number; max: number },
+    shownFor?: Look,
+  ): void {
+    const heading = add(panel, 'h3', title);
+    const row = add(panel, 'div');
+    row.className = 'row';
+    const input = add(row, 'input');
+    input.type = 'range';
+    input.min = String(range.min);
+    input.max = String(range.max);
+    input.setAttribute('aria-label', title);
+    const value = add(row, 'output');
+    input.addEventListener('input', () => {
+      apply({ [key]: Number(input.value) });
+    });
+    refresh.push(() => {
+      input.value = String(style[key]);
+      value.textContent = String(style[key]);
+      heading.hidden = row.hidden = !!shownFor && style.look !== shownFor;
+    });
+  }
+
+  slider('Background opacity', 'opacity', OPACITY, 'background');
+  slider('Stroke width', 'stroke', STROKE, 'stroke');
+  slider('Vertical position', 'position', POSITION);
 
   // Read when first built, so that the choices made earlier are shown.
   void getCaptionStyle().then((stored) => {
