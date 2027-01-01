@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { findChat } from '../src/cinema/chat';
 import { createCinema, playerContainer } from '../src/cinema/cinema';
+import { createSeek, formatTime } from '../src/cinema/seek';
 
 // jsdom has no popovers; these record what the browser would be asked to do.
 const show = vi.fn();
@@ -98,6 +99,32 @@ describe('findChat', () => {
     chat(360, 40);
 
     expect(findChat(video())).toBeNull();
+  });
+});
+
+describe('createSeek', () => {
+  it('moves through what can be played', () => {
+    const video = document.createElement('video');
+    Object.defineProperty(video, 'seekable', {
+      value: { length: 1, start: () => 0, end: () => 100 },
+    });
+    Object.defineProperty(video, 'duration', { value: 100 });
+    let time = 5;
+    Object.defineProperty(video, 'currentTime', {
+      get: () => time,
+      set: (next: number) => (time = next),
+    });
+    const seek = createSeek(video, new AbortController().signal);
+    const press = (label: string) => {
+      seek.querySelector<HTMLButtonElement>(`[aria-label="${label}"]`)?.click();
+    };
+
+    press('Back 10 seconds');
+    expect(time).toBe(0);
+    press('Forward 10 seconds');
+    expect(time).toBe(10);
+    expect(seek.querySelector('output')?.textContent).toBe('0:10 / 1:40');
+    expect(formatTime(3725)).toBe('1:02:05');
   });
 });
 
