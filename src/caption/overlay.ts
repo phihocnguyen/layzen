@@ -239,7 +239,10 @@ export function createCaptions(
     word.classList.add('chosen');
     const text = (word.textContent).replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}']+$/gu, '');
     if (!text) return;
-    card = createCard(text, word.closest('p')?.textContent ?? '', define, release);
+    card = createCard(text, define, release);
+    // The card stands on the captions and must not leave the top of the window.
+    const room = host.getBoundingClientRect().top - 20;
+    if (room > 0) card.style.maxHeight = `${String(Math.max(150, Math.min(440, room)))}px`;
     card.addEventListener('pointerenter', hold);
     card.addEventListener('pointerleave', leave);
     host.shadowRoot?.append(card);

@@ -11,38 +11,39 @@ export type Answer =
 export type Define = (word: string) => Promise<Answer>;
 
 export const CARD_STYLE = `
+  .card, .card * { box-sizing: border-box; }
   .card { position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%);
-    box-sizing: border-box; display: flex; flex-direction: column; width: min(380px, 100%);
-    max-height: min(360px, 60vh); overflow: hidden; border-radius: 16px;
-    border: 1px solid rgb(255 255 255 / 14%); background: rgb(17 24 39 / 97%); color: #e5e7eb;
-    font: 400 14px/1.5 system-ui, sans-serif; text-align: left; pointer-events: auto;
-    user-select: text; box-shadow: 0 16px 40px rgb(0 0 0 / 55%); }
-  .card header { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px 10px;
-    border-bottom: 1px solid rgb(255 255 255 / 10%); }
-  .card .title { flex: 1; min-width: 0; }
-  .card strong { display: block; font-size: 22px; line-height: 1.25; color: #fff;
-    overflow-wrap: anywhere; }
-  .card .ipa { display: block; font-size: 14px; color: #93c5fd; }
-  .card button { flex: none; width: 28px; height: 28px; cursor: pointer; border: 0;
-    border-radius: 999px; background: rgb(255 255 255 / 10%); color: #cbd5e1; font: inherit; }
+    display: flex; flex-direction: column; width: max(280px, min(420px, 100%));
+    max-width: calc(100vw - 24px); max-height: 440px; overflow: hidden; border-radius: 18px;
+    border: 1px solid rgb(255 255 255 / 12%); background: #111827; color: #f3f4f6;
+    font: 400 15px/1.55 system-ui, sans-serif; text-align: left; white-space: normal;
+    overflow-wrap: anywhere; pointer-events: auto; user-select: text;
+    box-shadow: 0 18px 50px rgb(0 0 0 / 60%); }
+  .card header { flex: none; display: flex; align-items: flex-start; gap: 12px;
+    padding: 14px 16px 12px 20px; background: #1f2937; }
+  .card .title { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline;
+    column-gap: 10px; }
+  .card strong { font-size: 24px; line-height: 1.3; color: #fff; }
+  .card .ipa { font-size: 16px; color: #93c5fd; }
+  .card button { flex: none; width: 30px; height: 30px; padding: 0; cursor: pointer; border: 0;
+    border-radius: 999px; background: rgb(255 255 255 / 10%); color: #d1d5db; font: inherit; }
   .card button:hover { background: rgb(255 255 255 / 20%); }
   .card button:focus-visible { outline: 2px solid #60a5fa; }
-  .card .body { min-height: 0; overflow-y: auto; padding: 4px 16px 12px; scrollbar-width: thin;
+  .card .body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+    padding: 6px 20px 16px; scrollbar-width: thin;
     scrollbar-color: rgb(255 255 255 / 25%) transparent; }
   .card p { margin: 10px 0 0; }
-  .card .note { color: #9ca3af; font-size: 13px; }
-  .card .note b { color: #e5e7eb; }
-  .card h3 { display: inline-block; margin: 12px 0 4px; padding: 1px 10px; border-radius: 999px;
-    background: rgb(96 165 250 / 18%); color: #bfdbfe; font: 600 12px/18px system-ui, sans-serif; }
-  .card ol { margin: 0; padding: 0; list-style: none; counter-reset: meaning; }
-  .card li { position: relative; padding-left: 22px; counter-increment: meaning; }
-  .card li + li { margin-top: 4px; }
-  .card li::before { content: counter(meaning); position: absolute; left: 0; color: #6b7280;
-    font-variant-numeric: tabular-nums; }
-  .card .sentence { margin: 0; padding: 10px 16px 12px; background: rgb(255 255 255 / 5%);
-    color: #9ca3af; font-size: 13px; }
-  .card mark { background: none; color: #fde68a; font-weight: 600; }
-  .card .machine { font-size: 12px; color: #fbbf24; }
+  .card .note { color: #9ca3af; font-size: 14px; }
+  .card .note b { color: #f3f4f6; }
+  .card section + section { margin-top: 12px; padding-top: 2px;
+    border-top: 1px solid rgb(255 255 255 / 9%); }
+  .card h3 { margin: 10px 0 6px; color: #60a5fa; font: 700 12px/16px system-ui, sans-serif;
+    letter-spacing: 0.06em; text-transform: uppercase; }
+  .card ol { margin: 0; padding: 0 0 0 20px; }
+  .card li { padding-left: 4px; }
+  .card li + li { margin-top: 6px; }
+  .card li::marker { color: #6b7280; font-size: 13px; }
+  .card .machine { font-size: 13px; color: #fbbf24; }
 `;
 
 function add<K extends keyof HTMLElementTagNameMap>(
@@ -92,23 +93,9 @@ function entry(body: HTMLElement, found: Found): void {
   meanings(body, own);
 }
 
-/** The sentence with the looked up word standing out. */
-function quote(card: HTMLElement, sentence: string, word: string): void {
-  const line = add(card, 'p', '', 'sentence');
-  const at = sentence.indexOf(word);
-  if (at < 0) {
-    line.textContent = sentence;
-    return;
-  }
-  line.append(sentence.slice(0, at));
-  add(line, 'mark', word);
-  line.append(sentence.slice(at + word.length));
-}
-
-/** Builds the card for `word` as it stood in `sentence`, filled once `define` answers. */
+/** Builds the card for `word`, filled once `define` answers. */
 export function createCard(
   word: string,
-  sentence: string,
   define: Define,
   onClose: () => void,
 ): HTMLElement {
@@ -139,7 +126,6 @@ export function createCard(
       } else {
         add(body, 'p', 'Không tìm thấy nghĩa của từ này.', 'note');
       }
-      quote(card, sentence, word);
     });
   return card;
 }

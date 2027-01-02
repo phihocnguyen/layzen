@@ -54,15 +54,35 @@ try {
 
   await page.mouse.click(x, y, { count: 2 });
   await page.waitForFunction(() =>
-    document.querySelector('layzen-captions').shadowRoot.querySelector('.card .sentence'),
+    document.querySelector('layzen-captions').shadowRoot.querySelector('.card li'),
   );
   const text = await card();
   assert.match(text, /Từ gốc: child/);
   assert.match(text, /^children\/ˈtʃɪldrən\/✕/);
-  assert.match(text, /The children went home\./);
   assert.equal(await page.evaluate(() => window.clicks), 0, 'The page saw the double click.');
   console.log('Card:', text.slice(0, 160));
   if (screenshot) await page.screenshot({ path: screenshot });
+
+  // A long entry on a small window scrolls inside the card.
+  await page.mouse.move(5, 5);
+  await new Promise((done) => setTimeout(done, 900));
+  await page.setViewport({ width: 640, height: 360 });
+  await send('caption/text', { text: 'I get it.', final: false });
+  await page.bringToFront();
+  await new Promise((done) => setTimeout(done, 1200));
+  const [gx, gy] = await wordAt('get');
+  await page.mouse.move(gx, gy);
+  await page.mouse.click(gx, gy, { count: 2 });
+  await page.waitForFunction(() =>
+    document.querySelector('layzen-captions').shadowRoot.querySelector('.card li'),
+  );
+  const box = await page.evaluate(() => {
+    const found = document.querySelector('layzen-captions').shadowRoot.querySelector('.card');
+    const { top, left, right } = found.getBoundingClientRect();
+    return { top, left, right, width: window.innerWidth, wide: found.scrollWidth - found.clientWidth };
+  });
+  assert.ok(box.top >= 0 && box.left >= 0 && box.right <= box.width && box.wide <= 0, JSON.stringify(box));
+  if (screenshot) await page.screenshot({ path: screenshot.replace('.png', '-small.png') });
 
   await page.mouse.move(5, 5);
   await new Promise((done) => setTimeout(done, 900));
