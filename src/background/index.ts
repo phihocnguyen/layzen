@@ -18,6 +18,7 @@ import { connectPage } from './connectPage';
 import { hideAdverts } from './hiding';
 import { injectEditor, injectGuard } from './inject';
 import { handleInstalled } from './lifecycle';
+import { listSets, saveWord } from './vocabulary';
 
 const sync = () => void syncRegistration();
 
@@ -33,6 +34,8 @@ chrome.runtime.onMessage.addListener(createListener('adblock/set', setRemoval));
 chrome.runtime.onMessage.addListener(createListener('caption/set', setCaption));
 chrome.runtime.onMessage.addListener(createListener('caption/event', captionEvent));
 chrome.runtime.onMessage.addListener(createListener('dictionary/lookup', defineWord));
+chrome.runtime.onMessage.addListener(createListener('vocabulary/sets', listSets));
+chrome.runtime.onMessage.addListener(createListener('vocabulary/add', saveWord));
 chrome.tabs.onRemoved.addListener((tabId) => void captionTabClosed(tabId));
 chrome.tabs.onUpdated.addListener((tabId, { status }) => {
   if (status === 'complete') void captionTabLoaded(tabId);

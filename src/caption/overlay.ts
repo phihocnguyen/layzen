@@ -2,6 +2,7 @@
 // of their own, so they sit above the page, a lifted player and fullscreen.
 import { DEFAULT_STYLE, SIZES, type CaptionStyle } from '../storage/captionStyle';
 import { CARD_STYLE, createCard, type Define } from './card';
+import type { Vocabulary } from './vocabulary';
 
 const HOST_TAG = 'layzen-captions';
 
@@ -102,6 +103,7 @@ function createLine(name: string, lang: string) {
 export function createCaptions(
   findVideo: () => Promise<Element | null>,
   define: Define = () => Promise.resolve({ kind: 'none' }),
+  vocabulary?: Vocabulary,
 ): Captions {
   const host = document.createElement(HOST_TAG);
   const style = document.createElement('style');
@@ -224,6 +226,8 @@ export function createCaptions(
 
   function leave(): void {
     window.clearTimeout(leaving);
+    // Someone typing a name in the card has not left it.
+    if (host.shadowRoot?.activeElement instanceof HTMLInputElement) return;
     leaving = window.setTimeout(release, LEAVE_MS);
   }
 
@@ -239,7 +243,8 @@ export function createCaptions(
     word.classList.add('chosen');
     const text = (word.textContent).replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}']+$/gu, '');
     if (!text) return;
-    card = createCard(text, define, release);
+    const sentence = word.closest('p')?.textContent ?? '';
+    card = createCard(text, define, release, vocabulary, sentence);
     // The card stands on the captions and must not leave the top of the window.
     const room = host.getBoundingClientRect().top - 20;
     if (room > 0) card.style.maxHeight = `${String(Math.max(150, Math.min(440, room)))}px`;
@@ -249,8 +254,10 @@ export function createCaptions(
     window.addEventListener('keydown', onEscape, true);
   }
 
-  // Clicks on the captions are not for the page or its player.
-  for (const type of ['click', 'dblclick', 'mousedown', 'mouseup', 'pointerdown', 'pointerup']) {
+  // Clicks and typing here are not for the page or its player, whose shortcuts
+  // would otherwise answer to the letters typed in the card.
+  const own = ['click', 'dblclick', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'keydown', 'keyup', 'keypress'];
+  for (const type of own) {
     host.addEventListener(type, (event) => {
       event.stopPropagation();
     });

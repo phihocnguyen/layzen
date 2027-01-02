@@ -1,6 +1,7 @@
 // Injected into the captioned tab: shows what the background sends.
 import { createCaptions, type Captions } from '../caption/overlay';
 import { showSettingsButton } from '../caption/settingsButton';
+import type { Vocabulary } from '../caption/vocabulary';
 import { createListener, sendToBackground } from '../shared/messaging';
 import {
   CAPTION_STYLE_KEY,
@@ -48,12 +49,23 @@ function remove(): null {
   return null;
 }
 
+const vocabulary: Vocabulary = {
+  sets: async (word) => {
+    const reply = await sendToBackground('vocabulary/sets', { word });
+    return reply.ok ? reply.data : [];
+  },
+  add: async (id, name, word) => {
+    const reply = await sendToBackground('vocabulary/add', { id, name, word });
+    return reply.ok ? reply.data : null;
+  },
+};
+
 function overlay(): Captions {
   if (!captions) {
     captions = createCaptions(video, async (word) => {
       const reply = await sendToBackground('dictionary/lookup', { word });
       return reply.ok ? reply.data : { kind: 'none' };
-    });
+    }, vocabulary);
     captions.restyle(style);
   }
   return captions;

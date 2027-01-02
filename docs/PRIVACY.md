@@ -20,6 +20,7 @@ Everything below is kept in your browser's local extension storage
 | Sites with dark mode turned on | To darken them again |
 | Whether banner removal and YouTube ad blocking are on, and the sites you left out | To remove adverts only where you want |
 | Layout templates, if you created or imported any | To apply them again |
+| Vocabulary sets: words, their meanings and the sentence each was heard in | So that you can learn and export them |
 
 Layzen reads page content only to do what you ask, such as finding a video, the
 banner you clicked, or the colors to change for dark mode. It does not record the pages you visit, and it does not

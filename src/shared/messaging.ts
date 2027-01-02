@@ -1,3 +1,4 @@
+import type { SetChoice } from '../background/vocabulary';
 import type { Answer } from '../caption/card';
 import type { CaptionStatus } from '../storage/caption';
 import { isStyleRule } from '../storage/validate';
@@ -73,6 +74,13 @@ export interface Protocol {
   'caption/hide': { request: null; response: null };
   /** Captions script to background: what a word means. */
   'dictionary/lookup': { request: { word: string }; response: Answer };
+  /** Captions script to background: the vocabulary sets, and which have the word. */
+  'vocabulary/sets': { request: { word: string }; response: SetChoice[] };
+  /** Captions script to background: keep a word in a set, new when `id` is empty. */
+  'vocabulary/add': {
+    request: { id: string; name: string; word: unknown };
+    response: { added: boolean; name: string };
+  };
   /** Background to offscreen document: translate a word the dictionary lacks. */
   'offscreen/translate': { request: { text: string }; response: string };
   /** Content script to background: load the visual editor into this page. */
@@ -164,6 +172,13 @@ const validators: Validators = {
   'protect/guard': (payload): payload is null => payload === null,
   'dictionary/lookup': (payload): payload is Payload<'dictionary/lookup'> =>
     isRecord(payload) && typeof payload.word === 'string' && payload.word.length <= 60,
+  'vocabulary/sets': (payload): payload is Payload<'vocabulary/sets'> =>
+    isRecord(payload) && typeof payload.word === 'string',
+  'vocabulary/add': (payload): payload is Payload<'vocabulary/add'> =>
+    isRecord(payload) &&
+    typeof payload.id === 'string' &&
+    typeof payload.name === 'string' &&
+    isRecord(payload.word),
   'offscreen/translate': (payload): payload is Payload<'offscreen/translate'> =>
     isRecord(payload) && typeof payload.text === 'string' && payload.text.length <= 60,
   'editor/load': (payload): payload is null => payload === null,

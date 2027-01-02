@@ -63,6 +63,21 @@ try {
   console.log('Card:', text.slice(0, 160));
   if (screenshot) await page.screenshot({ path: screenshot });
 
+  // Adding the word to a new set.
+  await (await page.waitForSelector('aria/+ Thêm vào bộ từ vựng')).click();
+  const name = await page.waitForSelector('aria/Tên bộ từ vựng mới');
+  await name.type('Phim k');
+  assert.equal(await playing(), false, 'The video carried on while a name was typed.');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() =>
+    document.querySelector('layzen-captions').shadowRoot.querySelector('[role="status"]'),
+  );
+  const saved = await test.worker.evaluate(async () => (await chrome.storage.local.get('vocabulary')).vocabulary);
+  assert.equal(saved[0].name, 'Phim k');
+  assert.equal(saved[0].words[0].word, 'child');
+  if (screenshot) await page.screenshot({ path: screenshot.replace('.png', '-added.png') });
+  await page.evaluate(() => {});
+
   // A long entry on a small window scrolls inside the card.
   await page.mouse.move(5, 5);
   await new Promise((done) => setTimeout(done, 900));

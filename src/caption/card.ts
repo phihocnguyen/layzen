@@ -1,5 +1,6 @@
 // The card a double click on a caption's word opens: pronunciation and meaning.
 import type { Found } from '../dictionary/lookup';
+import { addToVocabulary, toWord, VOCABULARY_STYLE, type Vocabulary } from './vocabulary';
 
 /** What is known about a word. */
 export type Answer =
@@ -44,7 +45,7 @@ export const CARD_STYLE = `
   .card li + li { margin-top: 6px; }
   .card li::marker { color: #6b7280; font-size: 13px; }
   .card .machine { font-size: 13px; color: #fbbf24; }
-`;
+` + VOCABULARY_STYLE;
 
 function add<K extends keyof HTMLElementTagNameMap>(
   parent: Element,
@@ -98,6 +99,8 @@ export function createCard(
   word: string,
   define: Define,
   onClose: () => void,
+  vocabulary?: Vocabulary,
+  sentence = '',
 ): HTMLElement {
   const card = document.createElement('div');
   card.className = 'card';
@@ -126,6 +129,12 @@ export function createCard(
       } else {
         add(body, 'p', 'Không tìm thấy nghĩa của từ này.', 'note');
       }
+      if (!vocabulary || answer.kind === 'none') return;
+      const saved =
+        answer.kind === 'entry'
+          ? toWord(answer.found, sentence)
+          : toWord({ word: word.toLowerCase(), ipa: '', parts: [['', [answer.meaning]]] }, sentence);
+      addToVocabulary(card, saved, vocabulary);
     });
   return card;
 }
