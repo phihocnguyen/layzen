@@ -9,6 +9,8 @@ import {
   getCaptionStyle,
   readCaptionStyle,
 } from '../storage/captionStyle';
+import { follow } from '../youtube/follow';
+import { getSubtitles } from '../youtube/transcript';
 import { findPlayer } from './video';
 
 declare global {
@@ -41,7 +43,11 @@ chrome.storage.onChanged.addListener(onStored);
 // This script is put into the page when captions start there.
 let removeButton: (() => void) | null = showSettingsButton(video);
 
+let unfollow: (() => void) | null = null;
+
 function remove(): null {
+  unfollow?.();
+  unfollow = null;
   removeButton?.();
   removeButton = null;
   captions?.dispose();
@@ -79,6 +85,22 @@ const listeners = [
   createListener('caption/translation', ({ text, final }) => {
     overlay().translate(text, final);
     return null;
+  }),
+  createListener('caption/subtitles', async ({ videoId }) => {
+    const subtitles = await getSubtitles(videoId);
+    unfollow?.();
+    unfollow = null;
+    if (!subtitles) return false;
+    unfollow = follow(
+      subtitles,
+      overlay(),
+      async (text) => {
+        const reply = await sendToBackground('caption/translate', { text });
+        return reply.ok ? reply.data : '';
+      },
+      () => void sendToBackground('caption/moved', null),
+    );
+    return true;
   }),
   createListener('caption/hide', remove),
 ];

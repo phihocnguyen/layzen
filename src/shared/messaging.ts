@@ -72,6 +72,12 @@ export interface Protocol {
   'caption/translation': { request: { text: string; final: boolean }; response: null };
   /** Background to the captions script: take the captions away. */
   'caption/hide': { request: null; response: null };
+  /** Background to the captions script: show the video's own subtitles, if any. */
+  'caption/subtitles': { request: { videoId: string }; response: boolean };
+  /** Captions script to background: translate a subtitle line. */
+  'caption/translate': { request: { text: string }; response: string };
+  /** Captions script to background: the page shows another video now. */
+  'caption/moved': { request: null; response: null };
   /** Captions script to background: what a word means. */
   'dictionary/lookup': { request: { word: string }; response: Answer };
   /** Captions script to background: the vocabulary sets, and which have the word. */
@@ -81,7 +87,7 @@ export interface Protocol {
     request: { id: string; name: string; word: unknown };
     response: { added: boolean; name: string };
   };
-  /** Background to offscreen document: translate a word the dictionary lacks. */
+  /** Background to offscreen document: translate a word or a subtitle line. */
   'offscreen/translate': { request: { text: string }; response: string };
   /** Content script to background: load the visual editor into this page. */
   'editor/load': { request: null; response: null };
@@ -170,6 +176,11 @@ const validators: Validators = {
   'video/pick': (payload): payload is null => payload === null,
   'video/forget': (payload): payload is null => payload === null,
   'protect/guard': (payload): payload is null => payload === null,
+  'caption/subtitles': (payload): payload is Payload<'caption/subtitles'> =>
+    isRecord(payload) && typeof payload.videoId === 'string',
+  'caption/translate': (payload): payload is Payload<'caption/translate'> =>
+    isRecord(payload) && typeof payload.text === 'string' && payload.text.length <= 600,
+  'caption/moved': (payload): payload is null => payload === null,
   'dictionary/lookup': (payload): payload is Payload<'dictionary/lookup'> =>
     isRecord(payload) && typeof payload.word === 'string' && payload.word.length <= 60,
   'vocabulary/sets': (payload): payload is Payload<'vocabulary/sets'> =>
@@ -180,7 +191,7 @@ const validators: Validators = {
     typeof payload.name === 'string' &&
     isRecord(payload.word),
   'offscreen/translate': (payload): payload is Payload<'offscreen/translate'> =>
-    isRecord(payload) && typeof payload.text === 'string' && payload.text.length <= 60,
+    isRecord(payload) && typeof payload.text === 'string' && payload.text.length <= 600,
   'editor/load': (payload): payload is null => payload === null,
   'zap/start': (payload): payload is null => payload === null,
 };

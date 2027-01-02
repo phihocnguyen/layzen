@@ -40,6 +40,8 @@ export interface Captions {
   show: (text: string, final: boolean) => void;
   /** The Vietnamese of what was heard; `final` when the sentence had ended. */
   translate: (text: string, final: boolean) => void;
+  /** The lines for this moment of the video, which stay until the next ones. */
+  cue: (english: string, vietnamese: string) => void;
   restyle: (style: CaptionStyle) => void;
   dispose: () => void;
 }
@@ -179,6 +181,7 @@ export function createCaptions(
   let missedSaid: [string, boolean] | null = null;
   let missedTranslation: [string, boolean] | null = null;
   let paused: HTMLVideoElement | null = null;
+  let shownCue = '';
   let card: HTMLElement | null = null;
   let leaving: number | undefined;
 
@@ -217,6 +220,8 @@ export function createCaptions(
     void paused?.play().catch(() => undefined);
     paused = null;
     const [said_, translation] = [missedSaid, missedTranslation];
+    // Subtitle lines are drawn again on their next turn.
+    shownCue = '';
     missedSaid = missedTranslation = null;
     clearAfter(STALE_MS);
     fadeAfter(STALE_MS);
@@ -295,6 +300,22 @@ export function createCaptions(
     fadeAfter(final ? reading(text) : STALE_MS + TRANSLATING_MS);
   }
 
+  function cue(english: string, vietnamese: string): void {
+    const next = `${english}\n${vietnamese}`;
+    if (held || next === shownCue) return;
+    shownCue = next;
+    mount();
+    window.clearTimeout(stale);
+    window.clearTimeout(fade);
+    // A new line is not a continuation of the one before.
+    said.draw('');
+    translated.draw('');
+    said.draw(english);
+    translated.draw(vietnamese);
+    render();
+    place();
+  }
+
   /** The lines the user chose, what is said above its translation. */
   function render(): void {
     const lines: HTMLElement[] = [];
@@ -343,6 +364,7 @@ export function createCaptions(
   return {
     show,
     translate,
+    cue,
     restyle(style) {
       look = style;
       box.dataset.look = style.look;

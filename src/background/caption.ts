@@ -2,6 +2,7 @@
 // because a service worker cannot hold a media stream.
 import { sendToBackground, sendToTab, type CaptionEvent } from '../shared/messaging';
 import { getCaption, saveCaption } from '../storage/caption';
+import { showSubtitles } from './youtube';
 
 const PAGE = 'offscreen.html';
 
@@ -30,7 +31,11 @@ async function release(message = ''): Promise<void> {
   const { tabId: shownOn } = await getCaption();
   if (shownOn !== null) await sendToTab(shownOn, 'caption/hide', null);
   if (await hasDocument()) await chrome.offscreen.closeDocument();
-  await saveCaption({ tabId: null, status: message ? 'error' : 'off', progress: 0, message });
+  await saveCaption({ tabId: null, status: message ? 'error' : 'off', progress: 0, message, source: 'speech' });
+}
+
+async function openDocument(reason: 'USER_MEDIA' | 'WORKERS', justification: string): Promise<void> {
+  await chrome.offscreen.createDocument({ url: PAGE, reasons: [reason], justification });
 }
 
 async function start(tabId: number): Promise<void> {
@@ -38,11 +43,12 @@ async function start(tabId: number): Promise<void> {
   await saveCaption({ tabId, status: 'starting' });
   try {
     await showOn(tabId);
-    await chrome.offscreen.createDocument({
-      url: PAGE,
-      reasons: ['USER_MEDIA'],
-      justification: 'Listening to the tab to write captions.',
-    });
+    if (await showSubtitles(tabId)) {
+      await openDocument('WORKERS', 'Translating subtitles and words.');
+      await saveCaption({ status: 'listening', source: 'youtube' });
+      return;
+    }
+    await openDocument('USER_MEDIA', 'Listening to the tab to write captions.');
     const streamId = await chrome.tabCapture.getMediaStreamId({ targetTabId: tabId });
     // Messages from the worker to itself do not arrive, so this reaches only the document.
     const reply = await sendToBackground('offscreen/start', { streamId });
@@ -50,6 +56,15 @@ async function start(tabId: number): Promise<void> {
   } catch (error) {
     await release(error instanceof Error ? error.message : String(error));
   }
+}
+
+/** The page moved to another video, whose subtitles are different. */
+export async function captionMoved(_: null, sender: chrome.runtime.MessageSender): Promise<null> {
+  const tabId = sender.tab?.id;
+  await enqueue(async () => {
+    if (tabId !== undefined && (await getCaption()).tabId === tabId) await start(tabId);
+  });
+  return null;
 }
 
 export async function setCaption({ tabId, on }: { tabId: number; on: boolean }): Promise<null> {
@@ -92,7 +107,9 @@ export function captionTabClosed(tabId: number): Promise<void> {
 /** A new page lost the captions script. Capture itself carries on. */
 export function captionTabLoaded(tabId: number): Promise<void> {
   return enqueue(async () => {
-    if ((await getCaption()).tabId !== tabId) return;
+    const caption = await getCaption();
+    if (caption.tabId !== tabId) return;
+    if (caption.source === 'youtube') return start(tabId);
     try {
       await showOn(tabId);
     } catch {

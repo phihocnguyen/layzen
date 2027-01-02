@@ -17,16 +17,33 @@ let session: Session | null = null;
 const questions = new Map<number, (meaning: string) => void>();
 let asked = 0;
 
+/** The translator of a document that only translates subtitle lines. */
+let alone: Worker | null = null;
+
+function lineTranslator(): Worker {
+  if (alone) return alone;
+  alone = new Worker('translate-worker.js', { type: 'module' });
+  alone.onmessage = ({ data }: MessageEvent<TranslationEvent>) => {
+    if (data.kind === 'answer') answer(data.id, data.text);
+    else if (data.kind === 'failed') report({ kind: 'ended', message: data.message });
+  };
+  return alone;
+}
+
+function answer(id: number, text: string): void {
+  questions.get(id)?.(text);
+  questions.delete(id);
+}
+
 function translate({ text }: { text: string }): Promise<string> {
-  const translator = session?.workers[1];
-  if (!translator) return Promise.resolve('');
+  const translator = session?.workers[1] ?? lineTranslator();
   const id = (asked += 1);
   return new Promise((resolve) => {
     questions.set(id, resolve);
+    // The first question waits while the model is downloaded and started.
     setTimeout(() => {
-      resolve('');
-      questions.delete(id);
-    }, 5000);
+      answer(id, '');
+    }, 120_000);
     translator.postMessage({ id, text, final: true });
   });
 }
@@ -71,8 +88,7 @@ function listen(audio: MessagePort): Worker[] {
       report({ kind: 'text', text: data.text, final: data.final });
       translator.postMessage({ text: data.text, final: data.final });
     } else if (data.kind === 'answer') {
-      questions.get(data.id)?.(data.text);
-      questions.delete(data.id);
+      answer(data.id, data.text);
     } else if (data.kind === 'translation') {
       report({ kind: 'translation', text: data.text, final: data.final });
     } else {

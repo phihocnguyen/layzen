@@ -11,7 +11,8 @@ interface LiveCaptionProps {
   set: (on: boolean) => Promise<{ ok: boolean }>;
 }
 
-function describe({ status, progress }: Caption): string {
+function describe({ status, progress, source }: Caption): string {
+  if (status === 'listening' && source === 'youtube') return 'Using this video’s own subtitles.';
   if (status === 'starting') return 'Starting…';
   if (status === 'loading') {
     return progress < 100

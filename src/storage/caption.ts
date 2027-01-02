@@ -11,6 +11,8 @@ export interface Caption {
   progress: number;
   /** What went wrong, when the status is `error`. */
   message: string;
+  /** Where the words come from: the tab's sound, or the video's own subtitles. */
+  source: 'speech' | 'youtube';
 }
 
 const STATUSES: CaptionStatus[] = ['off', 'starting', 'loading', 'listening', 'lagging', 'error'];
@@ -23,6 +25,7 @@ export async function getCaption(): Promise<Caption> {
     status: STATUSES.find((status) => status === stored.status) ?? 'off',
     progress: typeof stored.progress === 'number' ? stored.progress : 0,
     message: typeof stored.message === 'string' ? stored.message : '',
+    source: stored.source === 'youtube' ? 'youtube' : 'speech',
   };
 }
 
