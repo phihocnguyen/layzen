@@ -1,9 +1,19 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
+
+// jsPDF can fetch a viewer from a CDN. Layzen never asks it to, and the Chrome Web
+// Store refuses extensions that carry the address of remote code.
+const noRemoteViewer: Plugin = {
+  name: 'layzen-no-remote-viewer',
+  transform(code) {
+    const remote = /https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/pdfobject\/[\w./-]+/g;
+    return remote.test(code) ? code.replace(remote, '') : null;
+  },
+};
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), noRemoteViewer],
   worker: { format: 'es' },
   build: {
     outDir: 'dist',
