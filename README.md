@@ -1,45 +1,92 @@
-# Layzen
+<div align="center">
+  <img src="docs/readme/logo.svg" width="112" alt="Layzen logo">
+  <h1>Layzen</h1>
+  <p>Watch, learn English and browse in comfort. A Chrome extension that does its work on your computer.</p>
+  <p>
+    <img alt="Manifest V3" src="https://img.shields.io/badge/Manifest-V3-1d6fe8">
+    <img alt="Chrome 116+" src="https://img.shields.io/badge/Chrome-116%2B-1d6fe8">
+    <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-1d6fe8">
+  </p>
+  <p><b>English</b> · <a href="docs/readme/README.vi.md">Tiếng Việt</a> · <a href="docs/readme/README.zh-CN.md">简体中文</a> · <a href="docs/readme/README.ja.md">日本語</a></p>
+</div>
 
-A Chrome extension (Manifest V3) for making websites comfortable to use.
-Everything stays in your browser: there is no account and no server.
+## Highlights
 
-- **Edit a page:** hide, move, resize and restyle elements. Saved per site.
-- **Remove a banner:** click it away, even when it lies over a video.
-- **Cinema Mode:** the video large on a black backdrop, with seeking and live
-  chat beside it. `Alt+Shift+C` toggles it.
-- **Dark mode:** per site, darkens pages that have no dark theme of their own.
-- **Protection:** per site, blocks invisible click traps, pop-ups and redirects.
+### Captions and language learning
 
-Layout templates are built but hidden for now.
+- **Live captions**: speech from any tab becomes English and Vietnamese subtitles, recognised and translated on your computer.
+- **YouTube subtitles**: a video's own subtitles are used when it has them, exactly in step.
+- **Word lookup**: hover to pause, double-click for the meaning and IPA, and hear the word.
+- **Vocabulary sets**: save words, review them and export to formatted Excel or PDF files.
 
-## Install in Chrome
+### Comfortable browsing
 
-1. Run `npm install` and `npm run build`.
+- **Visual editor**: hide, move, resize and restyle parts of a page, remembered per site.
+- **Cinema Mode**: the video large on black, with seeking and live chat. `Alt+Shift+C`.
+- **Dark mode**: per site, for pages without a dark theme.
+- **Banner removal and protection**: removes adverts and blocks click traps, pop-ups and redirects.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/readme/screenshots/captions.png" alt="Bilingual captions"><br><sub>Bilingual captions</sub></td>
+    <td width="50%"><img src="docs/readme/screenshots/word-card.png" alt="Word card"><br><sub>Word card</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/readme/screenshots/vocabulary.png" alt="Vocabulary page"><br><sub>Vocabulary page</sub></td>
+    <td width="50%"><img src="docs/readme/screenshots/popup.png" alt="Popup"><br><sub>Popup</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/readme/screenshots/cinema.png" alt="Cinema Mode"><br><sub>Cinema Mode</sub></td>
+    <td width="50%"><img src="docs/readme/screenshots/editor.png" alt="Visual editor"><br><sub>Visual editor</sub></td>
+  </tr>
+</table>
+
+## Installation
+
+1. Install [Node.js](https://nodejs.org) 22.12 or later, then run:
+
+   ```sh
+   git clone https://github.com/phihocnguyen/layzen.git
+   cd layzen
+   npm install
+   npm run build
+   ```
+
 2. Open `chrome://extensions` and turn on **Developer mode**.
-3. Click **Load unpacked** and select the `dist` folder.
+3. Click **Load unpacked** and choose the `dist` folder.
 
-After rebuilding, press the reload button on the extension's card and refresh
-the web page.
+## Requirements
 
-## Develop
+- Chrome 116 or later.
+- WebGPU is recommended for live captions. Without it the processor is used, which is slower.
+- The first use of live captions downloads the models (about 1.4 GB, or 0.65 GB without WebGPU).
+- Translations and word meanings are English to Vietnamese.
 
-Requires Node.js 22.12 or later.
+## Privacy
+
+No account, no server of ours, no analytics. Models are downloaded from huggingface.co, and a YouTube video's subtitles are requested from YouTube. Vocabulary stays in your browser and is deleted if you remove the extension.
+
+[Privacy policy](docs/PRIVACY.md) · [Permissions](docs/PERMISSIONS.md)
+
+## Development
 
 ```sh
-npm install
 npm run test:e2e:setup   # once: download the test browser
-npm run validate         # lint, unit tests, type check, build, browser tests
-npm run package          # build release/layzen-<version>.zip for the store
+npm run validate         # lint, unit tests, build, browser tests
+npm run package          # zip for the Chrome Web Store
 ```
+
+React · TypeScript · Vite · Tailwind CSS · ONNX Runtime Web · Transformers.js
 
 ## Limits
 
 - Chrome does not let extensions run on its own pages or the Web Store.
-- Videos and banners inside another site's frame cannot be reached; only the
-  whole frame can.
-- Dark mode leaves gradients, background pictures, shadow DOM content and
-  frames from other sites as they are.
-- Pop-up protection deters ordinary scripts; it is not a security boundary.
+- Content inside frames from other sites cannot be edited.
+- Speech recognition and machine translation make mistakes.
+- YouTube subtitles rely on an unofficial interface, which YouTube may change.
 
-See [docs/ROADMAP.md](docs/ROADMAP.md), [docs/PRIVACY.md](docs/PRIVACY.md) and
-[docs/PERMISSIONS.md](docs/PERMISSIONS.md).
+## Credits
+
+[NVIDIA Parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2) · [VietAI envit5](https://huggingface.co/VietAI/envit5-translation) · [Vietnamese Wiktionary](https://vi.wiktionary.org) · [CMUdict](https://github.com/cmusphinx/cmudict) · [EasyList](https://easylist.to) · [ABPVN](https://abpvn.com) · [Noto Sans](https://github.com/notofonts) · [youtube-transcript](https://github.com/Kakulukian/youtube-transcript)
