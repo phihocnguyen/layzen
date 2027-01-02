@@ -5,6 +5,9 @@ import { siteOf } from './sameSite';
 
 const MIN_WIDTH = 120;
 const MIN_HEIGHT = 40;
+/** A floating advert leads to few places. More links than this make a list, such
+ * as a grid of picture results. */
+const MAX_LINKS = 6;
 /** A box holding any of these is something the visitor uses. */
 const KEEP = 'video, input, textarea, select, nav, [role="navigation"]';
 
@@ -42,6 +45,7 @@ function isMostlyAdverts(box: HTMLElement): boolean {
     // Close buttons are often links that go nowhere.
     (link) => !/^(#|javascript:)/i.test(link.getAttribute('href') ?? ''),
   );
+  if (links.length > MAX_LINKS) return false;
   const adverts = links.filter(isAdvertLink).length;
   return adverts > links.length - adverts;
 }
@@ -64,6 +68,12 @@ export function hideFloatingAds(): () => void {
 
   function sweep(): void {
     timer = undefined;
+    // A list that was still filling up when it was hidden comes back.
+    for (const [box, [value, priority]] of hidden) {
+      if (isMostlyAdverts(box)) continue;
+      box.style.setProperty('display', value, priority);
+      hidden.delete(box);
+    }
     for (const box of findFloatingAds()) {
       if (!hidden.has(box)) {
         hidden.set(box, [

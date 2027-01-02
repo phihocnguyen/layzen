@@ -62,3 +62,26 @@ describe('hideFloatingAds', () => {
     expect(box?.style.display).toBe('');
   });
 });
+
+describe('a grid of picture results', () => {
+  const tiles = (count: number) =>
+    Array.from({ length: count }, (_, i) => advert(`https://site${String(i)}.example/`)).join('');
+
+  it('is not an advert, even in a fixed box', () => {
+    expect(found(`<div style="position:fixed">${tiles(20)}</div>`)).toEqual([]);
+  });
+
+  it('comes back if it was hidden while still filling up', async () => {
+    vi.useFakeTimers();
+    document.body.innerHTML = `<div id="a" style="position:sticky">${tiles(2)}</div>`;
+    const stop = hideFloatingAds();
+    await vi.advanceTimersByTimeAsync(600);
+    const box = document.getElementById('a');
+    expect(box?.style.display).toBe('none');
+
+    box?.insertAdjacentHTML('beforeend', tiles(10));
+    await vi.advanceTimersByTimeAsync(600);
+    expect(box?.style.display).toBe('');
+    stop();
+  });
+});
