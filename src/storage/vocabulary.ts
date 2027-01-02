@@ -45,7 +45,7 @@ export function readWord(value: unknown): Word | null {
 }
 
 export async function getSets(): Promise<VocabularySet[]> {
-  const value: unknown = (await chrome.storage.local.get(VOCABULARY_KEY))[VOCABULARY_KEY];
+  const value = (await chrome.storage.local.get(VOCABULARY_KEY))[VOCABULARY_KEY];
   return list(value).flatMap((item) => {
     const stored = record(item);
     const id = text(stored.id);
