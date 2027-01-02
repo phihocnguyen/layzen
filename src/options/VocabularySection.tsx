@@ -18,7 +18,8 @@ import { exportExcel, exportPdf } from './exportFiles';
 
 const FIELD =
   'w-full rounded-lg bg-slate-950 px-2.5 py-1.5 text-sm ring-1 ring-slate-700 ring-inset focus-visible:outline-2 focus-visible:outline-blue-500';
-const BUTTON = `${SECONDARY} px-3 py-1.5`;
+const BUTTON = `${SECONDARY} px-3 py-1.5 disabled:opacity-40`;
+const PAGE_SIZE = 20;
 
 function NewSet({ onCreated }: { onCreated: (id: string) => void }) {
   const [name, setName] = useState('');
@@ -113,6 +114,7 @@ export function VocabularySection() {
   const sets = useStored(getSets);
   const [chosen, setChosen] = useState('');
   const [query, setQuery] = useState('');
+  const [page, setPage] = useState(0);
   const [problem, setProblem] = useState('');
 
   if (!sets) return <p className="mt-2 text-sm text-slate-300">Đang tải…</p>;
@@ -121,6 +123,11 @@ export function VocabularySection() {
   const words = (set?.words ?? []).filter((word) =>
     `${word.word} ${word.meaning} ${word.note}`.toLocaleLowerCase().includes(wanted),
   );
+
+  // Deleting the last word of the last page leaves the page before it.
+  const pages = Math.max(1, Math.ceil(words.length / PAGE_SIZE));
+  const current = Math.min(page, pages - 1);
+  const visible = words.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE);
 
   function run(save: (chosenSets: VocabularySet[]) => Promise<void>, chosenSets: VocabularySet[]) {
     setProblem('');
@@ -149,6 +156,7 @@ export function VocabularySection() {
             className={`${BUTTON} aria-pressed:bg-blue-600 aria-pressed:text-white`}
             onClick={() => {
               setChosen(candidate.id);
+              setPage(0);
             }}
           >
             {candidate.name} ({candidate.words.length})
@@ -205,13 +213,41 @@ export function VocabularySection() {
         aria-label="Tìm trong bộ"
         onChange={(event) => {
           setQuery(event.target.value);
+          setPage(0);
         }}
       />
       <ul className="mt-3 flex flex-col gap-3">
-        {words.map((word) => (
+        {visible.map((word) => (
           <WordRow key={`${set.id} ${word.word}`} set={set} sets={sets} word={word} />
         ))}
       </ul>
+      {pages > 1 && (
+        <nav className="mt-4 flex items-center justify-center gap-3 text-sm" aria-label="Phân trang">
+          <button
+            type="button"
+            className={BUTTON}
+            disabled={current === 0}
+            onClick={() => {
+              setPage(current - 1);
+            }}
+          >
+            Trước
+          </button>
+          <span aria-live="polite">
+            Trang {current + 1}/{pages} · {words.length} từ
+          </span>
+          <button
+            type="button"
+            className={BUTTON}
+            disabled={current === pages - 1}
+            onClick={() => {
+              setPage(current + 1);
+            }}
+          >
+            Sau
+          </button>
+        </nav>
+      )}
     </>
   );
 }
