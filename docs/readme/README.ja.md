@@ -87,6 +87,10 @@ React · TypeScript · Vite · Tailwind CSS · ONNX Runtime Web · Transformers.
 - 音声認識と機械翻訳には誤りがあります。
 - YouTube 字幕は非公式の仕組みに依存しており、YouTube 側の変更で使えなくなる可能性があります。
 
+## ライセンス
+
+Layzen のコードは [GNU GPL バージョン 3 以降](../../LICENSE)の自由ソフトウェアです。同梱のデータとフォントはそれぞれのライセンスに従います：[フィルターリスト](../../filters/README.md)、[辞書](../../dictionary/README.md)、[Noto Sans](../../fonts/OFL.txt)。
+
 ## クレジット
 
 [NVIDIA Parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2) · [VietAI envit5](https://huggingface.co/VietAI/envit5-translation) · [Vietnamese Wiktionary](https://vi.wiktionary.org) · [CMUdict](https://github.com/cmusphinx/cmudict) · [EasyList](https://easylist.to) · [ABPVN](https://abpvn.com) · [Noto Sans](https://github.com/notofonts) · [youtube-transcript](https://github.com/Kakulukian/youtube-transcript)

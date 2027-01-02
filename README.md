@@ -87,6 +87,10 @@ React · TypeScript · Vite · Tailwind CSS · ONNX Runtime Web · Transformers.
 - Speech recognition and machine translation make mistakes.
 - YouTube subtitles rely on an unofficial interface, which YouTube may change.
 
+## License
+
+Layzen's code is free software under the [GNU GPL, version 3 or later](LICENSE). Bundled data and fonts keep their own licences: [filter lists](filters/README.md), [dictionary](dictionary/README.md), [Noto Sans](fonts/OFL.txt).
+
 ## Credits
 
 [NVIDIA Parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2) · [VietAI envit5](https://huggingface.co/VietAI/envit5-translation) · [Vietnamese Wiktionary](https://vi.wiktionary.org) · [CMUdict](https://github.com/cmusphinx/cmudict) · [EasyList](https://easylist.to) · [ABPVN](https://abpvn.com) · [Noto Sans](https://github.com/notofonts) · [youtube-transcript](https://github.com/Kakulukian/youtube-transcript)

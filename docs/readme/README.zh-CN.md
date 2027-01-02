@@ -87,6 +87,10 @@ React · TypeScript · Vite · Tailwind CSS · ONNX Runtime Web · Transformers.
 - 语音识别和机器翻译可能出错。
 - YouTube 字幕依赖非官方接口，YouTube 可能随时更改。
 
+## 许可证
+
+Layzen 的代码是自由软件，采用 [GNU GPL 第 3 版或更高版本](../../LICENSE)。附带的数据和字体沿用各自的许可证：[过滤列表](../../filters/README.md)、[词典](../../dictionary/README.md)、[Noto Sans](../../fonts/OFL.txt)。
+
 ## 致谢
 
 [NVIDIA Parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2) · [VietAI envit5](https://huggingface.co/VietAI/envit5-translation) · [Vietnamese Wiktionary](https://vi.wiktionary.org) · [CMUdict](https://github.com/cmusphinx/cmudict) · [EasyList](https://easylist.to) · [ABPVN](https://abpvn.com) · [Noto Sans](https://github.com/notofonts) · [youtube-transcript](https://github.com/Kakulukian/youtube-transcript)

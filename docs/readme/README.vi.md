@@ -87,6 +87,10 @@ React · TypeScript · Vite · Tailwind CSS · ONNX Runtime Web · Transformers.
 - Nhận dạng giọng nói và dịch máy có thể sai.
 - Phụ đề YouTube dựa vào giao diện không chính thức, YouTube có thể thay đổi.
 
+## Giấy phép
+
+Mã nguồn Layzen là phần mềm tự do theo [GNU GPL phiên bản 3 trở lên](../../LICENSE). Dữ liệu và font đi kèm giữ giấy phép riêng: [danh sách lọc](../../filters/README.md), [từ điển](../../dictionary/README.md), [Noto Sans](../../fonts/OFL.txt).
+
 ## Nguồn sử dụng
 
 [NVIDIA Parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2) · [VietAI envit5](https://huggingface.co/VietAI/envit5-translation) · [Vietnamese Wiktionary](https://vi.wiktionary.org) · [CMUdict](https://github.com/cmusphinx/cmudict) · [EasyList](https://easylist.to) · [ABPVN](https://abpvn.com) · [Noto Sans](https://github.com/notofonts) · [youtube-transcript](https://github.com/Kakulukian/youtube-transcript)
