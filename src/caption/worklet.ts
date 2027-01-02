@@ -25,8 +25,7 @@ class Tap extends AudioWorkletProcessor {
       for (const channel of channels) sum += channel[i] ?? 0;
       this.buffer[this.filled++] = sum / channels.length;
       if (this.filled === this.buffer.length) {
-        // The time tells the worker how far behind it has fallen.
-        this.out?.postMessage({ samples: this.buffer, rate: sampleRate, at: Date.now() });
+        this.out?.postMessage({ samples: this.buffer, rate: sampleRate });
         this.filled = 0;
       }
     }

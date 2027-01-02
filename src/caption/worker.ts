@@ -1,116 +1,96 @@
 // Recognizes speech away from the page and the audio thread.
-import type { CaptionEvent } from '../shared/messaging';
-import { createAutoGain, toSentence } from './audio';
-import { loadModel } from './models';
+import * as ort from 'onnxruntime-web/webgpu';
 
-// What the sherpa-onnx runtime puts into the worker's scope.
-interface Stream {
-  acceptWaveform: (rate: number, samples: Float32Array) => void;
-}
-interface Recognizer {
-  createStream: () => Stream;
-  isReady: (stream: Stream) => boolean;
-  decode: (stream: Stream) => void;
-  isEndpoint: (stream: Stream) => boolean;
-  reset: (stream: Stream) => void;
-  getResult: (stream: Stream) => { text: string };
-}
-interface Runtime {
-  FS_createDataFile: (
-    parent: string,
-    name: string,
-    data: Uint8Array,
-    read: boolean,
-    write: boolean,
-    own: boolean,
-  ) => void;
-}
-declare function importScripts(...urls: string[]): void;
-declare function createOnlineRecognizer(runtime: Runtime, config: object): Recognizer;
+import { normalize, resample } from './audio';
+import { clearOldModels, loadModel, SPEECH_MODELS, type Device } from './models';
+import { createParakeet } from './parakeet';
+import { createSegmenter } from './segmenter';
+
+export type SpeechEvent =
+  | { kind: 'progress'; received: number; total: number }
+  | { kind: 'ready' }
+  | { kind: 'lagging'; lagging: boolean }
+  | { kind: 'text'; text: string; final: boolean }
+  | { kind: 'failed'; message: string };
+
 const scope = self as unknown as {
-  Module: object;
-  postMessage: (event: CaptionEvent) => void;
+  location: Location;
+  postMessage: (event: SpeechEvent) => void;
   onmessage: (event: MessageEvent<{ port: MessagePort }>) => void;
 };
 
-/** Sound waiting longer than this is dropped, so that captions stay current. */
-const MAX_LAG_MS = 2000;
-
-async function startRuntime(): Promise<Runtime> {
-  const ready = new Promise<void>((resolve) => {
-    scope.Module = {
-      locateFile: (path: string) => `asr/${path}`,
-      getPreloadedPackage: () => new ArrayBuffer(0),
-      onRuntimeInitialized: resolve,
-    };
-  });
-  importScripts('asr/asr.js', 'asr/api.js');
-  await ready;
-  return scope.Module as Runtime;
-}
+/** How often the phrase still being spoken is read again. */
+const PARTIAL_MS = 700;
+/** Phrases waiting beyond this are dropped, so that captions stay current. */
+const MAX_WAITING = 2;
 
 async function run(port: MessagePort): Promise<void> {
-  const report = (status: 'loading' | 'listening' | 'lagging', progress = 0) => {
-    scope.postMessage({ kind: 'status', status, progress });
-  };
-  report('loading');
-  const files = await loadModel((percent) => {
-    report('loading', percent);
-  });
-  const runtime = await startRuntime();
-  for (const { name, bytes } of files) {
-    runtime.FS_createDataFile('/', name, bytes, true, false, true);
-  }
-  const recognizer = createOnlineRecognizer(runtime, {
-    featConfig: { sampleRate: 16000, featureDim: 80 },
-    modelConfig: {
-      transducer: { encoder: '/encoder.onnx', decoder: '/decoder.onnx', joiner: '/joiner.onnx' },
-      tokens: '/tokens.txt',
-      numThreads: 1,
-      provider: 'cpu',
-      debug: 0,
-      modelType: '',
-    },
-    decodingMethod: 'greedy_search',
-    maxActivePaths: 4,
-    // A pause ends a sentence.
-    enableEndpoint: 1,
-    rule1MinTrailingSilence: 2.4,
-    rule2MinTrailingSilence: 0.8,
-    rule3MinUtteranceLength: 20,
-  });
-  const stream = recognizer.createStream();
-  const louder = createAutoGain();
-  let shown = '';
-  let lagging = false;
+  ort.env.wasm.wasmPaths = new URL('ort/', scope.location.href).href;
+  // Without a usable graphics card the processor does the work, only more slowly.
+  const gpu = (navigator as { gpu?: { requestAdapter: () => Promise<unknown> } }).gpu;
+  const device: Device = (await gpu?.requestAdapter()) ? 'webgpu' : 'wasm';
+  ort.env.wasm.numThreads = device === 'webgpu' ? 1 : 4;
 
-  port.onmessage = ({ data }: MessageEvent<{ samples: Float32Array; rate: number; at: number }>) => {
-    if (Date.now() - data.at > MAX_LAG_MS) {
-      if (!lagging) {
-        lagging = true;
-        recognizer.reset(stream);
-        report('lagging');
+  const model = SPEECH_MODELS[device];
+  const total = model.reduce((sum, file) => sum + file.size, 0);
+  await clearOldModels(model);
+  const files = await loadModel(model, (received) => {
+    scope.postMessage({ kind: 'progress', received, total });
+  });
+  const recognize = await createParakeet(files, device);
+  // The first run prepares the graphics card, which would delay the first caption.
+  await recognize(new Float32Array(16000));
+
+  const segmenter = createSegmenter();
+  const waiting: Float32Array[] = [];
+  let busy = false;
+  let lagging = false;
+  let partialAt = 0;
+
+  async function read(samples: Float32Array, final: boolean): Promise<void> {
+    const text = await recognize(normalize(samples));
+    // A first reading that a finished phrase has overtaken is not shown.
+    if (text && (final || !waiting.length)) scope.postMessage({ kind: 'text', text, final });
+  }
+
+  async function work(): Promise<void> {
+    if (busy) return;
+    busy = true;
+    try {
+      for (let phrase = waiting.shift(); phrase; phrase = waiting.shift()) {
+        await read(phrase, true);
       }
-      return;
+      const current = segmenter.current();
+      if (current && Date.now() - partialAt >= PARTIAL_MS) {
+        partialAt = Date.now();
+        await read(current, false);
+      }
+    } finally {
+      busy = false;
     }
-    if (lagging) {
-      lagging = false;
-      report('listening');
-    }
-    stream.acceptWaveform(data.rate, louder(data.samples));
-    while (recognizer.isReady(stream)) recognizer.decode(stream);
-    const text = toSentence(recognizer.getResult(stream).text);
-    const final = recognizer.isEndpoint(stream);
-    if (text && (final || text !== shown)) scope.postMessage({ kind: 'text', text, final });
-    shown = final ? '' : text;
-    if (final) recognizer.reset(stream);
+  }
+
+  const fail = (error: unknown) => {
+    scope.postMessage({ kind: 'failed', message: message(error) });
   };
-  report('listening');
+  port.onmessage = ({ data }: MessageEvent<{ samples: Float32Array; rate: number }>) => {
+    const phrase = segmenter.push(resample(data.samples, data.rate));
+    if (phrase) waiting.push(phrase);
+    const behind = waiting.length > MAX_WAITING;
+    if (behind) waiting.splice(0, waiting.length - MAX_WAITING);
+    if (behind !== lagging && (behind || !waiting.length)) {
+      lagging = behind;
+      scope.postMessage({ kind: 'lagging', lagging });
+    }
+    work().catch(fail);
+  };
+  scope.postMessage({ kind: 'ready' });
 }
+
+const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 scope.onmessage = ({ data }) => {
   run(data.port).catch((error: unknown) => {
-    const message = error instanceof Error ? error.message : String(error);
-    scope.postMessage({ kind: 'ended', message });
+    scope.postMessage({ kind: 'failed', message: message(error) });
   });
 };

@@ -4,22 +4,25 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  worker: { format: 'es' },
   build: {
     outDir: 'dist',
     emptyOutDir: true,
     // Extension pages load from disk in Chrome, so the preload polyfill is not needed.
     modulePreload: { polyfill: false },
+
     rolldownOptions: {
       input: {
         popup: 'popup.html',
         options: 'options.html',
         offscreen: 'offscreen.html',
+        'caption-worker': 'src/caption/worker.ts',
         background: 'src/background/index.ts',
       },
       output: {
-        // manifest.json refers to the service worker by a fixed name.
+        // manifest.json and the offscreen document refer to these by fixed names.
         entryFileNames: (chunk) =>
-          chunk.name === 'background' ? 'background.js' : 'assets/[name]-[hash].js',
+          ['background', 'caption-worker'].includes(chunk.name) ? `${chunk.name}.js` : 'assets/[name]-[hash].js',
       },
     },
   },

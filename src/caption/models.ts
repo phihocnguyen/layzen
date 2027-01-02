@@ -1,31 +1,46 @@
-// The English speech model. It also learnt from podcasts and videos
-// (GigaSpeech), not only read books, which casual speech needs. It is downloaded
-// when first needed and kept in the browser's cache; each file is pinned to one
-// revision and checked.
+// The speech and translation models. They are downloaded when first needed and
+// kept in the browser's cache; each file is pinned to one revision and checked.
+
 export interface ModelFile {
-  /** The name the recognizer is given. */
-  name: 'encoder.onnx' | 'decoder.onnx' | 'joiner.onnx' | 'tokens.txt';
+  /** The path the model's code asks for. */
+  name: string;
   url: string;
   size: number;
   sha256: string;
 }
 
-const BASE = `https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-21/resolve/9a65b6ea94c311ca770c2bf895b30f456a22d703`;
-const CHUNK = 'epoch-99-avg-1';
+const hub = (repository: string, revision: string) => {
+  const base = `https://huggingface.co/${repository}/resolve/${revision}`;
+  return (name: string, size: number, sha256: string): ModelFile => ({
+    name,
+    url: `${base}/${name}`,
+    size,
+    sha256,
+  });
+};
 
-const file = (name: ModelFile['name'], url: string, size: number, sha256: string): ModelFile => ({
-  name,
-  url,
-  size,
-  sha256,
-});
+// NVIDIA Parakeet TDT 0.6b v2, CC-BY-4.0, exported to ONNX by istupakov.
+const parakeet = hub('istupakov/parakeet-tdt-0.6b-v2-onnx', '13288b36e8b7a7e90d46f10cae60d9c5ec7b1d45');
 
-export const MODEL: ModelFile[] = [
-  file('encoder.onnx', `${BASE}/encoder-${CHUNK}.int8.onnx`, 187823992, '32c98281c7bd8b63e3e142d007251b37f120572e8fdea9a4f5a79ce22b10ec4f'),
-  file('decoder.onnx', `${BASE}/decoder-${CHUNK}.onnx`, 2092566, '9da02b77cb08826756ec6a88635f35a40374e4164e7c6359121a9145958a6ceb'),
-  file('joiner.onnx', `${BASE}/joiner-${CHUNK}.int8.onnx`, 259335, '831477d390e59a61f1b6a6f763b9903e6c6366ff6034f1ddba613be82637122f'),
-  file('tokens.txt', `${BASE}/tokens.txt`, 5048, '49e3c2646595fd907228b3c6787069658f67b17377c60aeb8619c4551b2316fb'),
+const shared = [
+  parakeet('decoder_joint-model.int8.onnx', 9716793, '097d6c656ab40d266b8030c369a4d836934cb7f3aaea7b8827a37784a1b6ee19'),
+  parakeet('nemo128.onnx', 138778, '52a876971ab68a567d3654ae5790234601146ca2808381204e00fdc5b99a3c07'),
+  parakeet('vocab.txt', 9384, 'ec182b70dd42113aff6c5372c75cac58c952443eb22322f57bbd7f53977d497d'),
 ];
+
+export type Device = 'webgpu' | 'wasm';
+
+/** The encoder suits where it runs: 16-bit for a graphics card, 8-bit for a processor. */
+export const SPEECH_MODELS: Record<Device, ModelFile[]> = {
+  webgpu: [
+    parakeet('encoder-model.fp16.onnx', 1393389769, '3068105720c871cf31cf00230311fb545e0382c40f9c626d5308213ca75dd4a0'),
+    ...shared,
+  ],
+  wasm: [
+    parakeet('encoder-model.int8.onnx', 636386400, '4aa078000b297e76b2620d1d07becfb1fd612971845fd3e27fcca35e9114d89d'),
+    ...shared,
+  ],
+};
 
 const CACHE = 'layzen-speech-models';
 
@@ -40,7 +55,7 @@ async function download(
 ): Promise<Uint8Array<ArrayBuffer>> {
   const response = await fetch(model.url);
   if (!response.ok || !response.body) {
-    throw new Error(`The speech model could not be downloaded (${String(response.status)}).`);
+    throw new Error(`A model could not be downloaded (${String(response.status)}).`);
   }
   const bytes = new Uint8Array(model.size);
   const reader = response.body.getReader();
@@ -48,49 +63,45 @@ async function download(
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
-    if (at + value.length > model.size) throw new Error('The speech model is larger than expected.');
+    if (at + value.length > model.size) throw new Error('A model file is larger than expected.');
     bytes.set(value, at);
     at += value.length;
     received(value.length);
   }
   if (at !== model.size || (await digest(bytes)) !== model.sha256) {
-    throw new Error('The downloaded speech model is damaged.');
+    throw new Error('A downloaded model file is damaged.');
   }
   return bytes;
 }
 
-/** The model's files, from the cache or downloaded. `progress` is 0 to 100. */
-export async function loadModel(
-  progress: (percent: number) => void,
-): Promise<{ name: string; bytes: Uint8Array<ArrayBuffer> }[]> {
+/** Removes files that an update replaced, which would otherwise stay on the disk. */
+export async function clearOldModels(wanted: ModelFile[]): Promise<void> {
   const cache = await caches.open(CACHE);
-  // A model that an update replaced would otherwise stay on the disk for good.
-  const wanted = new Set(MODEL.map((model) => model.url));
+  const urls = new Set(wanted.map((model) => model.url));
   for (const request of await cache.keys()) {
-    if (!wanted.has(request.url)) await cache.delete(request);
+    if (!urls.has(request.url)) await cache.delete(request);
   }
-  const files = MODEL;
-  const total = files.reduce((sum, model) => sum + model.size, 0);
-  let have = 0;
-  let shown = -1;
-  const count = (bytes: number) => {
-    have += bytes;
-    const percent = Math.floor((have / total) * 100);
-    if (percent !== shown) progress((shown = percent));
-  };
-  const loaded = [];
+}
+
+/** A model's files by name, from the cache or downloaded. `received` counts bytes. */
+export async function loadModel(
+  files: ModelFile[],
+  received: (bytes: number) => void,
+): Promise<Map<string, Uint8Array<ArrayBuffer>>> {
+  const cache = await caches.open(CACHE);
+  const loaded = new Map<string, Uint8Array<ArrayBuffer>>();
   for (const model of files) {
     const cached = await cache.match(model.url);
     let bytes: Uint8Array<ArrayBuffer>;
     if (cached) {
       // Checked when it was stored.
       bytes = new Uint8Array(await cached.arrayBuffer());
-      count(model.size);
+      received(model.size);
     } else {
-      bytes = await download(model, count);
+      bytes = await download(model, received);
       await cache.put(model.url, new Response(bytes));
     }
-    loaded.push({ name: model.name, bytes });
+    loaded.set(model.name, bytes);
   }
   return loaded;
 }

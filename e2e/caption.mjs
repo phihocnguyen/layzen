@@ -30,11 +30,13 @@ try {
   const started = Date.now();
   await (await popup.waitForSelector('aria/Live Caption')).click();
   // The popup may close when it loses focus, so the background is asked instead.
-  await test.worker.evaluate(async () => {
-    while ((await chrome.storage.local.get('caption')).caption?.status !== 'listening') {
-      await new Promise((done) => setTimeout(done, 300));
-    }
-  });
+  // The first run downloads the models, which takes longer than one browser call may.
+  for (;;) {
+    const caption = await test.worker.evaluate(async () => (await chrome.storage.local.get('caption')).caption);
+    if (caption?.status === 'listening') break;
+    assert.notEqual(caption?.status, 'error', caption?.message);
+    await new Promise((done) => setTimeout(done, 1000));
+  }
   console.log(`Ready after ${Math.round((Date.now() - started) / 1000)} s`);
   await popup.close().catch(() => undefined);
   await page.bringToFront();

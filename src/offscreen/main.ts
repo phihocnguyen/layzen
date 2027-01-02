@@ -1,10 +1,11 @@
 // Holds the captured tab audio while captions are on.
+import type { SpeechEvent } from '../caption/worker';
 import { createListener, sendToBackground, type CaptionEvent } from '../shared/messaging';
 
 interface Session {
   stream: MediaStream;
   context: AudioContext;
-  worker: Worker;
+  workers: Worker[];
 }
 
 const report = (event: CaptionEvent) => void sendToBackground('caption/event', event);
@@ -12,13 +13,43 @@ const report = (event: CaptionEvent) => void sendToBackground('caption/event', e
 let session: Session | null = null;
 
 function stop(): null {
-  session?.worker.terminate();
+  session?.workers.forEach((worker) => {
+    worker.terminate();
+  });
   session?.stream.getTracks().forEach((track) => {
     track.stop();
   });
   void session?.context.close();
   session = null;
   return null;
+}
+
+/** Starts the recognizer on the sound that arrives at `audio`. */
+function listen(audio: MessagePort): Worker[] {
+  let have = 0;
+  let shown = -1;
+  const speech = new Worker('caption-worker.js', { type: 'module' });
+  speech.onmessage = ({ data }: MessageEvent<SpeechEvent>) => {
+    if (data.kind === 'progress') {
+      have += data.received;
+      const progress = Math.floor((have / data.total) * 100);
+      if (progress !== shown) report({ kind: 'status', status: 'loading', progress: (shown = progress) });
+    } else if (data.kind === 'ready') {
+      report({ kind: 'status', status: 'listening' });
+    } else if (data.kind === 'lagging') {
+      report({ kind: 'status', status: data.lagging ? 'lagging' : 'listening' });
+    } else if (data.kind === 'text') {
+      report({ kind: 'text', text: data.text, final: data.final });
+    } else {
+      report({ kind: 'ended', message: data.message });
+    }
+  };
+  speech.onerror = () => {
+    report({ kind: 'ended', message: 'Speech recognition stopped unexpectedly.' });
+  };
+  report({ kind: 'status', status: 'loading', progress: 0 });
+  speech.postMessage({ port: audio }, [audio]);
+  return [speech];
 }
 
 async function start({ streamId }: { streamId: string }): Promise<null> {
@@ -40,15 +71,7 @@ async function start({ streamId }: { streamId: string }): Promise<null> {
   source.connect(tap);
   const channel = new MessageChannel();
   tap.port.postMessage({ port: channel.port1 }, [channel.port1]);
-  const worker = new Worker('caption-worker.js');
-  worker.onmessage = ({ data }: MessageEvent<CaptionEvent>) => {
-    report(data);
-  };
-  worker.onerror = () => {
-    report({ kind: 'ended', message: 'Speech recognition stopped unexpectedly.' });
-  };
-  worker.postMessage({ port: channel.port2 }, [channel.port2]);
-  session = { stream, context, worker };
+  session = { stream, context, workers: listen(channel.port2) };
   stream.getAudioTracks()[0]?.addEventListener('ended', () => {
     report({ kind: 'ended', message: '' });
   });
