@@ -1,6 +1,7 @@
 // The captions, drawn over the video. Like the Cinema Mode bar they are a popover
 // of their own, so they sit above the page, a lifted player and fullscreen.
 import { DEFAULT_STYLE, SIZES, type CaptionStyle } from '../storage/captionStyle';
+import { stopSpeaking } from '../ui/speech';
 import { CARD_STYLE, createCard, type Define } from './card';
 import type { Vocabulary } from './vocabulary';
 
@@ -206,6 +207,7 @@ export function createCaptions(
   }
 
   function closeCard(): void {
+    stopSpeaking();
     card?.remove();
     card = null;
     box.querySelector('.chosen')?.classList.remove('chosen');

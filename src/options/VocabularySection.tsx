@@ -15,6 +15,7 @@ import {
 import { CARD, DANGER, PRIMARY, SECONDARY } from '../ui/styles';
 import { useStored } from '../ui/useStored';
 import { exportExcel, exportPdf } from './exportFiles';
+import { SpeakButton } from './SpeakButton';
 
 const FIELD =
   'w-full rounded-lg bg-slate-950 px-2.5 py-1.5 text-sm ring-1 ring-slate-700 ring-inset focus-visible:outline-2 focus-visible:outline-blue-500';
@@ -66,7 +67,10 @@ function WordRow({ set, sets, word }: { set: VocabularySet; sets: VocabularySet[
   return (
     <li className={`${CARD} grid gap-3 p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto]`}>
       <div className="min-w-0">
-        <p className="text-lg font-semibold break-words">{word.word}</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-lg font-semibold break-words">{word.word}</p>
+          <SpeakButton word={word.word} />
+        </div>
         {word.ipa && <p className="text-sm text-blue-300">/{word.ipa}/</p>}
         <p className="text-xs text-slate-400">{word.part}</p>
       </div>

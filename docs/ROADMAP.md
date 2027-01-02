@@ -83,3 +83,4 @@ CLAUDE.md names the eight phases but no tasks. This breakdown is a proposal; edi
 - [x] 12.4 Vocabulary page
 - [x] 12.5 Excel export
 - [x] 12.6 PDF export
+- [x] 12.7 Say a word aloud with an installed voice

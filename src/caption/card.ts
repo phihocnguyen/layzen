@@ -1,5 +1,6 @@
 // The card a double click on a caption's word opens: pronunciation and meaning.
 import type { Found } from '../dictionary/lookup';
+import { speak, watchVoice } from '../ui/speech';
 import { addToVocabulary, toWord, VOCABULARY_STYLE, type Vocabulary } from './vocabulary';
 
 /** What is known about a word. */
@@ -109,6 +110,20 @@ export function createCard(
   const header = add(card, 'header');
   const title = add(header, 'div', '', 'title');
   add(title, 'strong', word);
+  const say = add(title, 'button', '🔊');
+  say.type = 'button';
+  say.setAttribute('aria-label', `Đọc từ ${word}`);
+  say.addEventListener('click', () => {
+    speak(word);
+  });
+  // Voices are listed a moment after a page first asks; the card does not live
+  // long enough for its listener to matter.
+  const unwatch = watchVoice((available) => {
+    say.hidden = !available;
+    if (available) queueMicrotask(() => {
+      unwatch();
+    });
+  });
   const close = add(header, 'button', '✕');
   close.type = 'button';
   close.setAttribute('aria-label', 'Close');
@@ -121,7 +136,7 @@ export function createCard(
     .then((answer) => {
       waiting.remove();
       if (answer.kind === 'entry') {
-        if (answer.found.ipa) add(title, 'span', spoken(answer.found.ipa), 'ipa');
+        if (answer.found.ipa) say.before(add(title, 'span', spoken(answer.found.ipa), 'ipa'));
         entry(body, answer.found);
       } else if (answer.kind === 'machine') {
         add(body, 'p', answer.meaning);

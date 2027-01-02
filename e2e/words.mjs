@@ -58,10 +58,16 @@ try {
   );
   const text = await card();
   assert.match(text, /Từ gốc: child/);
-  assert.match(text, /^children\/ˈtʃɪldrən\/✕/);
+  assert.match(text, /^children\/ˈtʃɪldrən\/🔊✕/);
   assert.equal(await page.evaluate(() => window.clicks), 0, 'The page saw the double click.');
   console.log('Card:', text.slice(0, 160));
   if (screenshot) await page.screenshot({ path: screenshot });
+
+  // The speaker is there wherever the computer has an English voice.
+  const voices = await page.evaluate(
+    () => !document.querySelector('layzen-captions').shadowRoot.querySelector('[aria-label^="Đọc từ"]').hidden,
+  );
+  console.log('Speaker shown:', voices);
 
   // Adding the word to a new set.
   await (await page.waitForSelector('aria/+ Thêm vào bộ từ vựng')).click();
