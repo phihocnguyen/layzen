@@ -4,6 +4,7 @@ import { ProtectionSection } from './ProtectionSection';
 import { SECTIONS, type Section } from './sections';
 import { SitesSection } from './SitesSection';
 import { CARD } from '../ui/styles';
+import { VocabularySection } from './VocabularySection';
 import { WelcomeSection } from './WelcomeSection';
 import { useHashSection } from './useHashSection';
 
@@ -17,6 +18,7 @@ function SectionContent({ section }: { section: Section }) {
       </>
     );
   }
+  if (section.id === 'vocabulary') return <VocabularySection />;
   if (section.id === 'welcome') return <WelcomeSection />;
   return <p className={`${CARD} mt-4 p-5 text-sm text-slate-300`}>{section.body}</p>;
 }

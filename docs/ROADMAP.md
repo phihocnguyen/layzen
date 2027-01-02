@@ -80,6 +80,6 @@ CLAUDE.md names the eight phases but no tasks. This breakdown is a proposal; edi
 - [x] 12.1 Dictionary: 110,360 words, 2.6 MB; on FLEURS English text 96.2% of words have a meaning
 - [x] 12.2 Hover, double-click and the word card
 - [x] 12.3 Vocabulary sets
-- [ ] 12.4 Vocabulary page
-- [ ] 12.5 Excel export
-- [ ] 12.6 PDF export
+- [x] 12.4 Vocabulary page
+- [x] 12.5 Excel export
+- [x] 12.6 PDF export

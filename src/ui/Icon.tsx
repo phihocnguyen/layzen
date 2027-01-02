@@ -7,6 +7,7 @@ const PATHS = {
   protection: 'M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z',
   welcome: 'M5 21V4h11l-2 4 2 4H5',
   about: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.5v.5',
+  vocabulary: 'M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4zM5 16a4 4 0 0 1 4-4h10',
   arrow: 'M7 17 17 7M9 7h8v8',
 };
 

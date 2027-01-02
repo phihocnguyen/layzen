@@ -135,6 +135,10 @@ export function Popup(props: PopupProps) {
           onPageChanged={onPageChanged}
         />
       )}
+      <a href="options.html#vocabulary" target="_blank" rel="noreferrer" className={`${SECONDARY} py-2`}>
+        <Icon name="vocabulary" />
+        Từ vựng
+      </a>
       <button type="button" onClick={onOpenDashboard} className={`${SECONDARY} py-2`}>
         Open dashboard
         <Icon name="arrow" />
