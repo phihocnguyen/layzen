@@ -71,6 +71,11 @@ export async function captionEvent(
       await saveCaption({ status: event.status, progress: event.progress ?? 0 });
     } else if (event.kind === 'ended') {
       await release(event.message);
+    } else if (event.kind === 'translation') {
+      await sendToTab(tabId, 'caption/translation', {
+        text: event.text,
+        final: event.final,
+      });
     } else {
       await sendToTab(tabId, 'caption/text', { text: event.text, final: event.final });
     }

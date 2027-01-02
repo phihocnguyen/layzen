@@ -17,12 +17,13 @@ export default defineConfig({
         options: 'options.html',
         offscreen: 'offscreen.html',
         'caption-worker': 'src/caption/worker.ts',
+        'translate-worker': 'src/caption/translate.worker.ts',
         background: 'src/background/index.ts',
       },
       output: {
         // manifest.json and the offscreen document refer to these by fixed names.
         entryFileNames: (chunk) =>
-          ['background', 'caption-worker'].includes(chunk.name) ? `${chunk.name}.js` : 'assets/[name]-[hash].js',
+          ['background', 'caption-worker', 'translate-worker'].includes(chunk.name) ? `${chunk.name}.js` : 'assets/[name]-[hash].js',
       },
     },
   },

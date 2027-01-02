@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createCaptions, tail } from '../src/caption/overlay';
+import { DEFAULT_STYLE } from '../src/storage/captionStyle';
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -26,7 +27,7 @@ describe('captions', () => {
     captions.show('One', false);
     captions.show('One two', true);
     expect(lines()).toEqual(['One two']);
-    vi.advanceTimersByTime(600);
+    vi.advanceTimersByTime(2500);
     expect(lines()).toEqual([]);
 
     captions.show('Three', false);
@@ -49,6 +50,27 @@ describe('captions', () => {
     // The end of the sentence repeats it.
     captions.show('One two three four', true);
     expect([part('old'), part('new')]).toEqual(['One two', 'three four']);
+    captions.dispose();
+  });
+
+  it('shows the translation under the sentence, and either can be turned off', () => {
+    const captions = createCaptions(() => Promise.resolve(null));
+
+    captions.show('Hello.', true);
+    captions.translate('Xin', false);
+    captions.translate('Xin chào.', true);
+    const host = document.querySelector('layzen-captions');
+    const vietnamese = host?.shadowRoot?.querySelector('.vietnamese');
+    expect(vietnamese?.querySelector('.old')?.textContent).toBe('Xin');
+    expect(vietnamese?.querySelector('.new')?.textContent).toBe('chào.');
+    expect(lines()).toEqual(['Hello.', 'Xin chào.']);
+    captions.restyle({ ...DEFAULT_STYLE, english: false });
+    expect(lines()).toEqual(['Xin chào.']);
+    captions.restyle({ ...DEFAULT_STYLE, vietnamese: false });
+    expect(lines()).toEqual(['Hello.']);
+    captions.restyle(DEFAULT_STYLE);
+    vi.advanceTimersByTime(2500);
+    expect(lines()).toEqual([]);
     captions.dispose();
   });
 

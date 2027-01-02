@@ -48,13 +48,21 @@ function remove(): null {
   return null;
 }
 
+function overlay(): Captions {
+  if (!captions) {
+    captions = createCaptions(video);
+    captions.restyle(style);
+  }
+  return captions;
+}
+
 const listeners = [
   createListener('caption/text', ({ text, final }) => {
-    if (!captions) {
-      captions = createCaptions(video);
-      captions.restyle(style);
-    }
-    captions.show(text, final);
+    overlay().show(text, final);
+    return null;
+  }),
+  createListener('caption/translation', ({ text, final }) => {
+    overlay().translate(text, final);
     return null;
   }),
   createListener('caption/hide', remove),

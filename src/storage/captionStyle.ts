@@ -14,10 +14,14 @@ export const OPACITY = { min: 0, max: 100 };
 export const STROKE = { min: 1, max: 5 };
 
 export interface CaptionStyle {
+  /** Which lines are shown: what is said, and its Vietnamese translation. */
+  english: boolean;
+  vietnamese: boolean;
   /** An index into SIZES. */
   size: number;
-  /** Red, green and blue, 0 to 255. */
+  /** Red, green and blue, 0 to 255: of what is said, and of its translation. */
   color: [number, number, number];
+  vietnameseColor: [number, number, number];
   look: Look;
   /** Used by the background look. */
   opacity: number;
@@ -28,8 +32,11 @@ export interface CaptionStyle {
 }
 
 export const DEFAULT_STYLE: CaptionStyle = {
+  english: true,
+  vietnamese: true,
   size: 2,
   color: [255, 255, 255],
+  vietnameseColor: [253, 224, 71],
   look: 'background',
   opacity: 75,
   stroke: 2,
@@ -44,11 +51,17 @@ const within = (value: unknown, min: number, max: number, fallback: number) =>
 /** The stored values end up in CSS, so each is checked. */
 export function readCaptionStyle(value: unknown): CaptionStyle {
   const stored = (typeof value === 'object' && value !== null ? value : {}) as Record<string, unknown>;
-  const color: unknown[] = Array.isArray(stored.color) ? stored.color : [];
-  const channel = (index: 0 | 1 | 2) => within(color[index], 0, 255, DEFAULT_STYLE.color[index]);
+  const rgb = (key: 'color' | 'vietnameseColor'): [number, number, number] => {
+    const color: unknown[] = Array.isArray(stored[key]) ? stored[key] : [];
+    const channel = (index: 0 | 1 | 2) => within(color[index], 0, 255, DEFAULT_STYLE[key][index]);
+    return [channel(0), channel(1), channel(2)];
+  };
   return {
+    english: stored.english !== false,
+    vietnamese: stored.vietnamese !== false,
     size: within(stored.size, 0, SIZES.length - 1, DEFAULT_STYLE.size),
-    color: [channel(0), channel(1), channel(2)],
+    color: rgb('color'),
+    vietnameseColor: rgb('vietnameseColor'),
     // The outline, shadow and bold looks of earlier versions had no background.
     look: ['stroke', 'outline', 'shadow', 'bold'].includes(stored.look as string)
       ? 'stroke'

@@ -56,6 +56,11 @@ try {
     { timeout: 60000, polling: 200 },
   );
   console.log('Captions:', await lines());
+  await page.waitForFunction(
+    () => document.querySelector('layzen-captions').shadowRoot.querySelector('.vietnamese'),
+    { timeout: 120000, polling: 100 },
+  );
+  console.log('Both lines:', await lines());
   if (screenshot) await page.screenshot({ path: screenshot });
   const playing = await page.evaluate(() => {
     const video = document.getElementById('v');

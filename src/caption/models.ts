@@ -42,6 +42,18 @@ export const SPEECH_MODELS: Record<Device, ModelFile[]> = {
   ],
 };
 
+// VietAI envit5, OpenRAIL, exported to ONNX and quantized by bccaibang.
+const envit5 = hub('bccaibang/envit5-translation-onnx', 'd7c55691e64fcdd78c331c4ddfd17b86efff8039');
+
+export const TRANSLATION_MODEL: ModelFile[] = [
+  envit5('config.json', 753, '62756c65cc507a8af17b4308294b1b5316cf64a0718376643063c80d03df6a0d'),
+  envit5('generation_config.json', 142, 'cfe562fde69b1a56fdff00b19a5245fce8939aa710d63a7d89dbc6efd7fb06c2'),
+  envit5('tokenizer.json', 3498612, '0259b4f22432fbd4229bb3c6df7be4ebeeed07775b5b4356680a73f418189564'),
+  envit5('tokenizer_config.json', 10398, '07f329753f859502f6457eca6c0694740495cad0df6bcc5fadc3afd717a2c5c9'),
+  envit5('onnx/encoder_model_quantized.onnx', 123788446, 'f63be8c9f19a020eee45295e86aae103aec1839c04eb284e1574f3271057ad77'),
+  envit5('onnx/decoder_model_merged_quantized.onnx', 191443332, 'e8e0745ab61166c29428c201d29061bef0690da1f0ae8106d55325736f45f469'),
+];
+
 const CACHE = 'layzen-speech-models';
 
 async function digest(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
@@ -99,7 +111,11 @@ export async function loadModel(
       received(model.size);
     } else {
       bytes = await download(model, received);
-      await cache.put(model.url, new Response(bytes));
+      // Storing a large file can take minutes, so captions do not wait for it. If
+      // they are turned off first, the file is downloaded again next time.
+      cache.put(model.url, new Response(bytes)).catch((error: unknown) => {
+        console.warn('Layzen could not keep a model file.', error);
+      });
     }
     loaded.set(model.name, bytes);
   }

@@ -1,4 +1,5 @@
 // Holds the captured tab audio while captions are on.
+import type { TranslationEvent } from '../caption/translate.worker';
 import type { SpeechEvent } from '../caption/worker';
 import { createListener, sendToBackground, type CaptionEvent } from '../shared/messaging';
 
@@ -24,32 +25,51 @@ function stop(): null {
   return null;
 }
 
-/** Starts the recognizer on the sound that arrives at `audio`. */
+/** Starts the recognizer on the sound that arrives at `audio`, and the translator. */
 function listen(audio: MessagePort): Worker[] {
+  const speech = new Worker('caption-worker.js', { type: 'module' });
+  const translator = new Worker('translate-worker.js', { type: 'module' });
+  // The two download side by side; progress is over both.
+  const totals = new Map<Worker, number>();
+  const ready = new Set<Worker>();
   let have = 0;
   let shown = -1;
-  const speech = new Worker('caption-worker.js', { type: 'module' });
-  speech.onmessage = ({ data }: MessageEvent<SpeechEvent>) => {
+
+  function handle(worker: Worker, data: SpeechEvent | TranslationEvent): void {
     if (data.kind === 'progress') {
+      totals.set(worker, data.total);
       have += data.received;
-      const progress = Math.floor((have / data.total) * 100);
-      if (progress !== shown) report({ kind: 'status', status: 'loading', progress: (shown = progress) });
+      const total = [...totals.values()].reduce((sum, value) => sum + value, 0);
+      const progress = Math.floor((have / total) * 100);
+      if (progress !== shown && !ready.size) {
+        report({ kind: 'status', status: 'loading', progress: (shown = progress) });
+      }
     } else if (data.kind === 'ready') {
-      report({ kind: 'status', status: 'listening' });
+      ready.add(worker);
+      if (ready.size === 2) report({ kind: 'status', status: 'listening' });
     } else if (data.kind === 'lagging') {
       report({ kind: 'status', status: data.lagging ? 'lagging' : 'listening' });
     } else if (data.kind === 'text') {
       report({ kind: 'text', text: data.text, final: data.final });
+      translator.postMessage({ text: data.text, final: data.final });
+    } else if (data.kind === 'translation') {
+      report({ kind: 'translation', text: data.text, final: data.final });
     } else {
       report({ kind: 'ended', message: data.message });
     }
-  };
-  speech.onerror = () => {
-    report({ kind: 'ended', message: 'Speech recognition stopped unexpectedly.' });
-  };
+  }
+
+  for (const worker of [speech, translator]) {
+    worker.onmessage = ({ data }: MessageEvent<SpeechEvent | TranslationEvent>) => {
+      handle(worker, data);
+    };
+    worker.onerror = () => {
+      report({ kind: 'ended', message: 'Live Caption stopped unexpectedly.' });
+    };
+  }
   report({ kind: 'status', status: 'loading', progress: 0 });
   speech.postMessage({ port: audio }, [audio]);
-  return [speech];
+  return [speech, translator];
 }
 
 async function start({ streamId }: { streamId: string }): Promise<null> {

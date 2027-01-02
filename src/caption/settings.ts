@@ -95,6 +95,11 @@ export function createCaptionSettings(onClose: () => void): HTMLElement {
   });
   button(actions, '✕', onClose).setAttribute('aria-label', 'Close subtitle settings');
 
+  const languages = group('Languages');
+  for (const [key, name] of [['english', 'English'], ['vietnamese', 'Tiếng Việt']] as const) {
+    button(languages, name, () => { apply({ [key]: !style[key] }); }, () => style[key]);
+  }
+
   const sizes = group('Text size');
   SIZES.forEach((scale, size) => {
     const choice = button(sizes, 'Aa', () => { apply({ size }); }, () => style.size === size);
@@ -102,19 +107,25 @@ export function createCaptionSettings(onClose: () => void): HTMLElement {
     choice.setAttribute('aria-label', SIZE_NAMES[size] ?? '');
   });
 
-  const colors = group('Text colour');
-  for (const [name, color] of COLORS) {
-    const choice = button(
-      colors,
-      '',
-      () => { apply({ color }); },
-      () => style.color.join() === color.join(),
-    );
-    choice.className = 'swatch';
-    choice.style.background = `rgb(${color.join(' ')})`;
-    choice.setAttribute('aria-label', name);
-    choice.title = name;
+  /** A row of swatches for one of the two lines. */
+  function swatches(title: string, key: 'color' | 'vietnameseColor', prefix: string): void {
+    const row = group(title);
+    for (const [name, color] of COLORS) {
+      const choice = button(
+        row,
+        '',
+        () => { apply({ [key]: color }); },
+        () => style[key].join() === color.join(),
+      );
+      choice.className = 'swatch';
+      choice.style.background = `rgb(${color.join(' ')})`;
+      choice.setAttribute('aria-label', prefix + name);
+      choice.title = name;
+    }
   }
+
+  swatches('English colour', 'color', '');
+  swatches('Vietnamese colour', 'vietnameseColor', 'Vietnamese ');
 
   const looks = group('Text style');
   for (const look of LOOKS) {

@@ -8,12 +8,18 @@ const HOST_TAG = 'layzen-captions';
 const LINGER_MS = 600;
 /** Captions left this long without news are cleared away. */
 const STALE_MS = 3000;
+/** A finished sentence waits this long for its translation. */
+const TRANSLATING_MS = 2500;
+
+/** How long a translation takes to read. */
+const reading = (text: string) => Math.min(8000, Math.max(2500, text.length * 60));
 
 const STYLE = `
-  div { display: flex; justify-content: center;
+  div { display: flex; flex-direction: column; align-items: center; gap: 4px;
     font: 500 var(--size)/1.35 system-ui, sans-serif; color: var(--color); text-align: center; }
   p { margin: 0; padding: 2px 10px; border-radius: 6px; max-width: 100%; overflow-wrap: anywhere; }
   .old { opacity: 0.7; }
+  .vietnamese { color: var(--color-vi); }
   [data-look="background"] p { background: rgb(0 0 0 / var(--opacity)); }
   /* Drawn as shadows on all sides, which keeps the letters their full shape. */
   [data-look="stroke"] p { font-weight: 700; --s: var(--stroke); --n: calc(0px - var(--stroke));
@@ -24,6 +30,8 @@ const STYLE = `
 
 export interface Captions {
   show: (text: string, final: boolean) => void;
+  /** The Vietnamese of what was heard; `final` when the sentence had ended. */
+  translate: (text: string, final: boolean) => void;
   restyle: (style: CaptionStyle) => void;
   dispose: () => void;
 }
@@ -33,6 +41,49 @@ export function tail(text: string, limit = 90): string {
   if (text.length <= limit) return text;
   const cut = text.slice(-limit);
   return `…${cut.slice(cut.indexOf(' ') + 1)}`;
+}
+
+/** One sentence at a time. The words just heard stand out from those before. */
+function createLine(name: string, lang: string) {
+  // The sentence on screen, and how many of its words came before the latest ones.
+  let words: string[] = [];
+  let older = 0;
+  let element: HTMLParagraphElement | null = null;
+
+  return {
+    element: () => element,
+    draw(text: string): void {
+      if (!text) {
+        words = [];
+        older = 0;
+        element = null;
+        return;
+      }
+      const next = text.split(' ');
+      let same = 0;
+      while (same < words.length && words[same] === next[same]) same += 1;
+      // A repeat of the same sentence, as when it ends, changes nothing.
+      older = same < next.length ? same : Math.min(older, next.length);
+      words = next;
+
+      const shown = tail(text).split(' ');
+      const fresh = Math.min(next.length - older, shown.length);
+      const paragraph = document.createElement('p');
+      paragraph.className = name;
+      paragraph.lang = lang;
+      const add = (part: string[], kind: string) => {
+        if (!part.length) return;
+        const span = document.createElement('span');
+        span.className = kind;
+        span.textContent = part.join(' ');
+        if (paragraph.childNodes.length) paragraph.append(' ');
+        paragraph.append(span);
+      };
+      add(shown.slice(0, shown.length - fresh), 'old');
+      add(shown.slice(shown.length - fresh), 'new');
+      element = paragraph;
+    },
+  };
 }
 
 export function createCaptions(findVideo: () => Promise<Element | null>): Captions {
@@ -46,7 +97,11 @@ export function createCaptions(findVideo: () => Promise<Element | null>): Captio
   let video: Element | null = null;
   let look = DEFAULT_STYLE;
   box.dataset.look = look.look;
+  const said = createLine('english', 'en');
+  const translated = createLine('vietnamese', 'vi');
+  let finished = false;
   let stale: number | undefined;
+  let fade: number | undefined;
 
   function place(): void {
     const area = video?.isConnected ? video.getBoundingClientRect() : null;
@@ -77,6 +132,7 @@ export function createCaptions(findVideo: () => Promise<Element | null>): Captio
       `bottom: ${String(window.innerHeight - edge)}px`,
       `--size: ${String(size)}px`,
       `--color: rgb(${look.color.join(' ')})`,
+      `--color-vi: rgb(${look.vietnameseColor.join(' ')})`,
       `--opacity: ${String(look.opacity / 100)}`,
       `--stroke: ${String(look.stroke)}px`,
     ];
@@ -98,39 +154,30 @@ export function createCaptions(findVideo: () => Promise<Element | null>): Captio
     raise();
   }
 
-  // The sentence on screen, and how many of its words came before the latest ones.
-  let words: string[] = [];
-  let older = 0;
+  /** The lines the user chose, what is said above its translation. */
+  function render(): void {
+    const lines: HTMLElement[] = [];
+    const english = said.element();
+    const vietnamese = translated.element();
+    if (english && look.english) lines.push(english);
+    if (vietnamese && look.vietnamese) lines.push(vietnamese);
+    box.replaceChildren(...lines);
+  }
 
-  /** One sentence at a time. The words just heard stand out from those before. */
-  function draw(text: string): void {
-    if (!text) {
-      words = [];
-      older = 0;
-      box.replaceChildren();
-      return;
-    }
-    const next = text.split(' ');
-    let same = 0;
-    while (same < words.length && words[same] === next[same]) same += 1;
-    // A repeat of the same sentence, as when it ends, changes nothing.
-    older = same < next.length ? same : Math.min(older, next.length);
-    words = next;
+  function clearAfter(ms: number): void {
+    window.clearTimeout(stale);
+    stale = window.setTimeout(() => {
+      said.draw('');
+      render();
+    }, ms);
+  }
 
-    const shown = tail(text).split(' ');
-    const fresh = Math.min(next.length - older, shown.length);
-    const paragraph = document.createElement('p');
-    const add = (part: string[], name: string) => {
-      if (!part.length) return;
-      const span = document.createElement('span');
-      span.className = name;
-      span.textContent = part.join(' ');
-      if (paragraph.childNodes.length) paragraph.append(' ');
-      paragraph.append(span);
-    };
-    add(shown.slice(0, shown.length - fresh), 'old');
-    add(shown.slice(shown.length - fresh), 'new');
-    box.replaceChildren(paragraph);
+  function fadeAfter(ms: number): void {
+    window.clearTimeout(fade);
+    fade = window.setTimeout(() => {
+      translated.draw('');
+      render();
+    }, ms);
   }
 
   const follow = window.setInterval(() => {
@@ -151,24 +198,32 @@ export function createCaptions(findVideo: () => Promise<Element | null>): Captio
   return {
     show(text, final) {
       mount();
-      draw(text);
+      finished = final;
+      said.draw(text);
+      render();
       place();
-      window.clearTimeout(stale);
-      stale = window.setTimeout(
-        () => {
-          draw('');
-        },
-        final ? LINGER_MS : STALE_MS,
-      );
+      const waits = look.vietnamese ? TRANSLATING_MS : LINGER_MS;
+      clearAfter(final ? waits : STALE_MS);
+    },
+    translate(text, final) {
+      mount();
+      translated.draw(text);
+      render();
+      place();
+      // Unless a newer sentence has started, the two leave together.
+      if (final && finished && said.element()) clearAfter(reading(text));
+      fadeAfter(final ? reading(text) : STALE_MS + TRANSLATING_MS);
     },
     restyle(style) {
       look = style;
       box.dataset.look = style.look;
+      render();
       if (host.isConnected) place();
     },
     dispose() {
       window.clearInterval(follow);
       window.clearTimeout(stale);
+      window.clearTimeout(fade);
       window.removeEventListener('resize', raise);
       document.removeEventListener('fullscreenchange', raise);
       window.removeEventListener('scroll', place, true);

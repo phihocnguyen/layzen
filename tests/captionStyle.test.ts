@@ -19,7 +19,8 @@ describe('readCaptionStyle', () => {
     expect(readCaptionStyle(null)).toEqual(DEFAULT_STYLE);
     expect(
       readCaptionStyle({ size: 99, color: [-5, 'red;}', 300], look: 'url(x)', position: 2 }),
-    ).toEqual({ size: 4, color: [0, 255, 255], look: 'background', opacity: 75, stroke: 2, position: 15 });
+    ).toEqual({ ...DEFAULT_STYLE, size: 4, color: [0, 255, 255], position: 15 });
+    expect(readCaptionStyle({ english: false })).toMatchObject({ english: false, vietnamese: true });
   });
 });
 

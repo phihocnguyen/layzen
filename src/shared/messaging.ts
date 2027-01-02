@@ -20,6 +20,7 @@ export interface VideoState {
 export type CaptionEvent =
   | { kind: 'status'; status: CaptionStatus; progress?: number }
   | { kind: 'text'; text: string; final: boolean }
+  | { kind: 'translation'; text: string; final: boolean }
   | { kind: 'ended'; message: string };
 
 /** Every message Layzen sends, with the payload it carries and the reply it expects. */
@@ -65,6 +66,8 @@ export interface Protocol {
   'offscreen/stop': { request: null; response: null };
   /** Background to the captions script: what was heard. */
   'caption/text': { request: { text: string; final: boolean }; response: null };
+  /** Background to the captions script: what was heard, in Vietnamese. */
+  'caption/translation': { request: { text: string; final: boolean }; response: null };
   /** Background to the captions script: take the captions away. */
   'caption/hide': { request: null; response: null };
   /** Content script to background: load the visual editor into this page. */
@@ -106,11 +109,16 @@ const validators: Validators = {
       (payload.kind === 'text' &&
         typeof payload.text === 'string' &&
         typeof payload.final === 'boolean') ||
+      (payload.kind === 'translation' &&
+        typeof payload.text === 'string' &&
+        typeof payload.final === 'boolean') ||
       (payload.kind === 'ended' && typeof payload.message === 'string')),
   'offscreen/start': (payload): payload is Payload<'offscreen/start'> =>
     isRecord(payload) && typeof payload.streamId === 'string',
   'offscreen/stop': (payload): payload is null => payload === null,
   'caption/text': (payload): payload is Payload<'caption/text'> =>
+    isRecord(payload) && typeof payload.text === 'string' && typeof payload.final === 'boolean',
+  'caption/translation': (payload): payload is Payload<'caption/translation'> =>
     isRecord(payload) && typeof payload.text === 'string' && typeof payload.final === 'boolean',
   'caption/hide': (payload): payload is null => payload === null,
   'adblock/set': (payload): payload is Payload<'adblock/set'> =>

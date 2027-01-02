@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { normalize, resample } from '../src/caption/audio';
+import { clauses, remembering } from '../src/caption/clauses';
 import { loadModel, SPEECH_MODELS } from '../src/caption/models';
 import { detokenize, greedy } from '../src/caption/parakeet';
 import { createSegmenter } from '../src/caption/segmenter';
@@ -39,8 +40,8 @@ describe('segmenter', () => {
   it('cuts speech that never pauses at its quietest piece', () => {
     const segmenter = createSegmenter();
     let phrase: Float32Array | null = null;
-    for (let i = 0; i < 120 && !phrase; i += 1) phrase = segmenter.push(piece(i === 100 ? 0.1 : 0.3));
-    expect(phrase?.length).toBe(101 * 1600);
+    for (let i = 0; i < 80 && !phrase; i += 1) phrase = segmenter.push(piece(i === 60 ? 0.1 : 0.3));
+    expect(phrase?.length).toBe(61 * 1600);
     expect(segmenter.current()?.length).toBe(19 * 1600);
   });
 
@@ -73,6 +74,24 @@ describe('transducer search', () => {
     expect(seen).toEqual([[0, 9], [0, 0], [2, 1]]);
     expect(keep).toHaveBeenCalledTimes(2);
     expect(detokenize(['▁Hel', 'lo', '▁there', '.'])).toBe('Hello there.');
+  });
+});
+
+describe('translating by clause', () => {
+  it('cuts at the end of sentences, and at commas in long ones', () => {
+    expect(clauses('Hi there. How are you?')).toEqual(['Hi there.', 'How are you?']);
+    expect(clauses('Yes, of course.')).toEqual(['Yes, of course.']);
+    expect(clauses('one two three four five six, seven eight nine ten eleven')).toEqual([
+      'one two three four five six,',
+      'seven eight nine ten eleven',
+    ]);
+  });
+
+  it('translates a clause once, and forgets the oldest', async () => {
+    const translate = vi.fn((text: string) => Promise.resolve(text.toUpperCase()));
+    const known = remembering(translate, 2);
+    for (const clause of ['a', 'a', 'b', 'c', 'a']) await known(clause);
+    expect(translate.mock.calls.map(([clause]) => clause)).toEqual(['a', 'b', 'c', 'a']);
   });
 });
 

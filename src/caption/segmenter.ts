@@ -6,7 +6,7 @@ const FLOOR = 0.002;
 /** A piece this much quieter than recent speech counts as a pause. */
 const PAUSE_RATIO = 0.12;
 const PAUSE_SECONDS = 0.6;
-const MAX_SECONDS = 12;
+const MAX_SECONDS = 8;
 /** Where a phrase that never pauses is cut: its quietest piece in this last part. */
 const SEARCH_SECONDS = 3;
 /** Sound kept from before speech starts, so that its first letter is not lost. */

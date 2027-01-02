@@ -2,7 +2,7 @@
 import * as ort from 'onnxruntime-web/webgpu';
 
 import { normalize, resample } from './audio';
-import { clearOldModels, loadModel, SPEECH_MODELS, type Device } from './models';
+import { clearOldModels, loadModel, SPEECH_MODELS, TRANSLATION_MODEL, type Device } from './models';
 import { createParakeet } from './parakeet';
 import { createSegmenter } from './segmenter';
 
@@ -20,7 +20,7 @@ const scope = self as unknown as {
 };
 
 /** How often the phrase still being spoken is read again. */
-const PARTIAL_MS = 700;
+const PARTIAL_MS = 400;
 /** Phrases waiting beyond this are dropped, so that captions stay current. */
 const MAX_WAITING = 2;
 
@@ -33,7 +33,7 @@ async function run(port: MessagePort): Promise<void> {
 
   const model = SPEECH_MODELS[device];
   const total = model.reduce((sum, file) => sum + file.size, 0);
-  await clearOldModels(model);
+  await clearOldModels([...model, ...TRANSLATION_MODEL]);
   const files = await loadModel(model, (received) => {
     scope.postMessage({ kind: 'progress', received, total });
   });
