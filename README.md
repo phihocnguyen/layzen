@@ -30,16 +30,20 @@
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/readme/screenshots/captions.png" alt="Bilingual captions"><br><sub>Bilingual captions</sub></td>
-    <td width="50%"><img src="docs/readme/screenshots/word-card.png" alt="Word card"><br><sub>Word card</sub></td>
+    <td width="50%" align="center"><img src="docs/readme/screenshots/captions.png" alt="Bilingual captions and their settings"><br><sub>Bilingual captions and their settings</sub></td>
+    <td width="50%" align="center"><img src="docs/readme/screenshots/word-card.png" alt="Word card"><br><sub>Word card</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/readme/screenshots/vocabulary.png" alt="Vocabulary page"><br><sub>Vocabulary page</sub></td>
-    <td width="50%"><img src="docs/readme/screenshots/popup.png" alt="Popup"><br><sub>Popup</sub></td>
+    <td width="50%" align="center"><img src="docs/readme/screenshots/vocabulary.png" alt="Vocabulary page"><br><sub>Vocabulary page</sub></td>
+    <td width="50%" align="center"><img src="docs/readme/screenshots/export-pdf.png" alt="PDF export"><br><sub>PDF export</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/readme/screenshots/cinema.png" alt="Cinema Mode"><br><sub>Cinema Mode</sub></td>
-    <td width="50%"><img src="docs/readme/screenshots/editor.png" alt="Visual editor"><br><sub>Visual editor</sub></td>
+    <td width="50%" align="center"><img src="docs/readme/screenshots/cinema.png" alt="Cinema Mode"><br><sub>Cinema Mode</sub></td>
+    <td width="50%" align="center"><img src="docs/readme/screenshots/popup.png" alt="Popup"><br><sub>Popup</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/readme/screenshots/banners-before.png" alt="Banner removal: before"><br><sub>Banner removal: before</sub></td>
+    <td width="50%" align="center"><img src="docs/readme/screenshots/banners-after.png" alt="Banner removal: after"><br><sub>Banner removal: after</sub></td>
   </tr>
 </table>
 

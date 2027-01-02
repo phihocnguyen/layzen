@@ -30,16 +30,20 @@
 
 <table>
   <tr>
-    <td width="50%"><img src="screenshots/captions.png" alt="二言語字幕"><br><sub>二言語字幕</sub></td>
-    <td width="50%"><img src="screenshots/word-card.png" alt="単語カード"><br><sub>単語カード</sub></td>
+    <td width="50%" align="center"><img src="screenshots/captions.png" alt="二言語字幕と設定"><br><sub>二言語字幕と設定</sub></td>
+    <td width="50%" align="center"><img src="screenshots/word-card.png" alt="単語カード"><br><sub>単語カード</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="screenshots/vocabulary.png" alt="単語帳ページ"><br><sub>単語帳ページ</sub></td>
-    <td width="50%"><img src="screenshots/popup.png" alt="ポップアップ"><br><sub>ポップアップ</sub></td>
+    <td width="50%" align="center"><img src="screenshots/vocabulary.png" alt="単語帳ページ"><br><sub>単語帳ページ</sub></td>
+    <td width="50%" align="center"><img src="screenshots/export-pdf.png" alt="PDF 書き出し"><br><sub>PDF 書き出し</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="screenshots/cinema.png" alt="シネマモード"><br><sub>シネマモード</sub></td>
-    <td width="50%"><img src="screenshots/editor.png" alt="エディター"><br><sub>エディター</sub></td>
+    <td width="50%" align="center"><img src="screenshots/cinema.png" alt="シネマモード"><br><sub>シネマモード</sub></td>
+    <td width="50%" align="center"><img src="screenshots/popup.png" alt="ポップアップ"><br><sub>ポップアップ</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="screenshots/banners-before.png" alt="バナー除去：適用前"><br><sub>バナー除去：適用前</sub></td>
+    <td width="50%" align="center"><img src="screenshots/banners-after.png" alt="バナー除去：適用後"><br><sub>バナー除去：適用後</sub></td>
   </tr>
 </table>
 

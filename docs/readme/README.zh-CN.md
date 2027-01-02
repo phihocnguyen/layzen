@@ -30,16 +30,20 @@
 
 <table>
   <tr>
-    <td width="50%"><img src="screenshots/captions.png" alt="双语字幕"><br><sub>双语字幕</sub></td>
-    <td width="50%"><img src="screenshots/word-card.png" alt="单词卡片"><br><sub>单词卡片</sub></td>
+    <td width="50%" align="center"><img src="screenshots/captions.png" alt="双语字幕与设置"><br><sub>双语字幕与设置</sub></td>
+    <td width="50%" align="center"><img src="screenshots/word-card.png" alt="单词卡片"><br><sub>单词卡片</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="screenshots/vocabulary.png" alt="生词本页面"><br><sub>生词本页面</sub></td>
-    <td width="50%"><img src="screenshots/popup.png" alt="弹出窗口"><br><sub>弹出窗口</sub></td>
+    <td width="50%" align="center"><img src="screenshots/vocabulary.png" alt="生词本页面"><br><sub>生词本页面</sub></td>
+    <td width="50%" align="center"><img src="screenshots/export-pdf.png" alt="导出 PDF"><br><sub>导出 PDF</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="screenshots/cinema.png" alt="影院模式"><br><sub>影院模式</sub></td>
-    <td width="50%"><img src="screenshots/editor.png" alt="可视化编辑器"><br><sub>可视化编辑器</sub></td>
+    <td width="50%" align="center"><img src="screenshots/cinema.png" alt="影院模式"><br><sub>影院模式</sub></td>
+    <td width="50%" align="center"><img src="screenshots/popup.png" alt="弹出窗口"><br><sub>弹出窗口</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="screenshots/banners-before.png" alt="移除横幅：之前"><br><sub>移除横幅：之前</sub></td>
+    <td width="50%" align="center"><img src="screenshots/banners-after.png" alt="移除横幅：之后"><br><sub>移除横幅：之后</sub></td>
   </tr>
 </table>
 

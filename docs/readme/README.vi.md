@@ -30,16 +30,20 @@
 
 <table>
   <tr>
-    <td width="50%"><img src="screenshots/captions.png" alt="Phụ đề song ngữ"><br><sub>Phụ đề song ngữ</sub></td>
-    <td width="50%"><img src="screenshots/word-card.png" alt="Thẻ tra từ"><br><sub>Thẻ tra từ</sub></td>
+    <td width="50%" align="center"><img src="screenshots/captions.png" alt="Phụ đề song ngữ và cài đặt"><br><sub>Phụ đề song ngữ và cài đặt</sub></td>
+    <td width="50%" align="center"><img src="screenshots/word-card.png" alt="Thẻ tra từ"><br><sub>Thẻ tra từ</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="screenshots/vocabulary.png" alt="Trang từ vựng"><br><sub>Trang từ vựng</sub></td>
-    <td width="50%"><img src="screenshots/popup.png" alt="Popup"><br><sub>Popup</sub></td>
+    <td width="50%" align="center"><img src="screenshots/vocabulary.png" alt="Trang từ vựng"><br><sub>Trang từ vựng</sub></td>
+    <td width="50%" align="center"><img src="screenshots/export-pdf.png" alt="Xuất PDF"><br><sub>Xuất PDF</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="screenshots/cinema.png" alt="Cinema Mode"><br><sub>Cinema Mode</sub></td>
-    <td width="50%"><img src="screenshots/editor.png" alt="Trình chỉnh sửa"><br><sub>Trình chỉnh sửa</sub></td>
+    <td width="50%" align="center"><img src="screenshots/cinema.png" alt="Cinema Mode"><br><sub>Cinema Mode</sub></td>
+    <td width="50%" align="center"><img src="screenshots/popup.png" alt="Popup"><br><sub>Popup</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="screenshots/banners-before.png" alt="Xoá banner: trước"><br><sub>Xoá banner: trước</sub></td>
+    <td width="50%" align="center"><img src="screenshots/banners-after.png" alt="Xoá banner: sau"><br><sub>Xoá banner: sau</sub></td>
   </tr>
 </table>
 
