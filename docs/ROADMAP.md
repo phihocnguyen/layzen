@@ -67,3 +67,11 @@ CLAUDE.md names the eight phases but no tasks. This breakdown is a proposal; edi
 - [x] 10.12 Background with its opacity, or a stroke around the letters
 - 10.5 Vietnamese: removed on 2027-01-01 at the user's request; captions are English only
 - [ ] 10.6 Measurements, documentation and permissions
+
+## Phase 11: English and Vietnamese captions
+- [x] 11.0 Spike: choose the models ([results](TRANSLATION_SPIKE.md))
+- [ ] 11.1 Use YouTube's own subtitles, in step with the video
+- [ ] 11.2 English to Vietnamese translation on the computer
+- [ ] 11.3 Two subtitle lines: English, Vietnamese or both
+- [ ] 11.4 Recognition with Parakeet, feeding the translation
+- [ ] 11.5 Privacy policy, roadmap and tests on YouTube
