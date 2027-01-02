@@ -15,8 +15,8 @@ function describe({ status, progress }: Caption): string {
   if (status === 'starting') return 'Starting…';
   if (status === 'loading') {
     return progress < 100
-      ? `Downloading the speech model: ${String(progress)}%. This happens once.`
-      : 'Loading the speech model…';
+      ? `Preparing the models: ${String(progress)}%. They are downloaded only the first time.`
+      : 'Starting the models…';
   }
   if (status === 'lagging') return 'This computer is falling behind. Some speech is skipped.';
   return 'Listening. Captions appear on the video.';
