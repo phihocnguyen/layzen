@@ -1,0 +1,74 @@
+// Looking a word up in the captions: hover pauses the video, a double click opens
+// the card. The captions are sent directly, so no speech model is needed.
+//   node e2e/words.mjs [screenshot.png]
+import assert from 'node:assert/strict';
+import { start } from './harness.mjs';
+
+const [screenshot] = process.argv.slice(2);
+const test = await start({
+  '/': `<!doctype html><title>Words</title><body style="margin:0;background:#222">
+    <canvas width="800" height="450"></canvas>
+    <div class="html5-video-player" style="width:800px;height:450px"><video id="v" muted style="width:800px;height:450px"></video></div>
+    <script>
+      const canvas = document.querySelector('canvas');
+      const draw = canvas.getContext('2d');
+      setInterval(() => draw.fillRect(0, 0, 800, 450), 100);
+      const video = document.getElementById('v');
+      video.srcObject = canvas.captureStream();
+      canvas.remove();
+      video.play();
+      window.clicks = 0;
+      document.addEventListener('dblclick', () => (window.clicks += 1));
+    </script>`,
+});
+try {
+  const page = await test.newPage(`${test.url}/`);
+  await page.waitForFunction(() => !document.getElementById('v').paused);
+  const send = (type, payload) =>
+    test.extension.evaluate(
+      async (address, message) => {
+        const tab = (await chrome.tabs.query({})).find((candidate) => candidate.url === address);
+        await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['captions.js'] });
+        await chrome.tabs.sendMessage(tab.id, message);
+      },
+      page.url(),
+      { type, payload },
+    );
+  await send('caption/text', { text: 'The children went home.', final: false });
+  await page.bringToFront();
+
+  const wordAt = (text) =>
+    page.evaluate((wanted) => {
+      const words = document.querySelector('layzen-captions').shadowRoot.querySelectorAll('.word');
+      const box = [...words].find((word) => word.textContent === wanted).getBoundingClientRect();
+      return [box.x + box.width / 2, box.y + box.height / 2];
+    }, text);
+  const card = () =>
+    page.evaluate(() => document.querySelector('layzen-captions')?.shadowRoot.querySelector('.card')?.textContent ?? null);
+  const playing = () => page.evaluate(() => !document.getElementById('v').paused);
+
+  const [x, y] = await wordAt('children');
+  await page.mouse.move(x, y);
+  await new Promise((done) => setTimeout(done, 200));
+  assert.equal(await playing(), false, 'Pointing at a word did not pause the video.');
+
+  await page.mouse.click(x, y, { count: 2 });
+  await page.waitForFunction(() =>
+    document.querySelector('layzen-captions').shadowRoot.querySelector('.card .sentence'),
+  );
+  const text = await card();
+  assert.match(text, /Từ gốc: child/);
+  assert.match(text, /^children\/ˈtʃɪldrən\/✕/);
+  assert.match(text, /The children went home\./);
+  assert.equal(await page.evaluate(() => window.clicks), 0, 'The page saw the double click.');
+  console.log('Card:', text.slice(0, 160));
+  if (screenshot) await page.screenshot({ path: screenshot });
+
+  await page.mouse.move(5, 5);
+  await new Promise((done) => setTimeout(done, 900));
+  assert.equal(await card(), null, 'The card stayed after the pointer left.');
+  assert.equal(await playing(), true, 'The video did not carry on.');
+  console.log('Word lookup test passed.');
+} finally {
+  await test.close();
+}

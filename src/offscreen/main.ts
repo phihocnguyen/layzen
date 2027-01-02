@@ -13,6 +13,24 @@ const report = (event: CaptionEvent) => void sendToBackground('caption/event', e
 
 let session: Session | null = null;
 
+/** Words asked about, waiting for the translator. */
+const questions = new Map<number, (meaning: string) => void>();
+let asked = 0;
+
+function translate({ text }: { text: string }): Promise<string> {
+  const translator = session?.workers[1];
+  if (!translator) return Promise.resolve('');
+  const id = (asked += 1);
+  return new Promise((resolve) => {
+    questions.set(id, resolve);
+    setTimeout(() => {
+      resolve('');
+      questions.delete(id);
+    }, 5000);
+    translator.postMessage({ id, text, final: true });
+  });
+}
+
 function stop(): null {
   session?.workers.forEach((worker) => {
     worker.terminate();
@@ -52,6 +70,9 @@ function listen(audio: MessagePort): Worker[] {
     } else if (data.kind === 'text') {
       report({ kind: 'text', text: data.text, final: data.final });
       translator.postMessage({ text: data.text, final: data.final });
+    } else if (data.kind === 'answer') {
+      questions.get(data.id)?.(data.text);
+      questions.delete(data.id);
     } else if (data.kind === 'translation') {
       report({ kind: 'translation', text: data.text, final: data.final });
     } else {
@@ -100,3 +121,4 @@ async function start({ streamId }: { streamId: string }): Promise<null> {
 
 chrome.runtime.onMessage.addListener(createListener('offscreen/start', start));
 chrome.runtime.onMessage.addListener(createListener('offscreen/stop', stop));
+chrome.runtime.onMessage.addListener(createListener('offscreen/translate', translate));

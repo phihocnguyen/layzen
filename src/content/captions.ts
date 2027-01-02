@@ -1,7 +1,7 @@
 // Injected into the captioned tab: shows what the background sends.
 import { createCaptions, type Captions } from '../caption/overlay';
 import { showSettingsButton } from '../caption/settingsButton';
-import { createListener } from '../shared/messaging';
+import { createListener, sendToBackground } from '../shared/messaging';
 import {
   CAPTION_STYLE_KEY,
   DEFAULT_STYLE,
@@ -50,7 +50,10 @@ function remove(): null {
 
 function overlay(): Captions {
   if (!captions) {
-    captions = createCaptions(video);
+    captions = createCaptions(video, async (word) => {
+      const reply = await sendToBackground('dictionary/lookup', { word });
+      return reply.ok ? reply.data : { kind: 'none' };
+    });
     captions.restyle(style);
   }
   return captions;

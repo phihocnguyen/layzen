@@ -74,6 +74,51 @@ describe('captions', () => {
     captions.dispose();
   });
 
+  it('stands still while a word is looked up, then carries on', async () => {
+    const define = vi.fn(() => Promise.resolve({ kind: 'machine' as const, meaning: 'nghĩa' }));
+    const captions = createCaptions(() => Promise.resolve(null), define);
+    const root = () => document.querySelector('layzen-captions')?.shadowRoot;
+
+    captions.show('Hello, world.', false);
+    const word = root()?.querySelector('.english .word');
+    word?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(define).toHaveBeenCalledWith('Hello');
+    expect(root()?.querySelector('.card')?.textContent).toContain('nghĩa');
+
+    captions.show('Something else', false);
+    vi.advanceTimersByTime(10000);
+    expect(lines()).toContain('Hello, world.');
+
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(root()?.querySelector('.card')).toBeNull();
+    expect(lines()).toEqual(['Something else']);
+    captions.dispose();
+  });
+
+  it('pauses the video inside a player box while a word is pointed at', async () => {
+    const box = document.createElement('div');
+    const video = box.appendChild(document.createElement('video'));
+    document.body.append(box);
+    Object.defineProperty(video, 'paused', { value: false });
+    const pause = vi.fn();
+    const play = vi.fn(() => Promise.resolve());
+    video.pause = pause;
+    video.play = play;
+    const captions = createCaptions(() => Promise.resolve(box));
+    await vi.advanceTimersByTimeAsync(0);
+
+    captions.show('Hello', false);
+    const line = document.querySelector('layzen-captions')?.shadowRoot?.querySelector('.english');
+    line?.dispatchEvent(new MouseEvent('pointerenter'));
+    expect(pause).toHaveBeenCalledOnce();
+    line?.dispatchEvent(new MouseEvent('pointerleave'));
+    vi.advanceTimersByTime(500);
+    expect(play).toHaveBeenCalledOnce();
+    captions.dispose();
+    box.remove();
+  });
+
   it('shows the end of a long sentence', () => {
     expect(tail('alpha beta gamma', 10)).toBe('…gamma');
     expect(tail('short', 10)).toBe('short');

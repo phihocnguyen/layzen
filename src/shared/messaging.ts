@@ -1,3 +1,4 @@
+import type { Answer } from '../caption/card';
 import type { CaptionStatus } from '../storage/caption';
 import { isStyleRule } from '../storage/validate';
 import type { StyleRule } from './types';
@@ -70,6 +71,10 @@ export interface Protocol {
   'caption/translation': { request: { text: string; final: boolean }; response: null };
   /** Background to the captions script: take the captions away. */
   'caption/hide': { request: null; response: null };
+  /** Captions script to background: what a word means. */
+  'dictionary/lookup': { request: { word: string }; response: Answer };
+  /** Background to offscreen document: translate a word the dictionary lacks. */
+  'offscreen/translate': { request: { text: string }; response: string };
   /** Content script to background: load the visual editor into this page. */
   'editor/load': { request: null; response: null };
   /** Content script to background: load the pop-up guard into this page. */
@@ -157,6 +162,10 @@ const validators: Validators = {
   'video/pick': (payload): payload is null => payload === null,
   'video/forget': (payload): payload is null => payload === null,
   'protect/guard': (payload): payload is null => payload === null,
+  'dictionary/lookup': (payload): payload is Payload<'dictionary/lookup'> =>
+    isRecord(payload) && typeof payload.word === 'string' && payload.word.length <= 60,
+  'offscreen/translate': (payload): payload is Payload<'offscreen/translate'> =>
+    isRecord(payload) && typeof payload.text === 'string' && payload.text.length <= 60,
   'editor/load': (payload): payload is null => payload === null,
   'zap/start': (payload): payload is null => payload === null,
 };

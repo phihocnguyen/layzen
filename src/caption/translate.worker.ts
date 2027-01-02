@@ -9,13 +9,14 @@ export type TranslationEvent =
   | { kind: 'progress'; received: number; total: number }
   | { kind: 'ready' }
   | { kind: 'translation'; text: string; final: boolean }
+  | { kind: 'answer'; id: number; text: string }
   | { kind: 'failed'; message: string };
 
 const scope = self as unknown as {
   location: Location;
   crossOriginIsolated: boolean;
   postMessage: (event: TranslationEvent) => void;
-  onmessage: (event: MessageEvent<{ text: string; final: boolean }>) => void;
+  onmessage: (event: MessageEvent<{ text: string; final: boolean; id?: number }>) => void;
 };
 
 const REPOSITORY = 'bccaibang/envit5-translation-onnx';
@@ -57,6 +58,7 @@ const fail = (error: unknown) => {
 // Finished phrases wait their turn. Of the phrase still being said only the
 // newest reading is worth translating.
 const waiting: string[] = [];
+const asked: { id: number; text: string }[] = [];
 let partial = '';
 let translate: ((clause: string) => Promise<string>) | null = null;
 let busy = false;
@@ -73,7 +75,15 @@ async function work(): Promise<void> {
   if (busy || !translate) return;
   busy = true;
   try {
-    for (let job = next(); job; job = next()) {
+    for (;;) {
+      // Someone is waiting for a word they asked about, so it goes first.
+      const question = asked.shift();
+      if (question) {
+        scope.postMessage({ kind: 'answer', id: question.id, text: await translate(question.text) });
+        continue;
+      }
+      const job = next();
+      if (!job) break;
       const parts: string[] = [];
       for (const clause of clauses(job.text)) parts.push(await translate(clause));
       const vietnamese = parts.join(' ').trim();
@@ -88,7 +98,9 @@ async function work(): Promise<void> {
 }
 
 scope.onmessage = ({ data }) => {
-  if (data.final) {
+  if (data.id !== undefined) {
+    asked.push({ id: data.id, text: data.text });
+  } else if (data.final) {
     waiting.push(data.text);
     waiting.splice(0, waiting.length - MAX_WAITING);
     partial = '';

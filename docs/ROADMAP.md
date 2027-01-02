@@ -78,7 +78,7 @@ CLAUDE.md names the eight phases but no tasks. This breakdown is a proposal; edi
 
 ## Phase 12: Word lookup and vocabulary
 - [x] 12.1 Dictionary: 110,360 words, 2.6 MB; on FLEURS English text 96.2% of words have a meaning
-- [ ] 12.2 Hover, double-click and the word card
+- [x] 12.2 Hover, double-click and the word card
 - [ ] 12.3 Vocabulary sets
 - [ ] 12.4 Vocabulary page
 - [ ] 12.5 Excel export

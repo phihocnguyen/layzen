@@ -1,6 +1,7 @@
 // The captions, drawn over the video. Like the Cinema Mode bar they are a popover
 // of their own, so they sit above the page, a lifted player and fullscreen.
 import { DEFAULT_STYLE, SIZES, type CaptionStyle } from '../storage/captionStyle';
+import { CARD_STYLE, createCard, type Define } from './card';
 
 const HOST_TAG = 'layzen-captions';
 
@@ -11,6 +12,9 @@ const STALE_MS = 3000;
 /** A finished sentence waits this long for its translation. */
 const TRANSLATING_MS = 2500;
 
+/** How long the pointer may be off a sentence and its card, as when crossing between. */
+const LEAVE_MS = 500;
+
 /** How long a translation takes to read. */
 const reading = (text: string) => Math.min(8000, Math.max(2500, text.length * 60));
 
@@ -20,6 +24,9 @@ const STYLE = `
   p { margin: 0; padding: 2px 10px; border-radius: 6px; max-width: 100%; overflow-wrap: anywhere; }
   .old { opacity: 0.7; }
   .vietnamese { color: var(--color-vi); }
+  .english { pointer-events: auto; user-select: none; cursor: default; }
+  .word { border-radius: 4px; }
+  .english .word:hover, .word.chosen { background: rgb(96 165 250 / 55%); cursor: pointer; }
   [data-look="background"] p { background: rgb(0 0 0 / var(--opacity)); }
   /* Drawn as shadows on all sides, which keeps the letters their full shape. */
   [data-look="stroke"] p { font-weight: 700; --s: var(--stroke); --n: calc(0px - var(--stroke));
@@ -75,7 +82,13 @@ function createLine(name: string, lang: string) {
         if (!part.length) return;
         const span = document.createElement('span');
         span.className = kind;
-        span.textContent = part.join(' ');
+        // Each word is an element of its own, to be pointed at and looked up.
+        part.forEach((word, index) => {
+          const piece = document.createElement('span');
+          piece.className = 'word';
+          piece.textContent = word;
+          span.append(...(index ? [' ', piece] : [piece]));
+        });
         if (paragraph.childNodes.length) paragraph.append(' ');
         paragraph.append(span);
       };
@@ -86,10 +99,13 @@ function createLine(name: string, lang: string) {
   };
 }
 
-export function createCaptions(findVideo: () => Promise<Element | null>): Captions {
+export function createCaptions(
+  findVideo: () => Promise<Element | null>,
+  define: Define = () => Promise.resolve({ kind: 'none' }),
+): Captions {
   const host = document.createElement(HOST_TAG);
   const style = document.createElement('style');
-  style.textContent = STYLE;
+  style.textContent = STYLE + CARD_STYLE;
   const box = document.createElement('div');
   box.setAttribute('aria-live', 'off');
   host.attachShadow({ mode: 'open' }).append(style, box);
@@ -154,12 +170,130 @@ export function createCaptions(findVideo: () => Promise<Element | null>): Captio
     raise();
   }
 
+  // While a word is pointed at or looked up, the sentences stand still and the
+  // video waits. What is heard meanwhile is kept for afterwards.
+  let held = false;
+  let missedSaid: [string, boolean] | null = null;
+  let missedTranslation: [string, boolean] | null = null;
+  let paused: HTMLVideoElement | null = null;
+  let card: HTMLElement | null = null;
+  let leaving: number | undefined;
+
+  /** Players often put their video inside a box, which is what was found. */
+  function playingVideo(): HTMLVideoElement | undefined {
+    const inside = video instanceof HTMLVideoElement ? [video] : [...(video?.querySelectorAll('video') ?? [])];
+    const found = inside.length ? inside : [...document.querySelectorAll('video')];
+    return found.find((candidate) => !candidate.paused);
+  }
+
+  function hold(): void {
+    window.clearTimeout(leaving);
+    if (held) return;
+    held = true;
+    window.clearTimeout(stale);
+    window.clearTimeout(fade);
+    const playing = playingVideo();
+    if (playing) {
+      paused = playing;
+      playing.pause();
+    }
+  }
+
+  function closeCard(): void {
+    card?.remove();
+    card = null;
+    box.querySelector('.chosen')?.classList.remove('chosen');
+    window.removeEventListener('keydown', onEscape, true);
+  }
+
+  function release(): void {
+    window.clearTimeout(leaving);
+    if (!held) return;
+    held = false;
+    closeCard();
+    void paused?.play().catch(() => undefined);
+    paused = null;
+    const [said_, translation] = [missedSaid, missedTranslation];
+    missedSaid = missedTranslation = null;
+    clearAfter(STALE_MS);
+    fadeAfter(STALE_MS);
+    if (said_) show(...said_);
+    if (translation) translate(...translation);
+  }
+
+  function leave(): void {
+    window.clearTimeout(leaving);
+    leaving = window.setTimeout(release, LEAVE_MS);
+  }
+
+  function onEscape(event: KeyboardEvent): void {
+    if (event.key !== 'Escape') return;
+    event.stopImmediatePropagation();
+    release();
+  }
+
+  function open(word: HTMLElement): void {
+    hold();
+    closeCard();
+    word.classList.add('chosen');
+    const text = (word.textContent).replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}']+$/gu, '');
+    if (!text) return;
+    card = createCard(text, word.closest('p')?.textContent ?? '', define, release);
+    card.addEventListener('pointerenter', hold);
+    card.addEventListener('pointerleave', leave);
+    host.shadowRoot?.append(card);
+    window.addEventListener('keydown', onEscape, true);
+  }
+
+  // Clicks on the captions are not for the page or its player.
+  for (const type of ['click', 'dblclick', 'mousedown', 'mouseup', 'pointerdown', 'pointerup']) {
+    host.addEventListener(type, (event) => {
+      event.stopPropagation();
+    });
+  }
+  box.addEventListener('dblclick', (event) => {
+    const word = (event.target as Element).closest<HTMLElement>('.english .word');
+    if (word) open(word);
+  });
+
+  function show(text: string, final: boolean): void {
+    mount();
+    if (held) {
+      missedSaid = [text, final];
+      return;
+    }
+    finished = final;
+    said.draw(text);
+    render();
+    place();
+    const waits = look.vietnamese ? TRANSLATING_MS : LINGER_MS;
+    clearAfter(final ? waits : STALE_MS);
+  }
+
+  function translate(text: string, final: boolean): void {
+    mount();
+    if (held) {
+      missedTranslation = [text, final];
+      return;
+    }
+    translated.draw(text);
+    render();
+    place();
+    // Unless a newer sentence has started, the two leave together.
+    if (final && finished && said.element()) clearAfter(reading(text));
+    fadeAfter(final ? reading(text) : STALE_MS + TRANSLATING_MS);
+  }
+
   /** The lines the user chose, what is said above its translation. */
   function render(): void {
     const lines: HTMLElement[] = [];
     const english = said.element();
     const vietnamese = translated.element();
-    if (english && look.english) lines.push(english);
+    if (english && look.english) {
+      english.addEventListener('pointerenter', hold);
+      english.addEventListener('pointerleave', leave);
+      lines.push(english);
+    }
     if (vietnamese && look.vietnamese) lines.push(vietnamese);
     box.replaceChildren(...lines);
   }
@@ -196,24 +330,8 @@ export function createCaptions(findVideo: () => Promise<Element | null>): Captio
   });
 
   return {
-    show(text, final) {
-      mount();
-      finished = final;
-      said.draw(text);
-      render();
-      place();
-      const waits = look.vietnamese ? TRANSLATING_MS : LINGER_MS;
-      clearAfter(final ? waits : STALE_MS);
-    },
-    translate(text, final) {
-      mount();
-      translated.draw(text);
-      render();
-      place();
-      // Unless a newer sentence has started, the two leave together.
-      if (final && finished && said.element()) clearAfter(reading(text));
-      fadeAfter(final ? reading(text) : STALE_MS + TRANSLATING_MS);
-    },
+    show,
+    translate,
     restyle(style) {
       look = style;
       box.dataset.look = style.look;
@@ -221,6 +339,7 @@ export function createCaptions(findVideo: () => Promise<Element | null>): Captio
       if (host.isConnected) place();
     },
     dispose() {
+      release();
       window.clearInterval(follow);
       window.clearTimeout(stale);
       window.clearTimeout(fade);

@@ -13,6 +13,7 @@ import {
   setCaption,
 } from './caption';
 import { handleCommand } from './commands';
+import { defineWord } from './dictionary';
 import { connectPage } from './connectPage';
 import { hideAdverts } from './hiding';
 import { injectEditor, injectGuard } from './inject';
@@ -31,6 +32,7 @@ chrome.runtime.onMessage.addListener(createListener('adblock/hide', hideAdverts)
 chrome.runtime.onMessage.addListener(createListener('adblock/set', setRemoval));
 chrome.runtime.onMessage.addListener(createListener('caption/set', setCaption));
 chrome.runtime.onMessage.addListener(createListener('caption/event', captionEvent));
+chrome.runtime.onMessage.addListener(createListener('dictionary/lookup', defineWord));
 chrome.tabs.onRemoved.addListener((tabId) => void captionTabClosed(tabId));
 chrome.tabs.onUpdated.addListener((tabId, { status }) => {
   if (status === 'complete') void captionTabLoaded(tabId);
