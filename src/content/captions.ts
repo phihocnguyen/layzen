@@ -25,7 +25,15 @@ try {
 }
 
 let captions: Captions | null = null;
-const video = async () => (await findPlayer())?.element ?? null;
+// Reloading or updating the extension leaves this copy in the page, cut off from
+// it. It takes itself away when it next looks for the video.
+const video = async () => {
+  if (!chrome.runtime.id) {
+    globalThis.layzenCaptionsDispose?.();
+    return null;
+  }
+  return (await findPlayer())?.element ?? null;
+};
 
 // The look chosen in the subtitle settings, followed while it changes.
 let style = DEFAULT_STYLE;
@@ -110,8 +118,12 @@ listeners.forEach((listener) => {
 
 globalThis.layzenCaptionsDispose = () => {
   remove();
-  chrome.storage.onChanged.removeListener(onStored);
-  listeners.forEach((listener) => {
-    chrome.runtime.onMessage.removeListener(listener);
-  });
+  try {
+    chrome.storage.onChanged.removeListener(onStored);
+    listeners.forEach((listener) => {
+      chrome.runtime.onMessage.removeListener(listener);
+    });
+  } catch {
+    // Cut off from the extension, there is nothing left to stop listening to.
+  }
 };
