@@ -19,9 +19,9 @@ const LEAVE_MS = 500;
 const reading = (text: string) => Math.min(8000, Math.max(2500, text.length * 60));
 
 const STYLE = `
-  div { display: flex; flex-direction: column; align-items: center; gap: 4px;
+  .lines { display: flex; flex-direction: column; align-items: center; gap: 4px;
     font: 500 var(--size)/1.35 system-ui, sans-serif; color: var(--color); text-align: center; }
-  p { margin: 0; padding: 2px 10px; border-radius: 6px; max-width: 100%; overflow-wrap: anywhere; }
+  .lines p { margin: 0; padding: 2px 10px; border-radius: 6px; max-width: 100%; overflow-wrap: anywhere; }
   .old { opacity: 0.7; }
   .vietnamese { color: var(--color-vi); }
   .english { pointer-events: auto; user-select: none; cursor: default; }
@@ -107,6 +107,7 @@ export function createCaptions(
   const style = document.createElement('style');
   style.textContent = STYLE + CARD_STYLE;
   const box = document.createElement('div');
+  box.className = 'lines';
   box.setAttribute('aria-live', 'off');
   host.attachShadow({ mode: 'open' }).append(style, box);
 
