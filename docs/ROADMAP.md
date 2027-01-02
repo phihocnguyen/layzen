@@ -74,7 +74,7 @@ CLAUDE.md names the eight phases but no tasks. This breakdown is a proposal; edi
 - [x] 11.2 English to Vietnamese translation on the computer
 - [x] 11.3 Two subtitle lines: English, Vietnamese or both
 - [x] 11.4 Recognition with Parakeet, feeding the translation
-- [ ] 11.5 Privacy policy, roadmap and tests on YouTube
+- [x] 11.5 Privacy policy, roadmap and tests on YouTube
 
 ## Phase 12: Word lookup and vocabulary
 - [x] 12.1 Dictionary: 110,360 words, 2.6 MB; on FLEURS English text 96.2% of words have a meaning

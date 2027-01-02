@@ -7,6 +7,10 @@ without WebGPU), from huggingface.co, the first time you use Live
 Caption. The sound of the tab is turned into text on your computer and is not
 sent or stored.
 
+On a YouTube video that has English subtitles, Live Caption uses those instead
+of listening. It asks YouTube for them, sending the video's identifier, from the
+YouTube page you are on. Nothing is sent anywhere else.
+
 ## What is stored
 
 Everything below is kept in your browser's local extension storage
